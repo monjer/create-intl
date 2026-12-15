@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+  - docs
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+# The registry advertises 8.4.4 but its tarball returns 404; use the available patch.
+overrides:
+  vite: 8.4.3

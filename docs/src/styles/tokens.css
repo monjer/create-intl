@@ -1,0 +1,23 @@
+:root {
+  color-scheme: light;
+  --bg: #fafbf8;
+  --surface: #f0f2ed;
+  --text: #202820;
+  --muted: #5e685e;
+  --line: #dce2d8;
+  --accent: #236a4b;
+  --accent-soft: #e6eee5;
+  --font:
+    "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161c19;
+  --surface: #202823;
+  --text: #e7ece5;
+  --muted: #a1afa4;
+  --line: #364139;
+  --accent: #9ac9a7;
+  --accent-soft: #263e2f;
+}

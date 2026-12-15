@@ -1,0 +1,72 @@
+{
+  "name": "create-intl",
+  "version": "0.1.0",
+  "description": "A small, typed React internationalization API built on React Intl.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/monjer/create-intl.git",
+    "directory": "packages/create-intl"
+  },
+  "homepage": "https://monjer.github.io/create-intl/",
+  "keywords": [
+    "react",
+    "intl",
+    "i18n",
+    "react-intl",
+    "typescript"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
+    "prepack": "pnpm build",
+    "pack:check": "pnpm build && node tests/package-smoke.mjs"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0",
+    "react-intl": "^7.1.14"
+  },
+  "dependencies": {
+    "html-react-parser": "5.2.10",
+    "intl-messageformat": "10.7.18"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.0",
+    "@types/jest": "^29.5.14",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-intl": "7.1.14",
+    "ts-jest": "^29.4.15",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3"
+  }
+}

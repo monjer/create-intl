@@ -1,0 +1,191 @@
+---
+title: createIntl
+description: 创建独立的国际化实例，集中管理语言、消息与错误处理。
+---
+
+## 导入
+
+```tsx
+import createIntl, { type IntlOptions, type IntlInstance } from "create-intl";
+// 也支持：import { createIntl } from 'create-intl'
+```
+
+## 配置
+
+```tsx
+const intl = createIntl({
+  locale: "zh-CN",
+  defaultLocale: "en",
+  messages: { hello: "你好，{name}" },
+  timeZone: "Asia/Shanghai",
+  onError(error) {
+    // 根据 error.code 记录或上报；避免记录敏感插值。
+  },
+});
+```
+
+| 参数            | 默认值       | 说明                                         |
+| --------------- | ------------ | -------------------------------------------- |
+| `locale`        | `en`         | 有效的 BCP 47 语言标签                       |
+| `defaultLocale` | `en`         | React Intl 默认语言，不会自动提供回退消息表  |
+| `messages`      | `{}`         | `Record<string, string>`，空字符串是有效翻译 |
+| `formats`       | 无           | React Intl 命名日期、时间与数字格式          |
+| `timeZone`      | 运行环境时区 | React Intl 日期格式化时区                    |
+| `onError`       | 输出错误代码 | 格式化错误处理函数                           |
+
+`messages` 会复制保存；更改原始对象不会更新实例。无效语言标签和非字符串消息会在配置边界抛出异常。
+
+### 命名格式与时区
+
+`formats` 预定义日期、时间与数字格式，调用时通过 `format` 引用，避免在业务代码里重复传选项：
+
+```tsx
+const intl = createIntl({
+  locale: "zh-CN",
+  formats: {
+    date: { short: { year: "numeric", month: "2-digit", day: "2-digit" } },
+    time: { hm: { hour: "2-digit", minute: "2-digit", hour12: false } },
+    number: { money: { style: "currency", currency: "CNY" } },
+  },
+});
+
+intl.date(new Date(), { format: "short" });
+intl.number(1280, { format: "money" });
+```
+
+服务端渲染显式设置 `timeZone`，避免不同运行环境产生不一致的日期输出：
+
+```tsx
+const intl = createIntl({ locale: "en", timeZone: "UTC" });
+intl.date(new Date("2026-06-18T23:00:00Z"), { dateStyle: "long" });
+```
+
+## 实例方法
+
+| 方法                               | 行为                                 |
+| ---------------------------------- | ------------------------------------ |
+| `intl(key, values?)`               | 返回消息 React 元素                  |
+| `intl.date(value, options?)`       | 返回日期 React 元素                  |
+| `intl.number(value, options?)`     | 返回数字 React 元素                  |
+| `intl.html(key, values?)`          | 返回富文本 React 元素                |
+| `intl.formatMessage(key, values?)` | 返回普通字符串                       |
+| `intl.setLocale(locale)`           | 更新语言并通知组件                   |
+| `intl.getLocale()`                 | 读取当前语言                         |
+| `intl.setMessages(messages)`       | 替换消息表并通知组件                 |
+| `intl.getMessage(key)`             | 读取未格式化消息；缺失时返回空字符串 |
+| `intl.onError(handler)`            | 替换错误处理函数                     |
+| `intl.getErrorHandler()`           | 读取错误处理函数                     |
+
+### 运行时切换
+
+`setLocale()` 与 `setMessages()` 会通知所有已挂载的实例组件。配合 `useState` 保持实例引用稳定，避免每次渲染重建：
+
+```tsx
+import { useState } from "react";
+import createIntl from "create-intl";
+
+const catalog = {
+  en: { hello: "Hello, {name}" },
+  "zh-CN": { hello: "你好，{name}" },
+} as const;
+
+type Locale = keyof typeof catalog;
+
+export function Greeting() {
+  const [intl] = useState(() =>
+    createIntl({ locale: "en", messages: catalog.en }),
+  );
+  const [locale, setLocale] = useState<Locale>("en");
+
+  function switchTo(next: Locale) {
+    intl.setMessages(catalog[next]);
+    intl.setLocale(next);
+    setLocale(next);
+  }
+
+  return (
+    <>
+      <button onClick={() => switchTo(locale === "en" ? "zh-CN" : "en")}>
+        切换语言
+      </button>
+      {intl("hello", { name: "Alex" })}
+    </>
+  );
+}
+```
+
+## 错误代码
+
+`MISSING_MESSAGE`、`INVALID_ICU_SYNTAX`、`HTML_PARSE_ERROR`、`FORMAT_ERROR`、`INVALID_VALUE_TYPE`。
+
+错误对象包含 `code`、`message`，以及可选的 `key` 和 `originalError`。默认日志仅输出代码，不记录插值或消息内容。
+
+### 错误处理示例
+
+仅上报错误代码与 key，避免把翻译内容或用户插值发到日志系统：
+
+```tsx
+import * as Sentry from "@sentry/react";
+
+const intl = createIntl({
+  onError(error) {
+    Sentry.captureMessage(`create-intl:${error.code}`, {
+      level: "warning",
+      extra: { key: error.key },
+    });
+  },
+});
+```
+
+开发环境输出完整错误对象，便于定位 ICU 语法问题：
+
+```tsx
+const intl = createIntl({
+  onError(error) {
+    if (process.env.NODE_ENV !== "production") console.error(error);
+  },
+});
+```
+
+也可以在运行时替换处理函数，例如接入不同的上报通道：
+
+```tsx
+intl.onError((error) => reportToLogger(error.code, error.key));
+const current = intl.getErrorHandler();
+```
+
+## 共享实例
+
+包也导出 `intl` 共享实例，供简单浏览器应用使用。多应用、测试或服务端渲染优先使用 `createIntl()`，避免状态相互影响。
+
+### 浏览器便捷用法
+
+单页应用可以直接使用导出的共享实例，省去模块级样板：
+
+```tsx
+import { intl } from "create-intl";
+
+intl.setMessages({ hello: "Hello" });
+intl.setLocale("en");
+
+export function Greeting() {
+  return <h1>{intl("hello")}</h1>;
+}
+```
+
+### 服务端每请求独立
+
+SSR 场景为每个请求创建独立实例，避免语言与消息跨请求泄漏：
+
+```tsx
+import { renderToString } from "react-dom/server";
+import createIntl from "create-intl";
+
+export async function renderPage(request: Request) {
+  const locale = detectLocale(request);
+  const intl = createIntl({ locale, messages: await loadMessages(locale) });
+  return renderToString(<App intl={intl} />);
+}
+```
+
+交互组件内部用 `useState(() => createIntl(...))` 保持实例稳定，详见[切换语言](../../guides/locale-switching/)。

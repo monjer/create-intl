@@ -1,0 +1,32 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import Sidebar from "../components/Sidebar.astro";
+import { getNavigation, href, resolveLocale, t } from "../config/i18n";
+import "../styles/prose.css";
+
+interface Props { title: string; description: string; slug: string; headings: { depth: number; slug: string; text: string }[] }
+const { title, description, slug, headings } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale);
+const items = getNavigation(locale).flatMap(group => group.items);
+const index = items.findIndex(item => item.slug === slug);
+const prev = items[index - 1];
+const next = items[index + 1];
+---
+<BaseLayout title={title} description={description}>
+  <div class="docs-shell">
+    <aside class="desktop-sidebar"><Sidebar current={slug} /></aside>
+    <div class="document-column">
+      <details class="mobile-navigation"><summary>{t(locale, "docs.mobileNav")} <span aria-hidden="true">＋</span></summary><Sidebar current={slug} /></details>
+      <main id="main" class="prose">
+        <p class="eyebrow">DOCUMENTATION / {String(index + 1).padStart(2, "0")}</p>
+        <h1>{title}</h1><p class="document-description">{description}</p>
+        <slot />
+        <nav class="page-pagination" aria-label={t(locale, "docs.paginationLabel")}>
+          {prev ? <a href={href(locale, `docs/${prev.slug}/`)}><small>{t(locale, "docs.prev")}</small>← {prev.title}</a> : <span />}
+          {next && <a href={href(locale, `docs/${next.slug}/`)}><small>{t(locale, "docs.next")}</small>{next.title} →</a>}
+        </nav>
+      </main>
+    </div>
+    <aside class="toc" aria-label={t(locale, "docs.toc")}><p>{t(locale, "docs.toc")}</p>{headings.filter(h => h.depth === 2).map(h => <a href={`#${h.slug}`}>{h.text}</a>)}</aside>
+  </div>
+</BaseLayout>

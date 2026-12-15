@@ -1,0 +1,191 @@
+---
+title: createIntl
+description: Create a standalone internationalization instance that centralizes locale, messages and error handling.
+---
+
+## Import
+
+```tsx
+import createIntl, { type IntlOptions, type IntlInstance } from "create-intl";
+// Also available: import { createIntl } from 'create-intl'
+```
+
+## Configuration
+
+```tsx
+const intl = createIntl({
+  locale: "en",
+  defaultLocale: "en",
+  messages: { hello: "Hello, {name}" },
+  timeZone: "UTC",
+  onError(error) {
+    // Log or report by error.code; avoid logging sensitive interpolation values.
+  },
+});
+```
+
+| Option          | Default            | Description                                              |
+| --------------- | ------------------ | -------------------------------------------------------- |
+| `locale`        | `en`               | A valid BCP 47 language tag                              |
+| `defaultLocale` | `en`               | React Intl default locale; no fallback catalog is loaded |
+| `messages`      | `{}`               | `Record<string, string>`; an empty string is a valid translation |
+| `formats`       | none               | Named React Intl date, time and number formats           |
+| `timeZone`      | runtime timezone   | Timezone for React Intl date formatting                  |
+| `onError`       | logs the error code| Formatting error handler                                  |
+
+`messages` is copied when stored; mutating the original object does not update the instance. Invalid locale tags and non-string messages throw at the configuration boundary.
+
+### Named formats and timezones
+
+`formats` predefines date, time and number formats that you reference with `format`, so you do not repeat options throughout business code:
+
+```tsx
+const intl = createIntl({
+  locale: "en",
+  formats: {
+    date: { short: { year: "numeric", month: "2-digit", day: "2-digit" } },
+    time: { hm: { hour: "2-digit", minute: "2-digit", hour12: false } },
+    number: { money: { style: "currency", currency: "USD" } },
+  },
+});
+
+intl.date(new Date(), { format: "short" });
+intl.number(1280, { format: "money" });
+```
+
+Set `timeZone` explicitly during server rendering so different environments produce the same date output:
+
+```tsx
+const intl = createIntl({ locale: "en", timeZone: "UTC" });
+intl.date(new Date("2026-06-18T23:00:00Z"), { dateStyle: "long" });
+```
+
+## Instance methods
+
+| Method                             | Behaviour                                       |
+| ---------------------------------- | ----------------------------------------------- |
+| `intl(key, values?)`               | Returns a message React element                  |
+| `intl.date(value, options?)`       | Returns a date React element                     |
+| `intl.number(value, options?)`     | Returns a number React element                   |
+| `intl.html(key, values?)`          | Returns a rich-text React element                |
+| `intl.formatMessage(key, values?)` | Returns a plain string                           |
+| `intl.setLocale(locale)`           | Updates the locale and notifies components        |
+| `intl.getLocale()`                 | Reads the current locale                          |
+| `intl.setMessages(messages)`       | Replaces the catalog and notifies components      |
+| `intl.getMessage(key)`             | Reads the raw message; empty string when missing |
+| `intl.onError(handler)`            | Replaces the error handler                       |
+| `intl.getErrorHandler()`           | Reads the error handler                          |
+
+### Runtime switching
+
+`setLocale()` and `setMessages()` notify every mounted instance component. Use `useState` to keep the instance reference stable instead of recreating it on each render:
+
+```tsx
+import { useState } from "react";
+import createIntl from "create-intl";
+
+const catalog = {
+  en: { hello: "Hello, {name}" },
+  "zh-CN": { hello: "你好，{name}" },
+} as const;
+
+type Locale = keyof typeof catalog;
+
+export function Greeting() {
+  const [intl] = useState(() =>
+    createIntl({ locale: "en", messages: catalog.en }),
+  );
+  const [locale, setLocale] = useState<Locale>("en");
+
+  function switchTo(next: Locale) {
+    intl.setMessages(catalog[next]);
+    intl.setLocale(next);
+    setLocale(next);
+  }
+
+  return (
+    <>
+      <button onClick={() => switchTo(locale === "en" ? "zh-CN" : "en")}>
+        Switch language
+      </button>
+      {intl("hello", { name: "Alex" })}
+    </>
+  );
+}
+```
+
+## Error codes
+
+`MISSING_MESSAGE`, `INVALID_ICU_SYNTAX`, `HTML_PARSE_ERROR`, `FORMAT_ERROR`, `INVALID_VALUE_TYPE`.
+
+An error object has `code` and `message` plus optional `key` and `originalError`. The default logger prints only the code, never interpolation values or message content.
+
+### Error handling example
+
+Report only the code and key so translation content and user interpolation never reach your logging system:
+
+```tsx
+import * as Sentry from "@sentry/react";
+
+const intl = createIntl({
+  onError(error) {
+    Sentry.captureMessage(`create-intl:${error.code}`, {
+      level: "warning",
+      extra: { key: error.key },
+    });
+  },
+});
+```
+
+Log the full object in development to locate ICU syntax issues:
+
+```tsx
+const intl = createIntl({
+  onError(error) {
+    if (process.env.NODE_ENV !== "production") console.error(error);
+  },
+});
+```
+
+You can also replace the handler at runtime, for example to route to a different reporting channel:
+
+```tsx
+intl.onError((error) => reportToLogger(error.code, error.key));
+const current = intl.getErrorHandler();
+```
+
+## Shared instance
+
+The package also exports a shared `intl` instance for simple browser applications. For multiple apps, tests or server rendering, prefer `createIntl()` so state cannot leak between consumers.
+
+### Browser convenience
+
+A single-page app can use the exported shared instance directly and skip the module-level boilerplate:
+
+```tsx
+import { intl } from "create-intl";
+
+intl.setMessages({ hello: "Hello" });
+intl.setLocale("en");
+
+export function Greeting() {
+  return <h1>{intl("hello")}</h1>;
+}
+```
+
+### One instance per request on the server
+
+Create a fresh instance for every request so locale and messages cannot leak across requests:
+
+```tsx
+import { renderToString } from "react-dom/server";
+import createIntl from "create-intl";
+
+export async function renderPage(request: Request) {
+  const locale = detectLocale(request);
+  const intl = createIntl({ locale, messages: await loadMessages(locale) });
+  return renderToString(<App intl={intl} />);
+}
+```
+
+Interactive components should keep an instance stable with `useState(() => createIntl(...))`; see [Switching languages](../../guides/locale-switching/).

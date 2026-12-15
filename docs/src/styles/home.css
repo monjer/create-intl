@@ -1,0 +1,280 @@
+.home {
+  max-width: 1296px;
+  margin: auto;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  padding: 85px 0 72px;
+  align-items: center;
+}
+.hero h1 {
+  font-size: clamp(42px, 4.7vw, 66px);
+  font-weight: 550;
+  line-height: 1.25;
+  letter-spacing: -3px;
+  margin: 27px 0;
+}
+.hero-serif {
+  font-family: "Songti SC", "Noto Serif CJK SC", serif;
+  color: var(--accent);
+  font-weight: 500;
+}
+.hero-description {
+  font-size: 16px;
+  line-height: 1.95;
+  color: var(--muted);
+  margin-bottom: 30px;
+}
+.hero-actions {
+  display: flex;
+  gap: 27px;
+  align-items: center;
+}
+.text-link {
+  font-size: 13px;
+}
+.text-link span {
+  margin-left: 12px;
+}
+.install {
+  display: inline-block;
+  font-size: 12px;
+  margin-top: 25px;
+  padding: 10px 63px 10px 15px;
+  border-radius: 5px;
+}
+.install:before {
+  content: "$";
+  margin-right: 12px;
+  color: var(--muted);
+}
+.install .copy-button {
+  top: 9px;
+  right: 8px;
+  background: transparent;
+  border: 0;
+}
+.preview-caption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 14px;
+  letter-spacing: 0.5px;
+}
+.preview-note {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+  margin-top: 14px;
+}
+.hero-preview {
+  padding-top: 15px;
+}
+.hero-preview .demo-result {
+  padding: 38px 30px;
+}
+.hero-preview .demo-greeting {
+  font-size: 34px;
+  margin-top: 20px;
+}
+.hero-preview .demo-count {
+  margin: 35px 0;
+}
+.foundation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 23px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.foundation div {
+  display: flex;
+  gap: 40px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text);
+}
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 100px;
+  padding: 85px 0;
+}
+.section-heading h2 {
+  font-size: 38px;
+  line-height: 1.4;
+  letter-spacing: -1.5px;
+  font-weight: 500;
+  margin: 20px 0;
+}
+.section-heading > p:last-child {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.9;
+}
+.comparison-code pre {
+  margin: 12px 0 24px;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.code-caption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+.after-caption {
+  color: var(--accent);
+}
+.capabilities {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 44px;
+  padding: 40px 0 80px;
+}
+.capability {
+  display: flex;
+  gap: 17px;
+}
+.feature-number {
+  font-size: 11px;
+  color: var(--accent);
+  padding-top: 6px;
+}
+.capability h3 {
+  font-size: 18px;
+  font-weight: 550;
+  margin: 0 0 14px;
+  letter-spacing: -0.5px;
+}
+.capability p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.9;
+  margin: 0 0 20px;
+}
+.capability a {
+  font-size: 12px;
+}
+.closing {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 48px 0 68px;
+}
+.closing h2 {
+  font-size: 30px;
+  font-weight: 500;
+  margin: 14px 0 0;
+  letter-spacing: -1px;
+}
+@media (max-width: 1350px) {
+  .home {
+    margin: 0 5%;
+  }
+  .hero {
+    gap: 45px;
+  }
+  .comparison {
+    gap: 60px;
+  }
+}
+@media (max-width: 900px) {
+  .hero {
+    gap: 30px;
+  }
+  .hero h1 {
+    font-size: 44px;
+  }
+  .hero .eyebrow {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  .comparison {
+    gap: 30px;
+  }
+  .foundation div {
+    gap: 20px;
+  }
+  .capabilities {
+    gap: 24px;
+  }
+}
+@media (max-width: 760px) {
+  .home {
+    margin: 0 22px;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 45px 0 40px;
+    gap: 25px;
+  }
+  .hero h1 {
+    font-size: 48px;
+  }
+  .hero-description {
+    font-size: 15px;
+  }
+  .hero-preview {
+    padding: 0;
+  }
+  .hero-preview .demo-greeting {
+    font-size: 28px;
+  }
+  .foundation {
+    align-items: flex-start;
+    gap: 17px;
+    flex-direction: column;
+  }
+  .foundation div {
+    font-size: 11px;
+    gap: 23px;
+    flex-wrap: wrap;
+  }
+  .comparison {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding: 45px 0;
+  }
+  .section-heading h2 {
+    font-size: 31px;
+  }
+  .section-heading h2 br {
+    display: none;
+  }
+  .capabilities {
+    grid-template-columns: 1fr;
+    padding: 30px 0 40px;
+    gap: 30px;
+  }
+  .capability p {
+    margin-bottom: 8px;
+  }
+  .closing {
+    align-items: flex-start;
+    gap: 23px;
+    flex-direction: column;
+    padding: 35px 0 45px;
+  }
+  .closing h2 {
+    font-size: 26px;
+  }
+  .preview-caption {
+    font-size: 9px;
+  }
+  .install {
+    font-size: 11px;
+  }
+  .desktop-break {
+    display: none;
+  }
+}

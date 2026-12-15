@@ -1,0 +1,136 @@
+---
+title: Provider
+description: 将实例配置共享给现有 React Intl 组件。
+---
+
+## intl.Provider
+
+简化接口自动使用实例上下文。对于 `react-intl` 的原生组件或 hooks，显式添加 Provider。
+
+```tsx
+import createIntl from "create-intl";
+import { useIntl } from "react-intl";
+
+const intl = createIntl({ locale: "zh-CN", messages: { title: "你好" } });
+
+function Title() {
+  const nativeIntl = useIntl();
+  return <h1>{nativeIntl.formatMessage({ id: "title" })}</h1>;
+}
+
+export function App() {
+  return (
+    <intl.Provider>
+      <Title />
+    </intl.Provider>
+  );
+}
+```
+
+Provider 订阅实例变化。调用 `setLocale()` 或 `setMessages()` 后，内部使用 React Intl 的组件也会同步更新。
+
+### Provider 嵌套
+
+`intl.Provider` 可以与原生 `IntlProvider` 嵌套。内层 Provider 覆盖外层配置：
+
+```tsx
+import { IntlProvider } from "react-intl";
+
+export function App() {
+  return (
+    <IntlProvider locale="en" messages={{ hello: "Hello" }}>
+      <Header />
+      <intl.Provider>
+        <Body />
+      </intl.Provider>
+      <Footer />
+    </IntlProvider>
+  );
+}
+```
+
+`Header` 与 `Footer` 读取外层 `IntlProvider`，`Body` 及其子树读取实例配置。
+
+### Next.js App Router
+
+在客户端组件中使用实例接口，服务端组件不持有 React 状态：
+
+```tsx
+// app/layout.tsx
+import { IntlGate } from "./intl-gate";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <IntlGate>{children}</IntlGate>
+      </body>
+    </html>
+  );
+}
+
+// app/intl-gate.tsx
+"use client";
+import createIntl from "create-intl";
+
+const intl = createIntl({ locale: "en", messages: { hello: "Hello" } });
+
+export function IntlGate({ children }: { children: React.ReactNode }) {
+  return <intl.Provider>{children}</intl.Provider>;
+}
+```
+
+服务端组件需要格式化时，为每个请求创建独立实例并通过 props 传递，不要复用模块级 `intl`。
+
+## intl.withProvider(config)
+
+保留高阶组件接入方式，并透传被包装组件的 props。
+
+```tsx
+function Greeting({ name }: { name: string }) {
+  return <h1>{intl("hello", { name })}</h1>;
+}
+
+export default intl.withProvider({
+  locale: "en",
+  messages: { hello: "Hello, {name}" },
+})(Greeting);
+```
+
+调用 `withProvider(config)` 时会更新实例配置。应在组件定义阶段包装，避免每次渲染重新创建组件。多个不同配置应创建不同实例，避免相互覆盖。
+
+### 调用位置
+
+`withProvider(config)` 会立即更新实例配置并返回高阶组件。在模块顶层调用一次，不要在 render 内重复调用：
+
+```tsx
+// 错误：每次渲染都创建新的包装组件，子树状态丢失
+export function Page() {
+  const Wrapped = intl.withProvider({ locale: "en" })(Greeting);
+  return <Wrapped name="Alex" />;
+}
+
+// 正确：模块顶层包装一次
+const WrappedGreeting = intl.withProvider({ locale: "en" })(Greeting);
+
+export function Page() {
+  return <WrappedGreeting name="Alex" />;
+}
+```
+
+## 外部 Provider
+
+实例接口使用自己的配置，不会继承外层独立 `IntlProvider` 的语言。需要共享时统一使用 `intl.Provider`，或显式更新实例。
+
+### 为什么不继承外层语言
+
+实例内部维护独立的 store，`intl()`、`intl.date()` 等接口读取的是实例自己的 `locale` 与 `messages`，不会从外层 `IntlProvider` 的 context 取值。这样设计保证实例在 SSR、测试与多应用场景下行为一致。
+
+需要共享语言时统一使用 `<intl.Provider>`，或在挂载外层 Provider 后显式同步：
+
+```tsx
+useEffect(() => {
+  intl.setLocale(outerLocale);
+  intl.setMessages(outerMessages);
+}, [outerLocale, outerMessages]);
+```

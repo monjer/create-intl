@@ -1,0 +1,34 @@
+---
+title: Migrate from the legacy helper
+description: Move from an in-project utility function to the standalone npm package.
+---
+
+## Replace the import
+
+```tsx
+// Before
+import createIntl from "@/lib/create-intl";
+
+// Now
+import createIntl from "create-intl";
+```
+
+The main call style stays the same: `intl()`, `date()`, `number()`, `html()`, `formatMessage()` and `withProvider()`.
+
+## Config and response updates
+
+The simplified calls read the instance's own locale and messages directly and no longer rely on an external Provider. `setMessages()` and `setLocale()` update mounted instance components. Components using native React Intl can be wrapped in the new `intl.Provider`.
+
+`__messages`, `__intlConfig` and `__formats` were internal fields of the old implementation and are not part of the public API. Configure an instance with `setMessages()`, `setLocale()` and `createIntl({ formats })`.
+
+## Rich text behaviour changes
+
+Formatting that mixes HTML tags with ICU plurals and conditionals is fixed. String interpolation now stays literal text; you cannot inject arbitrary HTML through a string. To format a tag, write it in the translation template; to make something interactive, pass a React element.
+
+Tags and attributes go through an allowlist. Scripts, iframes, inline styles and inline events are removed. Links opened in a new window always receive a safe `rel` value while existing values are preserved. When ICU fails, the raw message falls back to plain text.
+
+## Types and dependencies
+
+`number()` no longer asks you to pass `value` in the options; `date()` also accepts millisecond timestamps. React and React Intl are provided by the consumer — the package does not bundle a second copy of React.
+
+Message catalogs currently accept strings only and do not accept precompiled ICU ASTs. Invalid locale tags or message values throw at configuration time.

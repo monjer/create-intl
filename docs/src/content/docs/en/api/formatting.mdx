@@ -1,0 +1,173 @@
+---
+title: Formatting API
+description: A consistent calling style for messages, dates, numbers and rich text.
+---
+
+## intl(key, values?)
+
+```tsx
+intl("hello", { name: "Alex" });
+```
+
+Returns a React element using the current instance configuration. React Intl message interpolation and rich-text functions are supported.
+
+ICU plurals, selects and ordinals are written directly in the message catalog; the call style does not change:
+
+```tsx
+const intl = createIntl({
+  locale: "en",
+  messages: {
+    photos: "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
+    status: "{state, select, saved {Saved} saving {Saving…} other {Unsaved}}",
+    rank: "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+  },
+});
+
+intl("photos", { count: 3 });        // 3 photos
+intl("status", { state: "saved" });  // Saved
+intl("rank", { n: 2 });              // 2nd
+```
+
+## intl.date(value, options?)
+
+Accepts a `Date` or a millisecond timestamp. Options support React Intl date formats and `Intl.DateTimeFormatOptions`.
+
+```tsx
+intl.date(new Date(), { dateStyle: "long" });
+intl.date(Date.now(), {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+```
+
+Specify a timezone explicitly during server rendering so different environments produce the same dates.
+
+`timeStyle` controls the time portion; millisecond timestamps behave the same as `Date`, and an explicit `timeZone` keeps server and client output consistent:
+
+```tsx
+intl.date(new Date(), { timeStyle: "short" });
+intl.date(Date.now(), { dateStyle: "medium", timeStyle: "short" });
+intl.date(new Date("2026-06-18T23:00:00Z"), {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+```
+
+## intl.number(value, options?)
+
+```tsx
+intl.number(1280, { style: "currency", currency: "USD" });
+intl.number(0.75, { style: "percent" });
+intl.number(12000, { notation: "compact" });
+intl.number(42, { minimumFractionDigits: 2 });
+```
+
+React Intl number options and named formats are supported. Locale data and unit support depend on the runtime's `Intl` implementation; no polyfill is loaded automatically.
+
+Compact notation, units, currency-code display and rounding modes:
+
+```tsx
+intl.number(1500000, { notation: "compact", compactDisplay: "short" }); // 1.5M
+intl.number(100, { style: "unit", unit: "kilometer" });                 // 100 km
+intl.number(1234.5, {
+  style: "currency",
+  currency: "USD",
+  currencyDisplay: "code",
+});                                                                     // USD 1,234.50
+intl.number(1.239, { maximumFractionDigits: 2, roundingMode: "floor" }); // 1.23
+```
+
+## intl.formatMessage(key, values?)
+
+```tsx
+const label = intl.formatMessage("hello", { name: "Alex" });
+```
+
+Returns a string. Values may be `string`, `number` or `Date`; React elements are not supported. A missing key returns the key, and a formatting failure returns the raw message while notifying the error handler.
+
+### Force a re-render after switching languages
+
+`formatMessage()` evaluates immediately and the returned string does not update automatically with `setLocale()`. Let the component using it re-render to get the new value.
+
+Use `key` to rebuild a whole subtree:
+
+```tsx
+function Toolbar({ locale }: { locale: string }) {
+  return <button key={locale}>{intl.formatMessage("save")}</button>;
+}
+```
+
+Or lift locale state into the component and rely on React's re-render:
+
+```tsx
+function Toolbar() {
+  const [locale, setLocale] = useState(intl.getLocale());
+  function switchTo(next: string) {
+    intl.setLocale(next);
+    setLocale(next);
+  }
+  return (
+    <>
+      <button onClick={() => switchTo("zh-CN")}>中文</button>
+      <span>{intl.formatMessage("save")}</span>
+    </>
+  );
+}
+```
+
+In JSX prefer `intl(key, values)`, which returns a reactive React element with no manual re-render needed.
+
+## intl.html(key, values?)
+
+```tsx
+intl.html("action", {
+  name: "Alex",
+  button: <button onClick={submit}>Confirm</button>,
+});
+```
+
+Returns a rich-text React element. It supports `string`, `number`, `Date` and React element interpolation; see the rich-text guide for allowed tags and input boundaries.
+
+### Allowed tags and attributes
+
+| Group     | Tags                                                            |
+| --------- | --------------------------------------------------------------- |
+| Text      | `a abbr b code del em i kbd mark s small span strong sub sup u` |
+| Structure | `blockquote br div h1 h2 h3 h4 h5 h6 hr p pre`                  |
+| Lists     | `dd dl dt li ol ul`                                             |
+| Tables    | `caption table tbody td th thead tr`                            |
+
+Every tag keeps `class`, `title`, `lang`, `dir` and `aria-label`; `<a>` also supports `href`, `target` and `rel`. Link protocols are limited to relative URLs, `http`, `https`, `mailto` and `tel`; `target="_blank"` automatically gets `noopener noreferrer`. Scripts, styles, iframes, images, inline events and arbitrary HTML attributes are discarded.
+
+### React element placeholders
+
+Insert an interactive component as an ICU variable inside a complete sentence and keep placeholder names semantic:
+
+```tsx
+const intl = createIntl({
+  messages: {
+    confirm: "Delete {itemName}? {cancelButton} {confirmButton}",
+  },
+});
+
+intl.html("confirm", {
+  itemName: "the draft",
+  cancelButton: <button onClick={onCancel}>Cancel</button>,
+  confirmButton: <button onClick={onConfirm}>Delete</button>,
+});
+```
+
+React elements keep their own events and props and translators can move the component inside the sentence. Never put a React element inside an HTML attribute.
+
+### String interpolation stays literal
+
+String values are HTML-escaped and rendered as text, so a string cannot inject tags:
+
+```tsx
+intl.html("welcome", { name: "<img src=x onerror=alert(1)>" });
+// The page shows the text "<img src=x onerror=alert(1)>" and creates no image
+```
+
+Write formatting tags in the translation template and pass a React element when you need interaction.

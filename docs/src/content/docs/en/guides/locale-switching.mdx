@@ -1,0 +1,150 @@
+---
+title: Switching languages
+description: Update the instance and mounted translation components follow along.
+---
+
+import Playground from "../../../../components/demos/Playground";
+
+## Live example
+
+<Playground client:load />
+
+## Keep the instance stable
+
+```tsx
+import { useState } from "react";
+import createIntl from "create-intl";
+
+const messages = {
+  en: { hello: "Hello!" },
+  "zh-CN": { hello: "你好！" },
+};
+
+export function Greeting() {
+  const [intl] = useState(() =>
+    createIntl({
+      locale: "en",
+      messages: messages.en,
+    }),
+  );
+
+  function switchLanguage(locale: keyof typeof messages) {
+    intl.setMessages(messages[locale]);
+    intl.setLocale(locale);
+  }
+
+  return (
+    <>
+      <button onClick={() => switchLanguage("zh-CN")}>中文</button>
+      {intl("hello")}
+    </>
+  );
+}
+```
+
+Do not create a new instance on every render. The instance uses a subscription internally to notify `intl()`, `intl.date()`, `intl.number()`, `intl.html()` and `intl.Provider` of updates.
+
+## Update messages and locale separately
+
+`setMessages()` replaces the whole catalog without a shallow merge. `setLocale()` changes only the locale and does not load a translation file.
+
+For asynchronous catalogs, finish loading before updating the instance. The application is responsible for showing loading state, handling failures and preventing a slow request from overwriting a newer selection.
+
+## Loading catalogs asynchronously
+
+Load the remote catalog before updating the instance. Use `AbortController` and a request id so a fast switch cannot be overwritten by an older request:
+
+```tsx
+import { useEffect, useRef, useState } from "react";
+import createIntl from "create-intl";
+
+const SUPPORTED = ["en", "zh-CN", "ja-JP"] as const;
+type Locale = (typeof SUPPORTED)[number];
+
+export function useAsyncIntl(initial: Locale) {
+  const [intl] = useState(() =>
+    createIntl({ locale: initial, messages: {} }),
+  );
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const requestId = useRef(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const id = ++requestId.current;
+    setLoading(true);
+    setError(null);
+
+    fetch(`/locales/${initial}.json`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then((messages: Record<string, string>) => {
+        if (id !== requestId.current) return;
+        intl.setMessages(messages);
+        intl.setLocale(initial);
+        setLoading(false);
+      })
+      .catch((err: Error) => {
+        if (err.name === "AbortError" || id !== requestId.current) return;
+        setError(err);
+        setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [initial, intl]);
+
+  return { intl, loading, error };
+}
+```
+
+Components use `loading` and `error` to render loading and failure states instead of blank content:
+
+```tsx
+function App({ locale }: { locale: Locale }) {
+  const { intl, loading, error } = useAsyncIntl(locale);
+  if (loading) return <Spinner />;
+  if (error) return <ErrorBanner message={error.message} />;
+  return <Page intl={intl} />;
+}
+```
+
+## Detecting the browser language
+
+Normalize `navigator.languages` against your supported locales and fall back to `defaultLocale` when nothing matches:
+
+```tsx
+const SUPPORTED = ["en", "zh-CN", "ja-JP"] as const;
+type Locale = (typeof SUPPORTED)[number];
+
+function detectLocale(fallback: Locale = "en"): Locale {
+  if (typeof navigator === "undefined") return fallback;
+  const candidates = navigator.languages ?? [navigator.language];
+  for (const tag of candidates) {
+    const normalized = tag.replace(/_/g, "-");
+    const exact = SUPPORTED.find(
+      (l) => l.toLowerCase() === normalized.toLowerCase(),
+    );
+    if (exact) return exact;
+    const base = normalized.split("-")[0].toLowerCase();
+    const partial = SUPPORTED.find(
+      (l) => l.split("-")[0].toLowerCase() === base,
+    );
+    if (partial) return partial;
+  }
+  return fallback;
+}
+
+const intl = createIntl({
+  locale: detectLocale(),
+  defaultLocale: "en",
+  messages: {},
+});
+```
+
+`navigator` does not exist during SSR, so parse the `Accept-Language` header on the server and apply the same logic after hydration to avoid a locale mismatch between server and client.
+
+## Server-side isolation
+
+Never mutate a module-level shared instance on the server. Create an instance per request and give the client the same initial locale and messages so server output and hydration agree.

@@ -1,0 +1,72 @@
+---
+import Header from "../components/Header.astro";
+import { href, htmlLangFor, resolveLocale, t } from "../config/i18n";
+import "../styles/tokens.css";
+import "../styles/global.css";
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale);
+const copyStrings = {
+  copy: t(locale, "copy.button"),
+  copied: t(locale, "copy.copied"),
+  failed: t(locale, "copy.failed"),
+  ariaLabel: t(locale, "copy.ariaLabel"),
+  toDark: t(locale, "theme.toDark"),
+  toLight: t(locale, "theme.toLight"),
+};
+---
+<!doctype html>
+<html lang={htmlLangFor(locale)}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href={href(locale, "favicon.svg")} />
+    <title>{title === "create-intl" ? title : `${title} · create-intl`}</title>
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('theme');
+        document.documentElement.dataset.theme = saved === 'dark' || saved === 'light' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch { document.documentElement.dataset.theme = 'light'; }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t(locale, "skipLink")}</a>
+    <Header />
+    <slot />
+    <footer class="site-footer"><a class="wordmark" href={href(locale)}>create-intl<span class="accent">.</span></a><span>{t(locale, "footer.tagline")}</span><a href="https://formatjs.github.io/">Built on FormatJS ↗</a></footer>
+    <script define:vars={{ copyStrings }}>
+      const toggle = document.querySelector('.theme-toggle');
+      const sync = () => {
+        if (!toggle) return;
+        const dark = document.documentElement.dataset.theme === 'dark';
+        toggle.setAttribute('aria-pressed', String(dark));
+        toggle.setAttribute('aria-label', dark ? copyStrings.toLight : copyStrings.toDark);
+      };
+      sync();
+      if (toggle) toggle.addEventListener('click', () => {
+        const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        try { localStorage.setItem('theme', theme); } catch { /* Theme still works without storage. */ }
+        sync();
+      });
+      document.querySelectorAll('pre').forEach((pre) => {
+        const code = pre.querySelector('code');
+        if (!code) return;
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.textContent = copyStrings.copy;
+        button.setAttribute('aria-label', copyStrings.ariaLabel);
+        button.setAttribute('aria-live', 'polite');
+        button.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(code.textContent || ''); button.textContent = copyStrings.copied; }
+          catch { button.textContent = copyStrings.failed; }
+          setTimeout(() => { button.textContent = copyStrings.copy; }, 2000);
+        });
+        pre.append(button);
+      });
+    </script>
+  </body>
+</html>

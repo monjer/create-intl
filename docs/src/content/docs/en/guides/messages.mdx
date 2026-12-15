@@ -1,0 +1,117 @@
+---
+title: Messages & ICU syntax
+description: Describe intent once in a message and let ICU handle each language's grammar.
+---
+
+## Interpolation
+
+```tsx
+const intl = createIntl({
+  locale: "en",
+  messages: { greeting: "Hello, {name}!" },
+});
+intl("greeting", { name: "Alex" });
+```
+
+Message catalog values are strings. Do not build translations by concatenating sentences; hand the complete sentence and its placeholders to the translator together.
+
+## Plurals
+
+```tsx
+const intl = createIntl({
+  locale: "en",
+  messages: {
+    photos: "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
+  },
+});
+intl("photos", { count: 3 }); // 3 photos
+```
+
+Branches such as `one` follow the current locale's plural rules; `=0` is an exact match. Always provide an `other` branch.
+
+### offset and # semantics
+
+`offset:n` subtracts n from the count before matching a branch; `#` prints the value after the offset:
+
+```tsx
+const intl = createIntl({
+  locale: "en",
+  messages: {
+    friends:
+      "{count, plural, offset:1 =0 {Nobody} =1 {Just {name}} one {# other and {name}} other {# others and {name}}}",
+  },
+});
+
+intl("friends", { count: 1, name: "Alice" }); // Just Alice
+intl("friends", { count: 3, name: "Alice" }); // 2 others and Alice
+```
+
+`#` is valid only inside `plural` and `selectordinal` branches and prints the current count after the offset adjustment.
+
+## Selects and ordinals
+
+```tsx
+const messages = {
+  status: "{state, select, saved {Saved} saving {Saving…} other {Unsaved}}",
+  rank: "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+};
+```
+
+Ordinals also depend on locale rules. In Chinese you would usually write `第 {n} 名` instead.
+
+### Nested plural inside a select branch
+
+A `select` branch can contain another `plural` to express "gender + count" combinations:
+
+```tsx
+const intl = createIntl({
+  locale: "en",
+  messages: {
+    photos:
+      "{gender, select, male {{count, plural, =0 {He has no photos} one {He has # photo} other {He has # photos}}} female {{count, plural, =0 {She has no photos} one {She has # photo} other {She has # photos}}} other {{count, plural, =0 {They have no photos} one {They have # photo} other {They have # photos}}}}",
+  },
+});
+
+intl("photos", { gender: "female", count: 5 }); // She has 5 photos
+```
+
+Try to keep nesting to two levels or fewer, otherwise translation templates become hard to maintain. For complex combinations, split the message into several.
+
+## Plain-text output
+
+```tsx
+const label = intl.formatMessage("greeting", { name: "Alex" });
+return <input aria-label={label} placeholder={label} />;
+```
+
+`formatMessage()` evaluates immediately and returns a string rather than a reactive component. After switching languages, let the React component using it re-render to pick up the new value.
+
+See the [FormatJS ICU documentation](https://formatjs.github.io/docs/core-concepts/icu-syntax/) for the full syntax.
+
+## Organizing message catalogs
+
+Group keys by feature with a namespace prefix and keep key names semantic:
+
+```tsx
+const messages = {
+  "user.profile.title": "Profile",
+  "user.profile.save": "Save",
+  "user.profile.cancel": "Cancel",
+  "order.list.empty": "No orders yet",
+  "order.list.count": "{count, plural, =0 {No orders} other {# orders}}",
+  "order.detail.total": "Total: {amount, number, ::currency/USD}",
+};
+```
+
+Avoid concatenating sentences. Word order, gender and plural rules differ widely between languages, so give translators the whole sentence with its placeholders:
+
+```tsx
+// Wrong: this word order does not work in English
+const text =
+  intl.formatMessage("hello") + name + intl.formatMessage("welcome");
+
+// Right: one message per sentence
+intl("greeting", { name }); // "Hello, {name}!" / "你好，{name}！"
+```
+
+Once a key reaches the translation workflow it is expensive to rename. Plan namespaces before adding a feature, then write the messages.

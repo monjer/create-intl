@@ -1,0 +1,60 @@
+---
+title: Quick start
+description: Create an instance and express different languages the familiar React way.
+---
+
+## Install
+
+```bash
+npm install create-intl react-intl
+```
+
+The project needs React 18.2 or React 19, plus React Intl 7. The package ships ESM, CommonJS and TypeScript declarations, and does not depend on Next.js.
+
+## Create an instance
+
+```tsx
+import createIntl from "create-intl";
+
+const intl = createIntl({
+  locale: "en",
+  messages: { hello: "Hello, {name}!" },
+});
+
+export default function Greeting() {
+  return <h1>{intl("hello", { name: "Alex" })}</h1>;
+}
+```
+
+`intl()` returns a React element. The instance carries its own formatting context, so these simplified calls need no extra Provider wrapper.
+
+## Common calls
+
+```tsx
+intl("hello", { name: "Alex" });
+intl.number(1280, { style: "currency", currency: "USD" });
+intl.date(new Date(), { dateStyle: "long" });
+intl.formatMessage("hello", { name: "Alex" }); // plain string
+```
+
+Use `formatMessage()` for input placeholders, page titles and accessibility labels; use `intl()` directly in JSX.
+
+## Using it with React Intl
+
+If existing components use `useIntl()` or `FormattedMessage`, wrap them in `<intl.Provider>` to share the instance configuration.
+
+```tsx
+import { FormattedMessage } from "react-intl";
+
+export function App() {
+  return (
+    <intl.Provider>
+      <FormattedMessage id="hello" values={{ name: "Alex" }} />
+    </intl.Provider>
+  );
+}
+```
+
+## Server-side rendering
+
+Create a separate instance per request or per component tree so locale and messages are never shared across requests. Interactive components can keep an instance stable with `useState(() => createIntl(...))`. In the Next.js App Router, use the package's React API from a client component.

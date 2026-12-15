@@ -1,0 +1,30 @@
+---
+import { getNavigation, href, resolveLocale, t } from "../config/i18n";
+
+interface Props {
+  current: string;
+}
+const { current } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale);
+const navigation = getNavigation(locale);
+---
+
+<nav class="sidebar-nav" aria-label={t(locale, "docs.sidebarLabel")}>
+  {navigation.map((group) => (
+    <section>
+      <h2>{group.label}</h2>
+      <ul>
+        {group.items.map((item) => (
+          <li>
+            <a
+              href={href(locale, `docs/${item.slug}/`)}
+              aria-current={current === item.slug ? "page" : undefined}
+            >
+              {item.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</nav>

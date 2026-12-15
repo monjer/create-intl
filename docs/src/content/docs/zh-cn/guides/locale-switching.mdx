@@ -1,0 +1,150 @@
+---
+title: 切换语言
+description: 更新实例，已挂载的翻译组件随之更新。
+---
+
+import Playground from "../../../../components/demos/Playground";
+
+## 实时示例
+
+<Playground client:load locale="zh-cn" />
+
+## 保持实例稳定
+
+```tsx
+import { useState } from "react";
+import createIntl from "create-intl";
+
+const messages = {
+  en: { hello: "Hello!" },
+  "zh-CN": { hello: "你好！" },
+};
+
+export function Greeting() {
+  const [intl] = useState(() =>
+    createIntl({
+      locale: "en",
+      messages: messages.en,
+    }),
+  );
+
+  function switchLanguage(locale: keyof typeof messages) {
+    intl.setMessages(messages[locale]);
+    intl.setLocale(locale);
+  }
+
+  return (
+    <>
+      <button onClick={() => switchLanguage("zh-CN")}>中文</button>
+      {intl("hello")}
+    </>
+  );
+}
+```
+
+不要在组件每次渲染时创建新实例。实例内部通过订阅机制通知 `intl()`、`intl.date()`、`intl.number()`、`intl.html()` 和 `intl.Provider` 更新。
+
+## 消息与语言分别更新
+
+`setMessages()` 替换整份消息表，不做增量合并。`setLocale()` 只改变语言，不加载翻译文件。
+
+对于异步语言包，应先完成加载，再更新实例；应用负责显示加载状态、处理失败，并防止快速切换时旧请求覆盖新选择。
+
+## 异步加载语言包
+
+远程语言包先完成加载，再更新实例。用 `AbortController` 与请求 ID 防止快速切换时旧请求覆盖新选择：
+
+```tsx
+import { useEffect, useRef, useState } from "react";
+import createIntl from "create-intl";
+
+const SUPPORTED = ["en", "zh-CN", "ja-JP"] as const;
+type Locale = (typeof SUPPORTED)[number];
+
+export function useAsyncIntl(initial: Locale) {
+  const [intl] = useState(() =>
+    createIntl({ locale: initial, messages: {} }),
+  );
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const requestId = useRef(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const id = ++requestId.current;
+    setLoading(true);
+    setError(null);
+
+    fetch(`/locales/${initial}.json`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then((messages: Record<string, string>) => {
+        if (id !== requestId.current) return;
+        intl.setMessages(messages);
+        intl.setLocale(initial);
+        setLoading(false);
+      })
+      .catch((err: Error) => {
+        if (err.name === "AbortError" || id !== requestId.current) return;
+        setError(err);
+        setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [initial, intl]);
+
+  return { intl, loading, error };
+}
+```
+
+组件根据 `loading` 与 `error` 显示加载态与失败态，避免在语言包就绪前渲染空白：
+
+```tsx
+function App({ locale }: { locale: Locale }) {
+  const { intl, loading, error } = useAsyncIntl(locale);
+  if (loading) return <Spinner />;
+  if (error) return <ErrorBanner message={error.message} />;
+  return <Page intl={intl} />;
+}
+```
+
+## 浏览器语言自动检测
+
+用 `navigator.languages` 归一化到受支持的语言，找不到时回退到 `defaultLocale`：
+
+```tsx
+const SUPPORTED = ["en", "zh-CN", "ja-JP"] as const;
+type Locale = (typeof SUPPORTED)[number];
+
+function detectLocale(fallback: Locale = "en"): Locale {
+  if (typeof navigator === "undefined") return fallback;
+  const candidates = navigator.languages ?? [navigator.language];
+  for (const tag of candidates) {
+    const normalized = tag.replace(/_/g, "-");
+    const exact = SUPPORTED.find(
+      (l) => l.toLowerCase() === normalized.toLowerCase(),
+    );
+    if (exact) return exact;
+    const base = normalized.split("-")[0].toLowerCase();
+    const partial = SUPPORTED.find(
+      (l) => l.split("-")[0].toLowerCase() === base,
+    );
+    if (partial) return partial;
+  }
+  return fallback;
+}
+
+const intl = createIntl({
+  locale: detectLocale(),
+  defaultLocale: "en",
+  messages: {},
+});
+```
+
+SSR 场景 `navigator` 不存在，从请求头 `Accept-Language` 解析；客户端 hydration 后用相同逻辑覆盖，避免服务端与客户端初始语言不一致。
+
+## 服务端隔离
+
+不要在服务器上修改模块级共享实例。每个请求创建独立实例，客户端使用相同的初始语言和消息，以保持服务端输出与 hydration 一致。

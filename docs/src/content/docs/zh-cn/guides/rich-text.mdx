@@ -1,0 +1,102 @@
+---
+title: 富文本与组件
+description: 在完整的翻译句子中保留强调、链接与 React 交互。
+---
+
+import RichText from "../../../../components/demos/RichText";
+
+## HTML 标签
+
+```tsx
+const intl = createIntl({
+  locale: "zh-CN",
+  messages: { welcome: "欢迎回来，<strong>{name}</strong>。" },
+});
+intl.html("welcome", { name: "Alex" });
+```
+
+`html()` 支持常用文本、列表和表格标签，也支持包含 HTML 的 ICU 复数与条件分支。
+
+## React 元素插值
+
+<RichText client:load locale="zh-cn" />
+
+```tsx
+const intl = createIntl({
+  messages: { action: "准备好了吗？{button}" },
+});
+
+intl.html("action", {
+  button: <button onClick={start}>开始</button>,
+});
+```
+
+React 元素保留自身事件与属性。插入组件时使用 `{button}` 这样的文本位置占位符，不要把 React 元素放进 HTML 属性。
+
+## 输入边界
+
+字符串插值会作为文本处理。例如传入 `<img>`，页面显示这段文字，不会创建图片元素：
+
+```tsx
+const intl = createIntl({ messages: { welcome: "欢迎，{name}" } });
+intl.html("welcome", { name: "<img src=x onerror=alert(1)>" });
+// 页面显示文字 "欢迎，<img src=x onerror=alert(1)>"
+```
+
+翻译中的 HTML 采用允许列表：保留常用语义标签以及 `class`、`title`、`lang`、`dir`、`aria-label`。链接允许相对地址与 HTTP、HTTPS、mailto、tel 协议；新窗口链接补充 `noopener noreferrer`。
+
+脚本、样式、iframe、图片、内联事件与任意 HTML 属性不被保留。需要自定义行为时传入可信的 React 元素。该接口用于翻译富文本，不是任意 HTML 的完整渲染器。
+
+### 允许标签与属性一览
+
+| 分组 | 标签                                                            |
+| ---- | --------------------------------------------------------------- |
+| 文本 | `a abbr b code del em i kbd mark s small span strong sub sup u` |
+| 结构 | `blockquote br div h1 h2 h3 h4 h5 h6 hr p pre`                  |
+| 列表 | `dd dl dt li ol ul`                                             |
+| 表格 | `caption table tbody td th thead tr`                            |
+
+| 属性           | 适用标签 | 说明                                              |
+| -------------- | -------- | ------------------------------------------------- |
+| `class`        | 全部     | 映射为 React 的 `className`                       |
+| `title`        | 全部     | 原样保留                                          |
+| `lang` / `dir` | 全部     | 原样保留                                          |
+| `aria-label`   | 全部     | 原样保留                                          |
+| `href`         | `<a>`    | 限定相对地址与 `http` `https` `mailto` `tel` 协议 |
+| `target`       | `<a>`    | 仅保留 `_blank`                                   |
+| `rel`          | `<a>`    | `target="_blank"` 时自动补 `noopener noreferrer`  |
+
+URL 归一化会剥离 ASCII 控制符、Unicode 空白与 bidi 控制符，`java\u2028script:`、`JAVASCRIPT:`、`&#106;avascript:` 类绕过向量均被拦截。
+
+## 错误回退
+
+找不到消息时显示 key，并触发 `MISSING_MESSAGE`。ICU 解析失败时触发 `INVALID_ICU_SYNTAX`，原始消息作为纯文本显示，不执行 HTML 解析。
+
+### 触发场景与渲染结果
+
+```tsx
+const intl = createIntl({
+  messages: {
+    broken: '<img src="x">{name',
+    welcome: "欢迎，{name}",
+  },
+  onError(error) {
+    console.warn(error.code, error.key);
+  },
+});
+
+// MISSING_MESSAGE：找不到 key，渲染 key 本身
+intl.html("missing.key");
+// 页面显示 "missing.key"，控制台输出 MISSING_MESSAGE missing.key
+
+// INVALID_ICU_SYNTAX：ICU 解析失败，原始消息作为纯文本渲染
+intl.html("broken", { name: "Alex" });
+// 页面显示文字 '<img src="x">{name'，不会创建 img 元素
+// 控制台输出 INVALID_ICU_SYNTAX broken
+
+// 正常路径：字符串插值保持字面
+intl.html("welcome", { name: "<strong>Alex</strong>" });
+// 页面显示 "欢迎，<strong>Alex</strong>"，不会加粗
+```
+
+`HTML_PARSE_ERROR` 在 ICU 格式化成功但 HTML 解析异常时触发，渲染已格式化的字符串作为回退。三种错误都不会抛出异常，应用继续运行。

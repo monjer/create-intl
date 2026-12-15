@@ -1,0 +1,60 @@
+---
+title: 快速开始
+description: 创建一个实例，用熟悉的 React 方式表达不同语言。
+---
+
+## 安装
+
+```bash
+npm install create-intl react-intl
+```
+
+项目需要 React 18.2 或 React 19，以及 React Intl 7。包提供 ESM、CommonJS 和 TypeScript 类型声明，不依赖 Next.js。
+
+## 创建实例
+
+```tsx
+import createIntl from "create-intl";
+
+const intl = createIntl({
+  locale: "zh-CN",
+  messages: { hello: "你好，{name}！" },
+});
+
+export default function Greeting() {
+  return <h1>{intl("hello", { name: "Alex" })}</h1>;
+}
+```
+
+`intl()` 返回 React 元素。实例自带格式化上下文，因此这些简化接口无需额外包裹 Provider。
+
+## 常用接口
+
+```tsx
+intl("hello", { name: "Alex" });
+intl.number(1280, { style: "currency", currency: "CNY" });
+intl.date(new Date(), { dateStyle: "long" });
+intl.formatMessage("hello", { name: "Alex" }); // 普通字符串
+```
+
+为输入框占位文本、页面标题和无障碍标签使用 `formatMessage()`；在 JSX 中直接使用 `intl()`。
+
+## 与 React Intl 一起使用
+
+如果现有组件使用 `useIntl()` 或 `FormattedMessage`，将它们放在 `<intl.Provider>` 内即可共享实例配置。
+
+```tsx
+import { FormattedMessage } from "react-intl";
+
+export function App() {
+  return (
+    <intl.Provider>
+      <FormattedMessage id="hello" values={{ name: "Alex" }} />
+    </intl.Provider>
+  );
+}
+```
+
+## 服务端渲染
+
+每个请求或独立组件树创建自己的实例，避免语言与消息跨请求共享。交互组件可用 `useState(() => createIntl(...))` 保持实例稳定。Next.js App Router 中，应在客户端组件使用本包的 React 接口。
