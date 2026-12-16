@@ -1,0 +1,74 @@
+name: Release
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+concurrency:
+  # Queue releases so concurrent publishes cannot race to update the same npm dist-tag.
+  group: npm-create-intl
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          # The ancestry check needs the full history of origin/main.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a tagged commit on main
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          test "$(git rev-parse --verify "${GITHUB_REF}^{commit}")" = "$GITHUB_SHA"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - id: check
+        run: node .github/scripts/release.mjs
+
+  verify:
+    needs: guard
+    uses: ./.github/workflows/ci.yml
+
+  # Only this job can request an OIDC token. Publish the tested archive without rebuilding it.
+  publish:
+    needs: [guard, verify]
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: artifact
+      - name: Publish verified tarball with npm OIDC
+        env:
+          DIST_TAG: ${{ needs.guard.outputs.tag }}
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: |
+          node --version
+          npm --version
+          # Require npm 11.5.1 or newer for trusted publishing via OIDC.
+          test "$(printf '%s\n' 11.5.1 "$(npm --version)" | sort -V | head -1)" = 11.5.1
+          # Check the archive against the version approved by guard before publishing.
+          tar -xOf artifact/package.tgz package/package.json | node -e '
+            const pkg = JSON.parse(require("node:fs").readFileSync(0));
+            if (pkg.name !== "create-intl" || pkg.version !== process.env.VERSION) process.exit(1);
+          '
+          npm publish artifact/package.tgz --registry=https://registry.npmjs.org/ --access public --ignore-scripts --tag "$DIST_TAG" --provenance
+          echo "Published [create-intl@$VERSION](https://www.npmjs.com/package/create-intl/v/$VERSION) ($DIST_TAG)" >> "$GITHUB_STEP_SUMMARY"

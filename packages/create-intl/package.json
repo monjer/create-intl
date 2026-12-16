@@ -29,6 +29,11 @@
     "url": "git+https://github.com/monjer/create-intl.git",
     "directory": "packages/create-intl"
   },
+  "bugs": "https://github.com/monjer/create-intl/issues",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "homepage": "https://monjer.github.io/create-intl/",
   "keywords": [
     "react",

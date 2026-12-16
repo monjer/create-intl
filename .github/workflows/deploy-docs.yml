@@ -12,11 +12,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    # CI completion includes failures and PR runs. Only successful main pushes deploy automatically.
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          # Build the tested commit even if main has advanced. Manual runs use the selected revision.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4

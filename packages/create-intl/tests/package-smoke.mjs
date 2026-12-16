@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
+  copyFileSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
@@ -19,12 +20,26 @@ try {
       encoding: "utf8",
     }),
   );
-  assert(
-    pack.files.every(({ path }) => /^(dist\/|package.json$|README.md$|CHANGELOG.md$)/.test(path)),
-  );
+  const expected = [
+    "package.json",
+    "README.md",
+    "CHANGELOG.md",
+    "dist/index.js",
+    "dist/index.cjs",
+    "dist/index.d.ts",
+    "dist/index.d.cts",
+    "dist/index.js.map",
+    "dist/index.cjs.map",
+  ];
+  assert.deepEqual(pack.files.map((file) => file.path).sort(), expected.sort());
   execFileSync("tar", ["-xzf", join(temp, pack.filename), "-C", temp]);
   const manifest = JSON.parse(readFileSync(join(temp, "package/package.json"), "utf8"));
   assert.equal(manifest.name, "create-intl");
+  assert.equal(manifest.version, JSON.parse(readFileSync("package.json", "utf8")).version);
+  assert.equal(manifest.repository.url, "git+https://github.com/monjer/create-intl.git");
+  assert.equal(manifest.publishConfig.registry, "https://registry.npmjs.org/");
+  assert.equal(manifest.publishConfig.access, "public");
+  assert(!JSON.stringify(manifest).includes("workspace:"));
   mkdirSync(join(temp, "node_modules"));
   symlinkSync(join(temp, "package"), join(temp, "node_modules/create-intl"));
   for (const name of [
@@ -83,6 +98,9 @@ intl.date(Date.now(), { dateStyle: 'long' });`;
     );
   }
   assert(readdirSync(join(temp, "package/dist")).includes("index.d.ts"));
+  if (process.env.PACK_DESTINATION) {
+    copyFileSync(join(temp, pack.filename), process.env.PACK_DESTINATION);
+  }
   console.log(`Packed ${pack.files.length} files. ESM, CJS, SSR and consumer declarations passed.`);
 } catch (error) {
   if (error.stdout) console.error(error.stdout.toString());
