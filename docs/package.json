@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev --host 127.0.0.1",
     "build": "astro build",
+    "build:unminified": "astro build --config astro.unminified.config.mjs",
     "preview": "astro preview --host 127.0.0.1",
     "check": "astro check",
     "test:e2e": "playwright test"

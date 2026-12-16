@@ -28,6 +28,7 @@ The docs site runs at `http://localhost:4321/create-intl/` and consumes the libr
 pnpm typecheck      # library + docs type check
 pnpm test:coverage  # unit, React integration tests and the 80% coverage gate
 pnpm build          # build the library, then the static docs site
+pnpm build:unminified  # build the library and unminified HTML, JS and CSS in docs/dist-unminified/
 pnpm pack:check     # package file check, ESM/CJS/SSR smoke tests and consumer types
 pnpm --filter @create-intl/docs exec playwright install chromium
 pnpm test:e2e       # desktop and mobile browser tests (run build first)

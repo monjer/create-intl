@@ -25,6 +25,7 @@ pnpm dev
 pnpm typecheck      # 库与文档类型检查
 pnpm test:coverage  # 单元、React 集成测试及 80% 覆盖率门槛
 pnpm build         # 先构建库，再构建静态文档
+pnpm build:unminified  # 先构建库，再将未压缩的 HTML、JS 和 CSS 输出到 docs/dist-unminified/
 pnpm pack:check    # 打包文件检查、ESM/CJS/SSR 与消费者类型测试
 pnpm --filter @create-intl/docs exec playwright install chromium
 pnpm test:e2e      # 桌面与移动端浏览器测试（先执行 build）

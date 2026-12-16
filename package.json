@@ -8,11 +8,13 @@
     "format:check": "prettier --check .",
     "dev": "pnpm --filter create-intl build && pnpm --filter @create-intl/docs dev",
     "build": "pnpm --filter create-intl build && pnpm --filter @create-intl/docs build",
+    "build:unminified": "pnpm --filter create-intl build && pnpm --filter @create-intl/docs build:unminified",
     "test": "pnpm --filter create-intl test",
     "test:coverage": "pnpm --filter create-intl test:coverage",
     "typecheck": "pnpm --filter create-intl typecheck && pnpm --filter create-intl build && pnpm --filter @create-intl/docs check",
     "test:e2e": "pnpm --filter @create-intl/docs test:e2e",
-    "pack:check": "pnpm --filter create-intl pack:check"
+    "pack:check": "pnpm --filter create-intl pack:check",
+    "preview:site": "pnpm --filter @create-intl/docs preview"
   },
   "engines": {
     "node": ">=24"
