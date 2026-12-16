@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { Minus, Plus } from "lucide-react";
 import createIntl from "create-intl";
 import { messages } from "../../fixtures/messages";
 
@@ -39,21 +40,17 @@ const labels = {
     group: "Internationalization demo",
     preview: "Preview",
     code: "Code",
-    language: "Language",
     selectLanguage: "Example language",
     decrease: "Decrease message count",
     increase: "Increase message count",
-    live: "LIVE PREVIEW",
   },
   "zh-cn": {
     group: "国际化交互示例",
     preview: "预览",
     code: "代码",
-    language: "语言",
     selectLanguage: "示例语言",
     decrease: "减少消息数量",
     increase: "增加消息数量",
-    live: "实时预览",
   },
 } as const;
 
@@ -66,6 +63,8 @@ export default function Playground({ locale = "en" }: { locale?: UiLocale }) {
   const [intl] = useState(() =>
     createIntl({ locale: initialLocale, messages: messages[initialLocale] }),
   );
+  const greetingCall = "intl('greeting', { name: 'Alex' })";
+  const itemsCall = `intl('items', { count: ${count} })`;
   function changeLocale(next: Locale) {
     intl.setMessages(messages[next]);
     intl.setLocale(next);
@@ -91,9 +90,8 @@ export default function Playground({ locale = "en" }: { locale?: UiLocale }) {
           </button>
         </div>
         <label>
-          {ui.language}
+          {ui.selectLanguage}
           <select
-            aria-label={ui.selectLanguage}
             value={currentLocale}
             onChange={(event) => changeLocale(event.target.value as Locale)}
           >
@@ -105,31 +103,39 @@ export default function Playground({ locale = "en" }: { locale?: UiLocale }) {
       </div>
       {code ? (
         <div className="demo-code">
-          <code>{highlight(`const intl = createIntl({\n  locale: '${currentLocale}',\n  messages: {\n    greeting: '${messages[currentLocale].greeting}',\n    items: '${messages[currentLocale].items}',\n  },\n})\n\nintl('greeting', { name: 'Alex' })\nintl('items', { count: ${count} })\nintl.number(1280, {\n  style: 'currency', currency: 'USD'\n})`)}</code>
+          <code>
+            {highlight(
+              `const intl = createIntl({\n  locale: '${currentLocale}',\n  messages: {\n    greeting: '${messages[currentLocale].greeting}',\n    items: '${messages[currentLocale].items}',\n  },\n})\n\n${greetingCall}\n${itemsCall}\nintl.number(1280, {\n  style: 'currency', currency: 'USD'\n})`,
+            )}
+          </code>
         </div>
       ) : (
         <div className="demo-result">
-          <p className="eyebrow">
-            <span className="live-dot" />
-            {ui.live}
-          </p>
-          <div className="demo-greeting" aria-live="polite">
+          <code>{greetingCall}</code>
+          <div
+            className="demo-greeting"
+            lang={currentLocale}
+            aria-live="polite"
+          >
             {intl("greeting", { name: "Alex" })}
           </div>
+          <code>{itemsCall}</code>
           <div className="demo-count">
             <button
               aria-label={ui.decrease}
               disabled={count === 0}
               onClick={() => setCount((value) => Math.max(0, value - 1))}
             >
-              −
+              <Minus size={16} strokeWidth={1.75} aria-hidden="true" />
             </button>
-            <output aria-live="polite">{intl("items", { count })}</output>
+            <output lang={currentLocale} aria-live="polite">
+              {intl("items", { count })}
+            </output>
             <button
               aria-label={ui.increase}
               onClick={() => setCount((value) => value + 1)}
             >
-              +
+              <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
           <div className="demo-details">

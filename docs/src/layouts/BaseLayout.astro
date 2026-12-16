@@ -1,6 +1,7 @@
 ---
+import { ArrowUpRight } from "lucide-astro";
 import Header from "../components/Header.astro";
-import { href, htmlLangFor, resolveLocale, t } from "../config/i18n";
+import { defaultLocale, href, htmlLangFor, resolveLocale, t } from "../config/i18n";
 import "../styles/tokens.css";
 import "../styles/global.css";
 
@@ -23,7 +24,7 @@ const copyStrings = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" type="image/svg+xml" href={href(locale, "favicon.svg")} />
+    <link rel="icon" type="image/svg+xml" href={href(defaultLocale, "favicon.svg")} />
     <title>{title === "create-intl" ? title : `${title} · create-intl`}</title>
     <script is:inline>
       try {
@@ -36,7 +37,7 @@ const copyStrings = {
     <a class="skip-link" href="#main">{t(locale, "skipLink")}</a>
     <Header />
     <slot />
-    <footer class="site-footer"><a class="wordmark" href={href(locale)}>create-intl<span class="accent">.</span></a><span>{t(locale, "footer.tagline")}</span><a href="https://formatjs.github.io/">Built on FormatJS ↗</a></footer>
+    <footer class="site-footer"><a class="wordmark" href={href(locale)}>create-intl<span class="accent">.</span></a><span>{t(locale, "footer.tagline")}</span><a href="https://formatjs.github.io/">Built on FormatJS <ArrowUpRight size={12} stroke-width={1.75} aria-hidden="true" class="inline-icon" /></a></footer>
     <script define:vars={{ copyStrings }}>
       const toggle = document.querySelector('.theme-toggle');
       const sync = () => {

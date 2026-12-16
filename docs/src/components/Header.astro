@@ -1,4 +1,5 @@
 ---
+import { ArrowUpRight, Moon, Sun } from "lucide-astro";
 import { contentPathname, href, locales, resolveLocale, t } from "../config/i18n";
 
 const locale = resolveLocale(Astro.currentLocale);
@@ -9,14 +10,15 @@ const switchPath = contentPathname(Astro.url, locale);
   <a class="wordmark" href={href(locale)} aria-label={t(locale, "nav.home")}><span class="brand-mark" aria-hidden="true">i.</span>create-intl</a>
   <nav aria-label={t(locale, "nav.docs")}>
     <a class="header-docs" href={href(locale, "docs/getting-started/")}>{t(locale, "nav.docs")}</a>
-    <a href="https://github.com/monjer/create-intl" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <a href="https://github.com/monjer/create-intl" target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={13} stroke-width={1.75} aria-hidden="true" class="inline-icon" /></a>
     <span class="language-switch" role="group" aria-label={t(locale, "nav.language")}>
-      {locales.map((entry) =>
-        entry.code === locale
-          ? <span aria-current="true">{entry.label}</span>
-          : <a href={href(entry.code, switchPath)} hreflang={entry.htmlLang} lang={entry.htmlLang}>{entry.label}</a>
+      {locales.filter(entry => entry.code !== locale).map((entry) =>
+        <a href={href(entry.code, switchPath)} hreflang={entry.htmlLang} lang={entry.htmlLang}>{entry.label}</a>
       )}
     </span>
-    <button class="theme-toggle" aria-label={t(locale, "theme.toDark")} aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+    <button class="theme-toggle" aria-label={t(locale, "theme.toDark")} aria-pressed="false">
+      <Sun size={18} stroke-width={1.5} aria-hidden="true" class="icon-sun" />
+      <Moon size={18} stroke-width={1.5} aria-hidden="true" class="icon-moon" />
+    </button>
   </nav>
 </header>

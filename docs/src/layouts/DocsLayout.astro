@@ -1,4 +1,5 @@
 ---
+import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-astro";
 import BaseLayout from "./BaseLayout.astro";
 import Sidebar from "../components/Sidebar.astro";
 import { getNavigation, href, resolveLocale, t } from "../config/i18n";
@@ -9,6 +10,7 @@ const { title, description, slug, headings } = Astro.props;
 const locale = resolveLocale(Astro.currentLocale);
 const items = getNavigation(locale).flatMap(group => group.items);
 const index = items.findIndex(item => item.slug === slug);
+const sections = headings.filter(h => h.depth === 2);
 const prev = items[index - 1];
 const next = items[index + 1];
 ---
@@ -16,17 +18,43 @@ const next = items[index + 1];
   <div class="docs-shell">
     <aside class="desktop-sidebar"><Sidebar current={slug} /></aside>
     <div class="document-column">
-      <details class="mobile-navigation"><summary>{t(locale, "docs.mobileNav")} <span aria-hidden="true">＋</span></summary><Sidebar current={slug} /></details>
+      <details class="mobile-navigation"><summary>{t(locale, "docs.mobileNav")} <ChevronDown size={16} stroke-width={1.75} aria-hidden="true" class="nav-chevron" /></summary><Sidebar current={slug} /></details>
       <main id="main" class="prose">
-        <p class="eyebrow">DOCUMENTATION / {String(index + 1).padStart(2, "0")}</p>
         <h1>{title}</h1><p class="document-description">{description}</p>
+        {sections.length > 1 && (
+          <details class="compact-toc">
+            <summary>{t(locale, "docs.toc")}</summary>
+            {sections.map(h => <a href={`#${h.slug}`}>{h.text}</a>)}
+          </details>
+        )}
         <slot />
         <nav class="page-pagination" aria-label={t(locale, "docs.paginationLabel")}>
-          {prev ? <a href={href(locale, `docs/${prev.slug}/`)}><small>{t(locale, "docs.prev")}</small>← {prev.title}</a> : <span />}
-          {next && <a href={href(locale, `docs/${next.slug}/`)}><small>{t(locale, "docs.next")}</small>{next.title} →</a>}
+          {prev ? <a href={href(locale, `docs/${prev.slug}/`)}><small>{t(locale, "docs.prev")}</small><ArrowLeft size={14} stroke-width={1.75} aria-hidden="true" class="inline-icon" /> {prev.title}</a> : <span />}
+          {next && <a href={href(locale, `docs/${next.slug}/`)}><small>{t(locale, "docs.next")}</small>{next.title} <ArrowRight size={14} stroke-width={1.75} aria-hidden="true" class="inline-icon" /></a>}
         </nav>
       </main>
     </div>
-    <aside class="toc" aria-label={t(locale, "docs.toc")}><p>{t(locale, "docs.toc")}</p>{headings.filter(h => h.depth === 2).map(h => <a href={`#${h.slug}`}>{h.text}</a>)}</aside>
+    <aside class="toc" aria-label={t(locale, "docs.toc")}><p>{t(locale, "docs.toc")}</p>{sections.map(h => <a href={`#${h.slug}`}>{h.text}</a>)}</aside>
   </div>
 </BaseLayout>
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(".toc a"));
+  const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+  let active: HTMLAnchorElement | undefined;
+
+  function updateOutline() {
+    const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    const index = bottom ? links.length - 1 : headings.reduce((current, heading, i) =>
+      heading && heading.getBoundingClientRect().top <= 101 ? i : current, 0);
+    if (active === links[index]) return;
+    active?.removeAttribute("aria-current");
+    active = links[index];
+    active?.setAttribute("aria-current", "location");
+  }
+
+  updateOutline();
+  window.addEventListener("scroll", updateOutline, { passive: true });
+  window.addEventListener("resize", updateOutline);
+  new ResizeObserver(updateOutline).observe(document.querySelector(".prose")!);
+</script>

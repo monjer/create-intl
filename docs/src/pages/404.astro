@@ -1,6 +1,7 @@
 ---
+import { ArrowRight } from 'lucide-astro';
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { href, resolveLocale, t } from '../config/i18n'
 const locale = resolveLocale(Astro.currentLocale)
 ---
-<BaseLayout title={t(locale, 'notFound.title')} description={t(locale, 'notFound.description')}><main id="main" style="max-width:800px;margin:100px auto;padding:0 24px"><p class="eyebrow">404 / NOT FOUND</p><h1>{t(locale, 'notFound.heading')}</h1><p>{t(locale, 'notFound.body')}</p><a class="button-link primary" href={href(locale, 'docs/getting-started/')}>{t(locale, 'notFound.back')} →</a></main></BaseLayout>
+<BaseLayout title={t(locale, 'notFound.title')} description={t(locale, 'notFound.description')}><main id="main" style="max-width:800px;margin:100px auto;padding:0 24px"><p class="eyebrow">404 / NOT FOUND</p><h1>{t(locale, 'notFound.heading')}</h1><p>{t(locale, 'notFound.body')}</p><a class="button-link primary" href={href(locale, 'docs/getting-started/')}>{t(locale, 'notFound.back')} <ArrowRight size={15} stroke-width={1.75} aria-hidden="true" class="inline-icon" /></a></main></BaseLayout>

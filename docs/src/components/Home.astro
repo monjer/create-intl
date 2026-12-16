@@ -1,5 +1,6 @@
 ---
 import { Code } from "astro:components";
+import { ArrowRight, ArrowUpRight } from "lucide-astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Playground from "./demos/Playground";
 import { homeCopy, href, t, type Locale } from "../config/i18n";
@@ -11,8 +12,15 @@ interface Props {
 
 const { locale } = Astro.props;
 const copy = homeCopy(locale);
-const before = `import { FormattedMessage } from 'react-intl'\n\n<FormattedMessage\n  id="hello"\n  values={{ name: 'Alex' }}\n/>`;
-const after = `import createIntl from 'create-intl'\n\nconst intl = createIntl({ locale, messages })\n\nintl('hello', { name: 'Alex' })`;
+const setup = `import createIntl from 'create-intl'
+
+const intl = createIntl({
+  locale: 'en',
+  messages: { hello: 'Hello, {name}!' }
+})`;
+const component = `{intl.formatMessage('hello', { name: 'Alex' })}`;
+const usage = `{intl('hello', { name: 'Alex' })}`;
+const themes = { light: "github-light", dark: "github-dark" } as const;
 ---
 
 <BaseLayout
@@ -22,103 +30,54 @@ const after = `import createIntl from 'create-intl'\n\nconst intl = createIntl({
   <main id="main" class="home">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">
-          <span class="live-dot" /> {copy.heroEyebrow}
-        </p>
-        <h1>
-          {copy.heroTitle[0]}
-          <br />
-          {copy.heroTitle[1]}<span class="hero-serif">{copy.heroTitle[2]}</span>
-        </h1>
-        <p class="hero-description">
-          {copy.heroDescription[0]}
-          <br />
-          {copy.heroDescription[1]}
-          <br class="desktop-break" />
-          {copy.heroDescription[2]}
-        </p>
+        <h1>{copy.heroTitle[0]}<br /><span class="hero-serif">{copy.heroTitle[1]}</span></h1>
+        <p class="hero-description">{copy.heroDescription}</p>
         <div class="hero-actions">
           <a class="button-link primary" href={href(locale, "docs/getting-started/")}>
-            {copy.ctaStart} <span>↗</span>
+            {copy.ctaStart} <ArrowUpRight size={15} stroke-width={1.75} aria-hidden="true" class="inline-icon" />
           </a>
           <a class="text-link" href={href(locale, "docs/api/create-intl/")}>
-            {copy.ctaBrowse} <span>→</span>
+            {copy.ctaBrowse} <ArrowRight size={15} stroke-width={1.75} aria-hidden="true" class="inline-icon" />
           </a>
         </div>
-        <pre class="install"><code>npm install create-intl react-intl</code></pre>
+        <pre class="install"><code>npm install create-intl react-intl@^7.1.14</code></pre>
       </div>
       <div class="hero-preview">
-        <div class="preview-caption">
-          <span>{copy.previewCaption[0]}</span>
-          <span>{copy.previewCaption[1]}</span>
-        </div>
         <Playground client:load locale={locale} />
-        <p class="preview-note">{copy.previewNote}</p>
       </div>
     </section>
-    <div class="foundation">
-      <span>{copy.foundation}</span>
-      <div>
-        <span>React Intl</span>
-        <span>ICU MessageFormat</span>
-        <span>TypeScript</span>
-      </div>
-    </div>
     <section class="comparison">
       <div class="section-heading">
-        <p class="eyebrow">{copy.comparisonEyebrow}</p>
-        <h2>
-          {copy.comparisonTitle[0]}
-          <br />
-          {copy.comparisonTitle[1]}
-        </h2>
-        <p>
-          {copy.comparisonDescription[0]}
-          <br />
-          {copy.comparisonDescription[1]}
-        </p>
+        <h2>{copy.comparisonTitle}</h2>
+        <p>{copy.comparisonDescription}</p>
       </div>
       <div class="comparison-code">
-        <div class="code-caption">
-          <span>REACT INTL</span>
-          <span>{copy.beforeHint}</span>
-        </div>
-        <Code
-          code={before}
-          lang="tsx"
-          themes={{ light: "github-light", dark: "github-dark" }}
-        />
-        <div class="code-caption after-caption">
-          <span>CREATE-INTL</span>
-          <span>{copy.afterHint}</span>
-        </div>
-        <Code
-          code={after}
-          lang="tsx"
-          themes={{ light: "github-light", dark: "github-dark" }}
-        />
+        <h3>intl.formatMessage()</h3>
+        <Code code={component} lang="tsx" themes={themes} />
+        <h3>intl()</h3>
+        <Code code={usage} lang="tsx" themes={themes} />
+        <details>
+          <summary>{copy.setupLabel}</summary>
+          <Code code={setup} lang="tsx" themes={themes} />
+        </details>
       </div>
     </section>
     <section class="capabilities">
-      {copy.capabilities.map((capability, index) => (
-        <div class="capability">
-          <span class="feature-number">{String(index + 1).padStart(2, "0")}</span>
-          <div>
+      <h2>{copy.guidesTitle}</h2>
+      <div>
+        {copy.capabilities.map((capability) => (
+          <div class="capability">
             <h3>{capability.title}</h3>
             <p>{capability.body}</p>
             <a href={href(locale, `docs/${capability.slug}`)}>{capability.link}</a>
           </div>
-        </div>
-      ))}
-    </section>
-    <section class="closing">
-      <div>
-        <p class="eyebrow">{copy.closingEyebrow}</p>
-        <h2>{copy.closingTitle}</h2>
+        ))}
       </div>
-      <a class="button-link primary" href={href(locale, "docs/getting-started/")}>
-        {copy.closingCta} <span>↗</span>
-      </a>
     </section>
+    <div class="closing">
+      <a href={href(locale, "docs/getting-started/")}>
+        {copy.closingCta} <ArrowRight size={20} aria-hidden="true" class="inline-icon" />
+      </a>
+    </div>
   </main>
 </BaseLayout>
