@@ -9,13 +9,10 @@ function NativeMessage() {
   return <p>{intl.formatMessage({ id: "hello" })}</p>;
 }
 
-test("Provider synchronizes native React Intl consumers", () => {
+test("withProvider synchronizes native React Intl consumers", () => {
   const intl = createIntl({ locale: "en", messages: { hello: "Hello" } });
-  render(
-    <intl.Provider>
-      <NativeMessage />
-    </intl.Provider>,
-  );
+  const App = intl.withProvider()(NativeMessage);
+  render(<App />);
   expect(screen.getByText("Hello")).toBeInTheDocument();
   act(() => {
     intl.setMessages({ hello: "你好" });
@@ -134,4 +131,9 @@ test("empty and parameterless rich text work", () => {
     </>,
   );
   expect(screen.getByText("Plain")).toBeInTheDocument();
+});
+
+test("instances expose withProvider as the only public context wrapper", () => {
+  expect(createIntl()).not.toHaveProperty("Provider");
+  expect(shared).not.toHaveProperty("Provider");
 });

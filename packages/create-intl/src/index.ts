@@ -10,3 +10,4 @@ export type {
   DateOptions,
   NumberOptions,
 } from "./types";
+export { useIntl } from "./provider";

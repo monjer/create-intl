@@ -37,6 +37,7 @@ try {
     "react",
     "react-dom",
     "react-intl",
+    "@formatjs",
     "intl-messageformat",
     "html-react-parser",
     "@types",

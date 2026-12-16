@@ -2,7 +2,7 @@
 
 English | [简体中文](./README.zh-CN.md)
 
-A concise React internationalization API built on [React Intl](https://formatjs.github.io/docs/react-intl/) and [FormatJS](https://formatjs.github.io/). One callable instance handles messages, dates, numbers and rich text.
+A concise React internationalization API built on [FormatJS](https://formatjs.github.io/). One callable instance handles messages, dates, numbers and rich text.
 
 - npm package: [`create-intl`](https://www.npmjs.com/package/create-intl)
 - Documentation: <https://monjer.github.io/create-intl/>

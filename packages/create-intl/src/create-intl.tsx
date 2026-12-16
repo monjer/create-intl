@@ -44,8 +44,6 @@ export default function createIntl(options: IntlOptions = {}) {
     <Content render={() => <FormattedMessage id={key} values={values} />} />
   );
   return Object.assign(intl, {
-    /** Wrap native react-intl components/hooks so they read this instance's config. */
-    Provider,
     /** Render a localized date. Accepts a `Date` or a millisecond timestamp. */
     date: (date: Date | number, settings?: DateOptions) => (
       <Content render={() => <FormattedDate value={date} {...settings} />} />
@@ -85,9 +83,9 @@ export default function createIntl(options: IntlOptions = {}) {
     },
     /** Read the current error handler. */
     getErrorHandler: () => errorHandler,
-    /** HOC form: apply config and wrap a component in Provider. Call at module scope. */
-    withProvider: (config: IntlConfig) => {
-      store.update(config);
+    /** Wrap once at the app entry point. Omit config to reuse the current settings. */
+    withProvider: (config?: IntlConfig) => {
+      if (config !== undefined) store.update(config);
       return <P extends object>(WrappedComponent: ComponentType<P>) => {
         const Wrapped = (props: P) => (
           <Provider>

@@ -2,7 +2,7 @@
 
 [English](./README.md) | 简体中文
 
-基于 React Intl / FormatJS 的轻量 React 国际化封装。统一处理消息、日期、数字和富文本。
+基于 FormatJS 的轻量 React 国际化封装。统一处理消息、日期、数字和富文本。
 
 ## 仓库结构
 

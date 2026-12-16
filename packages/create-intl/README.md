@@ -1,12 +1,12 @@
 # create-intl
 
-A concise React internationalization API built on React Intl and FormatJS.
+A concise React internationalization API built on FormatJS.
 
 ```bash
-npm install create-intl react-intl
+npm install create-intl react-intl@^7.1.14
 ```
 
-Requires React 18.2+ or React 19, and React Intl 7. Includes ESM, CommonJS and TypeScript declarations.
+Peer dependencies are `react@^18.2.0 || ^19.0.0` and `react-intl@^7.1.14`. The command assumes React is already installed. Includes ESM, CommonJS and TypeScript declarations.
 
 ```tsx
 import createIntl from "create-intl";
@@ -27,7 +27,7 @@ intl.date(new Date(), { dateStyle: "long" });
 intl.formatMessage("hello", { name: "Alex" }); // string
 ```
 
-Instance rendering methods include their own context. Use `<intl.Provider>` for native React Intl components and hooks. `setLocale()` and `setMessages()` update mounted instance components. `formatMessage()` returns an immediate string; rerender its consumer after changing language.
+Import `useIntl` from `create-intl`. Wrap the app once with `export default intl.withProvider()(App)`. Call the hook in App or its descendants to read the current locale and formatters. Instance rendering methods include their own context. `setLocale()` and `setMessages()` update mounted instance components. `formatMessage()` returns an immediate string; rerender its consumer after changing language.
 
 `intl.html()` supports ICU messages, common HTML text/list/table tags, and React element placeholders. String values stay literal. Tags and attributes use an allowlist; scripts, inline events, styles and unsafe URL schemes are discarded. Pass trusted React elements for custom UI.
 
