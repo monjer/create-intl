@@ -1,7 +1,7 @@
 {
   "name": "create-intl",
   "license": "MIT",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A small, typed React internationalization API built on React Intl.",
   "type": "module",
   "main": "./dist/index.cjs",
