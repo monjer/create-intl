@@ -1,5 +1,6 @@
 {
   "name": "create-intl",
+  "license": "MIT",
   "version": "0.1.0",
   "description": "A small, typed React internationalization API built on React Intl.",
   "type": "module",
