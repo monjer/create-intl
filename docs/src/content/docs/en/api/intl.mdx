@@ -1,0 +1,42 @@
+---
+title: intl()
+description: Render an ICU message in JSX with variables, plurals and select branches.
+---
+
+## Signature and parameters
+
+```ts
+intl(key: string, values?: MessageValues): ReactElement
+```
+
+| Parameter | Type            | Required | Description                                             |
+| --------- | --------------- | -------- | ------------------------------------------------------- |
+| `key`     | `string`        | yes      | Message id in the catalog                               |
+| `values`  | `MessageValues` | no       | Interpolation values for the ICU message                |
+
+## Usage
+
+```tsx
+intl("hello", { name: "Alex" });
+```
+
+Returns a React element using the current instance configuration. FormatJS message interpolation and rich-text functions are supported.
+
+ICU plurals, selects and ordinals are written directly in the message catalog; the call style does not change:
+
+```tsx
+const intl = createIntl({
+  locale: "en",
+  messages: {
+    photos: "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
+    status: "{state, select, saved {Saved} saving {Saving…} other {Unsaved}}",
+    rank: "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+  },
+});
+
+intl("photos", { count: 3 });        // 3 photos
+intl("status", { state: "saved" });  // Saved
+intl("rank", { n: 2 });              // 2nd
+```
+
+Import the `MessageValues` type from `create-intl`.

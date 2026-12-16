@@ -1,0 +1,23 @@
+---
+title: intl.getMessage()
+description: Read the raw ICU template by message ID.
+---
+
+## Signature and behavior
+
+```ts
+intl.getMessage(key: string): string
+```
+
+Variables and tags stay intact. Both missing keys and empty translations return an empty string without reporting an error. For interpolation use [formatMessage](../format-message/).
+
+## Example
+
+```ts
+import createIntl from "create-intl";
+
+const intl = createIntl();
+intl.setMessages({ hello: "Hello, {name}!" });
+intl.getMessage("hello"); // "Hello, {name}!"
+intl.getMessage("missing"); // ""
+```

@@ -1,0 +1,20 @@
+---
+title: 用 withProvider 包装组件
+description: 在浏览器端为独立挂件配置翻译。
+---
+
+## 导出带语言配置的挂件
+
+```tsx
+import createIntl, { useIntl } from "create-intl";
+
+const widget = createIntl();
+function Badge({ count }: { count: number }) {
+  const { formatNumber } = useIntl();
+  return <span>{formatNumber(count)}</span>;
+}
+
+export default widget.withProvider({ locale: "de-DE" })(Badge);
+```
+
+给导出的 Badge 传入 1200，页面显示 1.200。withProvider 会立即更新实例配置，在模块顶层调用一次即可。需要独立语言的挂件各自创建实例。

@@ -1,0 +1,22 @@
+---
+title: withProvider 与 useIntl
+description: 在子组件中读取当前语言和翻译函数。
+---
+
+## 翻译按钮的无障碍名称
+
+```tsx
+import createIntl, { useIntl } from "create-intl";
+
+const intl = createIntl({ locale: "en", messages: { close: "Close" } });
+
+function CloseButton({ onClose }: { onClose: () => void }) {
+  const { locale, formatMessage } = useIntl();
+  return <button lang={locale} aria-label={formatMessage({ id: "close" })}
+    onClick={onClose}>×</button>;
+}
+
+export const Dialog = intl.withProvider()(CloseButton);
+```
+
+在包装后的组件或其子组件里调用 Hook。它读取最近的实例，并在配置变化时重新渲染。Hook 的 formatMessage 接收消息描述对象，实例方法则接收字符串 ID。

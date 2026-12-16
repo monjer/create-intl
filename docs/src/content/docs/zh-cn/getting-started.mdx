@@ -3,57 +3,34 @@ title: 快速开始
 description: 创建一个实例，用熟悉的 React 方式表达不同语言。
 ---
 
+import Example from "../../../components/Example.astro";
+import Greeting from "../../../components/demos/Greeting";
+import GreetingSource from "../../../components/demos/Greeting.tsx?raw";
+
 ## 安装
 
 ```bash
-npm install create-intl react-intl
+npm install create-intl react-intl@^7.1.14
 ```
 
-项目需要 React 18.2 或 React 19，以及 React Intl 7。包提供 ESM、CommonJS 和 TypeScript 类型声明，不依赖 Next.js。
+项目需要预先安装 React 18.2 或更高的 18.x 版本，或 React 19。上面的命令会一并安装另一个 peer 依赖 `react-intl@^7.1.14`，示例只需导入 `create-intl`。
 
-## 创建实例
+## 创建实例并包装应用
 
-```tsx
-import createIntl from "create-intl";
+把下面的代码放进 App.tsx。用 `intl()` 渲染问候语，用 `useIntl().locale` 读取当前语言。
 
-const intl = createIntl({
-  locale: "zh-CN",
-  messages: { hello: "你好，{name}！" },
-});
+<Example source={GreetingSource}><Greeting /></Example>
 
-export default function Greeting() {
-  return <h1>{intl("hello", { name: "Alex" })}</h1>;
-}
-```
+在入口调用一次 `intl.withProvider()(Greeting)`，即可在 `Greeting` 及其子组件中调用 `useIntl()`。只用实例渲染方法时可省略包装。
 
-`intl()` 返回 React 元素。实例自带格式化上下文，因此这些简化接口无需额外包裹 Provider。
+## 按输出选择接口
 
-## 常用接口
-
-```tsx
-intl("hello", { name: "Alex" });
-intl.number(1280, { style: "currency", currency: "CNY" });
-intl.date(new Date(), { dateStyle: "long" });
-intl.formatMessage("hello", { name: "Alex" }); // 普通字符串
-```
-
-为输入框占位文本、页面标题和无障碍标签使用 `formatMessage()`；在 JSX 中直接使用 `intl()`。
-
-## 与 React Intl 一起使用
-
-如果现有组件使用 `useIntl()` 或 `FormattedMessage`，将它们放在 `<intl.Provider>` 内即可共享实例配置。
-
-```tsx
-import { FormattedMessage } from "react-intl";
-
-export function App() {
-  return (
-    <intl.Provider>
-      <FormattedMessage id="hello" values={{ name: "Alex" }} />
-    </intl.Provider>
-  );
-}
-```
+| 场景 | 调用方式 |
+| --- | --- |
+| 在 JSX 中显示消息 | `intl("hello", { name: "Alex" })` |
+| 设置标题或输入框占位符 | `intl.formatMessage("hello", { name: "Alex" })` |
+| 显示日期或价格 | `intl.date(date)` 或 `intl.number(price)` |
+| 在译文中插入交互组件 | `intl.html("action", { button })` |
 
 ## 服务端渲染
 

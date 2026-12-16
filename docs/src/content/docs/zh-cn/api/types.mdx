@@ -1,0 +1,97 @@
+---
+title: 公开类型
+description: 使用 import type 从 create-intl 导入以下类型。
+---
+
+```ts
+import type {
+  IntlInstance,
+  IntlOptions,
+  MessageValues,
+  InterpolationValue,
+  DateOptions,
+  NumberOptions,
+  IntlErrorHandler,
+  IntlError,
+  IntlErrorCode,
+} from "create-intl";
+```
+
+以下定义中的组件和 `IntlConfig` 来自 `react-intl`，`ComponentProps` 和 `ReactElement` 来自 React。
+
+## IntlInstance
+
+可调用的实例类型，包含[全部实例方法](../create-intl/)。
+
+```ts
+type IntlInstance = ReturnType<typeof createIntl>;
+```
+
+## IntlOptions
+
+创建实例的可选配置，见[字段和默认值](../create-intl/)。
+
+```ts
+type IntlOptions = { locale?: string; defaultLocale?: string; messages?: Record<string, string>; formats?: IntlConfig["formats"]; timeZone?: string; onError?: IntlErrorHandler };
+```
+
+## MessageValues
+
+[intl()](../intl/) 的 ICU 变量表，也可用函数渲染富文本标签。
+
+```ts
+type MessageValues = ComponentProps<typeof FormattedMessage>["values"];
+```
+
+## InterpolationValue
+
+[intl.html()](../html/) 单个插值的类型。字符串会转义，元素保留事件。
+
+```ts
+type InterpolationValue = string | number | Date | ReactElement;
+```
+
+## DateOptions
+
+[intl.date()](../date/) 的日期、时间和时区选项。
+
+```ts
+type DateOptions = Omit<ComponentProps<typeof FormattedDate>, "value"> & Intl.DateTimeFormatOptions;
+```
+
+## NumberOptions
+
+[intl.number()](../number/) 的数字格式选项，数值单独传入。
+
+```ts
+type NumberOptions = Omit<ComponentProps<typeof FormattedNumber>, "value">;
+```
+
+## IntlErrorHandler
+
+创建实例或调用 [onError](../on-error/) 时传入的回调。
+
+```ts
+type IntlErrorHandler = (error: IntlError) => void;
+```
+
+## IntlError
+
+按 code 分类处理错误。消息 ID 和原始异常仅在可用时提供。
+
+```ts
+type IntlError = { code: IntlErrorCode; message: string; key?: string; originalError?: Error };
+```
+
+## IntlErrorCode
+
+依次表示消息缺失、ICU 解析或求值失败、HTML 解析失败、格式化失败和插值类型无效。
+
+```ts
+type IntlErrorCode =
+  | "MISSING_MESSAGE"
+  | "INVALID_ICU_SYNTAX"
+  | "HTML_PARSE_ERROR"
+  | "FORMAT_ERROR"
+  | "INVALID_VALUE_TYPE";
+```

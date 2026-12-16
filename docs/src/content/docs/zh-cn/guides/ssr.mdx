@@ -1,0 +1,19 @@
+---
+title: 服务端渲染
+description: 隔离不同请求，并让客户端首次渲染沿用服务端配置。
+---
+
+## 服务端隔离
+
+不要在服务器上修改模块级共享实例。每个请求创建独立实例，客户端使用相同的初始语言和消息，以保持服务端输出与 hydration 一致。
+
+```tsx
+import createIntl from "create-intl";
+
+export function renderTitle(locale: string, messages: Record<string, string>) {
+  const intl = createIntl({ locale, messages, timeZone: "UTC" });
+  return <h1>{intl("title")}</h1>;
+}
+```
+
+每个请求分别调用这个函数。通过框架把相同的语言、消息表和时区传给客户端，等首次水合完成后再应用浏览器偏好。

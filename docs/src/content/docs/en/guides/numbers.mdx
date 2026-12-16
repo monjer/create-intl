@@ -1,0 +1,26 @@
+---
+title: Numbers & currency
+description: Format prices, percentages and units with intl.number().
+---
+
+import Example from "../../../../components/Example.astro";
+import Price from "../../../../components/demos/Price";
+import PriceSource from "../../../../components/demos/Price.tsx?raw";
+
+## Localize a price and discount
+
+Switch to de-DE and watch the decimal separator and currency symbol placement. The price stays in CNY. Pass the fraction 0.125 for 12.5% and keep one decimal place to avoid rounding it to 13%.
+
+<Example source={PriceSource}><Price client:load /></Example>
+
+## Round a measurement
+
+```tsx
+import createIntl from "create-intl";
+
+const intl = createIntl({ locale: "en-US" });
+intl.number(1234.567, { maximumFractionDigits: 2 });
+intl.number(2.5, { style: "unit", unit: "kilometer", unitDisplay: "long" });
+```
+
+The first result displays 1,234.57. The second displays 2.5 kilometers. Convert meters to kilometers before formatting.

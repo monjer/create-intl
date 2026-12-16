@@ -1,0 +1,70 @@
+---
+title: intl.html()
+description: 渲染含允许的 HTML 标签和 React 元素占位符的消息。
+---
+
+## 签名与参数
+
+```ts
+intl.html(key: string, values?: Record<string, InterpolationValue>): ReactElement
+```
+
+| 参数    | 类型                                 | 必填 | 说明                                        |
+| ------- | ------------------------------------ | ---- | ------------------------------------------- |
+| `key`   | `string`                             | 是   | 消息表中的消息 id                           |
+| `values`| `Record<string, InterpolationValue>` | 否   | `string`、`number`、`Date` 或 React 元素    |
+
+## 用法
+
+```tsx
+intl.html("action", {
+  name: "Alex",
+  button: <button onClick={submit}>确认</button>,
+});
+```
+
+返回富文本 React 元素。支持 `string`、`number`、`Date` 与 React 元素插值，详见富文本指南中的允许标签和输入边界。
+
+## 允许标签与属性
+
+| 分组 | 标签                                                            |
+| ---- | --------------------------------------------------------------- |
+| 文本 | `a abbr b code del em i kbd mark s small span strong sub sup u` |
+| 结构 | `blockquote br div h1 h2 h3 h4 h5 h6 hr p pre`                  |
+| 列表 | `dd dl dt li ol ul`                                             |
+| 表格 | `caption table tbody td th thead tr`                            |
+
+所有标签保留 `class`、`title`、`lang`、`dir`、`aria-label` 属性；`<a>` 额外支持 `href`、`target` 与 `rel`。链接协议限定为相对地址、`http`、`https`、`mailto`、`tel`；`target="_blank"` 自动补充 `noopener noreferrer`。脚本、样式、iframe、图片、内联事件与任意 HTML 属性会被丢弃。
+
+## React 元素占位符
+
+把交互组件作为 ICU 变量插入完整句子，占位符命名保持语义化：
+
+```tsx
+const intl = createIntl({
+  messages: {
+    confirm: "确定要删除 {itemName} 吗？{cancelButton} {confirmButton}",
+  },
+});
+
+intl.html("confirm", {
+  itemName: "草稿",
+  cancelButton: <button onClick={onCancel}>取消</button>,
+  confirmButton: <button onClick={onConfirm}>删除</button>,
+});
+```
+
+React 元素保留自身事件与属性，译者可以自由调整句中组件的位置。不要把 React 元素放进 HTML 属性。
+
+## 字符串插值保持字面
+
+字符串值经过 HTML 转义后作为文本渲染，不能用字符串注入标签：
+
+```tsx
+intl.html("welcome", { name: "<img src=x onerror=alert(1)>" });
+// 页面显示文字 "<img src=x onerror=alert(1)>"，不会创建图片元素
+```
+
+需要格式化标签时写入翻译模板，需要交互时传入 React 元素。
+
+可从 `create-intl` 导入 `InterpolationValue` 类型。

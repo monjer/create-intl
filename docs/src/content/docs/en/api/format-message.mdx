@@ -1,0 +1,38 @@
+---
+title: intl.formatMessage()
+description: Get a plain string for placeholders, accessible labels or logs.
+---
+
+## Signature and parameters
+
+```ts
+intl.formatMessage(
+  key: string,
+  values?: Record<string, string | number | Date>,
+): string
+```
+
+| Parameter | Type                                      | Required | Description                              |
+| --------- | ----------------------------------------- | -------- | ---------------------------------------- |
+| `key`     | `string`                                  | yes      | Message id in the catalog                |
+| `values`  | `Record<string, string \| number \| Date>` | no      | Interpolation values; no React elements  |
+
+## Usage
+
+```tsx
+const label = intl.formatMessage("hello", { name: "Alex" });
+```
+
+Returns a string. Values may be `string`, `number` or `Date`; React elements are not supported. A missing key returns the key, and a formatting failure returns the raw message while notifying the error handler.
+
+## Switching languages
+
+The returned string is a snapshot. Call `formatMessage()` again after `setLocale()` or `setMessages()`. In React, read the new value when the component renders again.
+
+```tsx
+import type { IntlInstance } from "create-intl";
+
+function Search({ intl }: { intl: IntlInstance }) {
+  return <input placeholder={intl.formatMessage("search")} />;
+}
+```

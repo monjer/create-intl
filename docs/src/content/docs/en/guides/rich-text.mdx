@@ -1,13 +1,17 @@
 ---
 title: Rich text & components
-description: Keep emphasis, links and React interactions inside complete translated sentences.
+description: Use intl.html() for emphasis and interactive elements.
 ---
 
+import Example from "../../../../components/Example.astro";
 import RichText from "../../../../components/demos/RichText";
+import RichTextSource from "../../../../components/demos/RichText.tsx?raw";
 
 ## HTML tags
 
 ```tsx
+import createIntl from "create-intl";
+
 const intl = createIntl({
   locale: "en",
   messages: { welcome: "Welcome back, <strong>{name}</strong>." },
@@ -19,84 +23,8 @@ intl.html("welcome", { name: "Alex" });
 
 ## React element interpolation
 
-<RichText client:load />
-
-```tsx
-const intl = createIntl({
-  messages: { action: "Ready when you are? {button}" },
-});
-
-intl.html("action", {
-  button: <button onClick={start}>Start</button>,
-});
-```
+<Example source={RichTextSource}><RichText client:load locale="en" /></Example>
 
 React elements keep their own events and props. Insert a component as a text-position placeholder such as `{button}` and never put a React element inside an HTML attribute.
 
-## Input boundaries
-
-String interpolation is treated as text. For example, passing `<img>` displays that text and creates no image element:
-
-```tsx
-const intl = createIntl({ messages: { welcome: "Welcome, {name}" } });
-intl.html("welcome", { name: "<img src=x onerror=alert(1)>" });
-// The page shows the text "Welcome, <img src=x onerror=alert(1)>"
-```
-
-HTML in translations uses an allowlist: common semantic tags plus `class`, `title`, `lang`, `dir` and `aria-label` are kept. Links allow relative URLs and the http, https, mailto and tel protocols; links opened in a new window receive `noopener noreferrer`.
-
-Scripts, styles, iframes, images, inline events and arbitrary HTML attributes are dropped. Pass a trusted React element when you need custom behaviour. This API renders translated rich text, not arbitrary HTML.
-
-### Allowed tags and attributes at a glance
-
-| Group  | Tags                                                            |
-| ------ | --------------------------------------------------------------- |
-| Text   | `a abbr b code del em i kbd mark s small span strong sub sup u` |
-| Structure | `blockquote br div h1 h2 h3 h4 h5 h6 hr p pre`               |
-| Lists  | `dd dl dt li ol ul`                                             |
-| Tables | `caption table tbody td th thead tr`                            |
-
-| Attribute      | Applies to | Notes                                                  |
-| -------------- | ---------- | ------------------------------------------------------ |
-| `class`        | all        | Mapped to React's `className`                          |
-| `title`        | all        | Preserved as-is                                        |
-| `lang` / `dir` | all        | Preserved as-is                                        |
-| `aria-label`   | all        | Preserved as-is                                        |
-| `href`         | `<a>`      | Relative URLs and `http` `https` `mailto` `tel` only   |
-| `target`       | `<a>`      | Only `_blank` is kept                                  |
-| `rel`          | `<a>`      | `noopener noreferrer` added when `target="_blank"`     |
-
-URL normalization strips ASCII control characters, Unicode whitespace and bidi controls. Bypass attempts such as `java\u2028script:`, `JAVASCRIPT:` and `&#106;avascript:` are blocked.
-
-## Error fallbacks
-
-A missing message shows the key and triggers `MISSING_MESSAGE`. An ICU parse failure triggers `INVALID_ICU_SYNTAX` and the raw message is shown as plain text without HTML parsing.
-
-### Triggers and rendered results
-
-```tsx
-const intl = createIntl({
-  messages: {
-    broken: '<img src="x">{name',
-    welcome: "Welcome, {name}",
-  },
-  onError(error) {
-    console.warn(error.code, error.key);
-  },
-});
-
-// MISSING_MESSAGE: key not found, renders the key itself
-intl.html("missing.key");
-// The page shows "missing.key" and logs MISSING_MESSAGE missing.key
-
-// INVALID_ICU_SYNTAX: ICU parsing failed, raw message rendered as plain text
-intl.html("broken", { name: "Alex" });
-// The page shows the text '<img src="x">{name', no img element is created
-// The console logs INVALID_ICU_SYNTAX broken
-
-// Normal path: string interpolation stays literal
-intl.html("welcome", { name: "<strong>Alex</strong>" });
-// The page shows "Welcome, <strong>Alex</strong>" with no bold text
-```
-
-`HTML_PARSE_ERROR` fires when ICU formatting succeeds but HTML parsing fails, and the formatted string is rendered as a fallback. None of these three errors throws, so the application keeps running.
+See [allowed HTML](../html-safety/) before adding links.

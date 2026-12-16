@@ -1,173 +1,26 @@
 ---
 title: 格式化接口
-description: 消息、日期、数字与富文本，保持一致的调用方式。
+description: 按输入和返回类型选择格式化接口。
 ---
 
-## intl(key, values?)
+## 接口一览
 
-```tsx
-intl("hello", { name: "Alex" });
+| 接口 | 用途 | 返回值 |
+| --- | --- | --- |
+| [`intl(key, values?)`](../intl/) | 在 JSX 中渲染 ICU 消息，支持变量、复数和条件分支。 | `ReactElement` |
+| [`intl.date(value, options?)`](../date/) | 按当前语言和指定时区显示日期、时间或两者。 | `ReactElement` |
+| [`intl.number(value, options?)`](../number/) | 按当前语言显示数字、金额、百分比或带单位的数值。 | `ReactElement` |
+| [`intl.formatMessage(key, values?)`](../format-message/) | 获取纯文本字符串，用于占位符、无障碍标签或日志。 | `string` |
+| [`intl.html(key, values?)`](../html/) | 渲染含允许的 HTML 标签和 React 元素占位符的消息。 | `ReactElement` |
+
+## 更新行为
+
+切换语言或替换消息表后，已挂载的 React 元素会自动更新。使用 `intl.formatMessage()` 时，需要再次调用才能得到新字符串。
+
+## 参数类型
+
+以上签名使用以下类型，均由 `create-intl` 导出：
+
+```ts
+import type { MessageValues, DateOptions, NumberOptions, InterpolationValue } from "create-intl";
 ```
-
-返回 React 元素，使用当前实例配置。支持 React Intl 的消息插值与富文本函数。
-
-ICU 复数、条件与序数直接写在消息表里，调用方式不变：
-
-```tsx
-const intl = createIntl({
-  locale: "en",
-  messages: {
-    photos: "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
-    status: "{state, select, saved {Saved} saving {Saving…} other {Unsaved}}",
-    rank: "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
-  },
-});
-
-intl("photos", { count: 3 });        // 3 photos
-intl("status", { state: "saved" });  // Saved
-intl("rank", { n: 2 });              // 2nd
-```
-
-## intl.date(value, options?)
-
-接受 `Date` 或毫秒时间戳，选项支持 React Intl 日期格式与 `Intl.DateTimeFormatOptions`。
-
-```tsx
-intl.date(new Date(), { dateStyle: "long" });
-intl.date(Date.now(), {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-```
-
-服务端渲染时显式指定时区，避免不同运行环境导致日期不一致。
-
-`timeStyle` 控制时间部分，毫秒时间戳与 `Date` 等价，显式 `timeZone` 保证服务端与客户端输出一致：
-
-```tsx
-intl.date(new Date(), { timeStyle: "short" });
-intl.date(Date.now(), { dateStyle: "medium", timeStyle: "short" });
-intl.date(new Date("2026-06-18T23:00:00Z"), {
-  dateStyle: "long",
-  timeZone: "UTC",
-});
-```
-
-## intl.number(value, options?)
-
-```tsx
-intl.number(1280, { style: "currency", currency: "CNY" });
-intl.number(0.75, { style: "percent" });
-intl.number(12000, { notation: "compact" });
-intl.number(42, { minimumFractionDigits: 2 });
-```
-
-支持 React Intl 的数字选项与命名格式。具体语言数据和单位支持取决于运行环境的 Intl 实现；不自动加载 polyfill。
-
-紧凑记数、单位、货币代码显示与舍入模式：
-
-```tsx
-intl.number(1500000, { notation: "compact", compactDisplay: "short" }); // 1.5M
-intl.number(100, { style: "unit", unit: "kilometer" });                 // 100 km
-intl.number(1234.5, {
-  style: "currency",
-  currency: "USD",
-  currencyDisplay: "code",
-});                                                                     // USD 1,234.50
-intl.number(1.239, { maximumFractionDigits: 2, roundingMode: "floor" }); // 1.23
-```
-
-## intl.formatMessage(key, values?)
-
-```tsx
-const label = intl.formatMessage("hello", { name: "Alex" });
-```
-
-返回字符串。值支持 `string`、`number` 和 `Date`；不支持 React 元素。缺失 key 返回 key，格式化失败返回原始消息，并通知错误处理函数。
-
-### 切换语言后强制重渲染
-
-`formatMessage()` 是即时求值，返回的字符串不会随 `setLocale()` 自动更新。让使用它的组件重新渲染即可获得新值。
-
-用 `key` 触发整棵子树重建：
-
-```tsx
-function Toolbar({ locale }: { locale: string }) {
-  return <button key={locale}>{intl.formatMessage("save")}</button>;
-}
-```
-
-或者把语言状态提升到组件，依赖 React 的重渲染机制：
-
-```tsx
-function Toolbar() {
-  const [locale, setLocale] = useState(intl.getLocale());
-  function switchTo(next: string) {
-    intl.setLocale(next);
-    setLocale(next);
-  }
-  return (
-    <>
-      <button onClick={() => switchTo("zh-CN")}>中文</button>
-      <span>{intl.formatMessage("save")}</span>
-    </>
-  );
-}
-```
-
-JSX 中优先使用 `intl(key, values)`，它返回响应式 React 元素，无需手动触发重渲染。
-
-## intl.html(key, values?)
-
-```tsx
-intl.html("action", {
-  name: "Alex",
-  button: <button onClick={submit}>确认</button>,
-});
-```
-
-返回富文本 React 元素。支持 `string`、`number`、`Date` 与 React 元素插值，详见富文本指南中的允许标签和输入边界。
-
-### 允许标签与属性
-
-| 分组 | 标签                                                            |
-| ---- | --------------------------------------------------------------- |
-| 文本 | `a abbr b code del em i kbd mark s small span strong sub sup u` |
-| 结构 | `blockquote br div h1 h2 h3 h4 h5 h6 hr p pre`                  |
-| 列表 | `dd dl dt li ol ul`                                             |
-| 表格 | `caption table tbody td th thead tr`                            |
-
-所有标签保留 `class`、`title`、`lang`、`dir`、`aria-label` 属性；`<a>` 额外支持 `href`、`target` 与 `rel`。链接协议限定为相对地址、`http`、`https`、`mailto`、`tel`；`target="_blank"` 自动补充 `noopener noreferrer`。脚本、样式、iframe、图片、内联事件与任意 HTML 属性会被丢弃。
-
-### React 元素占位符
-
-把交互组件作为 ICU 变量插入完整句子，占位符命名保持语义化：
-
-```tsx
-const intl = createIntl({
-  messages: {
-    confirm: "确定要删除 {itemName} 吗？{cancelButton} {confirmButton}",
-  },
-});
-
-intl.html("confirm", {
-  itemName: "草稿",
-  cancelButton: <button onClick={onCancel}>取消</button>,
-  confirmButton: <button onClick={onConfirm}>删除</button>,
-});
-```
-
-React 元素保留自身事件与属性，译者可以自由调整句中组件的位置。不要把 React 元素放进 HTML 属性。
-
-### 字符串插值保持字面
-
-字符串值经过 HTML 转义后作为文本渲染，不能用字符串注入标签：
-
-```tsx
-intl.html("welcome", { name: "<img src=x onerror=alert(1)>" });
-// 页面显示文字 "<img src=x onerror=alert(1)>"，不会创建图片元素
-```
-
-需要格式化标签时写入翻译模板，需要交互时传入 React 元素。

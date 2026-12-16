@@ -12,6 +12,10 @@ import createIntl, { type IntlOptions, type IntlInstance } from "create-intl";
 
 ## 配置
 
+```ts
+createIntl(options?: IntlOptions): IntlInstance
+```
+
 ```tsx
 const intl = createIntl({
   locale: "zh-CN",
@@ -24,14 +28,18 @@ const intl = createIntl({
 });
 ```
 
-| 参数            | 默认值       | 说明                                         |
-| --------------- | ------------ | -------------------------------------------- |
-| `locale`        | `en`         | 有效的 BCP 47 语言标签                       |
-| `defaultLocale` | `en`         | React Intl 默认语言，不会自动提供回退消息表  |
-| `messages`      | `{}`         | `Record<string, string>`，空字符串是有效翻译 |
-| `formats`       | 无           | React Intl 命名日期、时间与数字格式          |
-| `timeZone`      | 运行环境时区 | React Intl 日期格式化时区                    |
-| `onError`       | 输出错误代码 | 格式化错误处理函数                           |
+`IntlOptions` 字段（均为可选）：
+
+| 参数            | 类型                    | 默认值       | 说明                                         |
+| --------------- | ----------------------- | ------------ | -------------------------------------------- |
+| `locale`        | `string`                | `en`         | 有效的 BCP 47 语言标签                       |
+| `defaultLocale` | `string`                | `en`         | FormatJS 默认语言，不会自动提供回退消息表  |
+| `messages`      | `Record<string, string>`| `{}`         | 空字符串是有效翻译                           |
+| `formats`       | `IntlConfig["formats"]` | 无           | FormatJS 命名日期、时间与数字格式          |
+| `timeZone`      | `string`                | 运行环境时区 | FormatJS 日期格式化时区                    |
+| `onError`       | `IntlErrorHandler`      | 输出错误代码 | 格式化错误处理函数                           |
+
+`IntlErrorHandler` 即 `(error: IntlError) => void`。`IntlError` 必含 `code: IntlErrorCode` 与 `message: string`，可选 `key?: string` 和 `originalError?: Error`（见「错误代码」一节）。
 
 `messages` 会复制保存；更改原始对象不会更新实例。无效语言标签和非字符串消息会在配置边界抛出异常。
 
@@ -62,19 +70,16 @@ intl.date(new Date("2026-06-18T23:00:00Z"), { dateStyle: "long" });
 
 ## 实例方法
 
-| 方法                               | 行为                                 |
-| ---------------------------------- | ------------------------------------ |
-| `intl(key, values?)`               | 返回消息 React 元素                  |
-| `intl.date(value, options?)`       | 返回日期 React 元素                  |
-| `intl.number(value, options?)`     | 返回数字 React 元素                  |
-| `intl.html(key, values?)`          | 返回富文本 React 元素                |
-| `intl.formatMessage(key, values?)` | 返回普通字符串                       |
-| `intl.setLocale(locale)`           | 更新语言并通知组件                   |
-| `intl.getLocale()`                 | 读取当前语言                         |
-| `intl.setMessages(messages)`       | 替换消息表并通知组件                 |
-| `intl.getMessage(key)`             | 读取未格式化消息；缺失时返回空字符串 |
-| `intl.onError(handler)`            | 替换错误处理函数                     |
-| `intl.getErrorHandler()`           | 读取错误处理函数                     |
+返回的 [IntlInstance](../types/#intlinstance) 可以直接调用，也提供以下方法。
+
+- [消息、日期、数字、纯文本与富文本](../formatting/)
+- [`intl.setLocale()` 切换当前语言并通知已挂载的组件。](../set-locale/)
+- [`intl.getLocale()` 读取实例当前使用的语言标签。](../get-locale/)
+- [`intl.setMessages()` 替换整张消息表并通知已挂载的组件。](../set-messages/)
+- [`intl.getMessage()` 按消息 ID 读取未经格式化的 ICU 模板。](../get-message/)
+- [`intl.onError()` 替换当前实例的错误处理函数。](../on-error/)
+- [`intl.getErrorHandler()` 读取当前生效的错误处理函数。](../get-error-handler/)
+- [`intl.withProvider()` 为组件提供上下文。](../provider/)
 
 ### 运行时切换
 
@@ -153,39 +158,3 @@ const intl = createIntl({
 intl.onError((error) => reportToLogger(error.code, error.key));
 const current = intl.getErrorHandler();
 ```
-
-## 共享实例
-
-包也导出 `intl` 共享实例，供简单浏览器应用使用。多应用、测试或服务端渲染优先使用 `createIntl()`，避免状态相互影响。
-
-### 浏览器便捷用法
-
-单页应用可以直接使用导出的共享实例，省去模块级样板：
-
-```tsx
-import { intl } from "create-intl";
-
-intl.setMessages({ hello: "Hello" });
-intl.setLocale("en");
-
-export function Greeting() {
-  return <h1>{intl("hello")}</h1>;
-}
-```
-
-### 服务端每请求独立
-
-SSR 场景为每个请求创建独立实例，避免语言与消息跨请求泄漏：
-
-```tsx
-import { renderToString } from "react-dom/server";
-import createIntl from "create-intl";
-
-export async function renderPage(request: Request) {
-  const locale = detectLocale(request);
-  const intl = createIntl({ locale, messages: await loadMessages(locale) });
-  return renderToString(<App intl={intl} />);
-}
-```
-
-交互组件内部用 `useState(() => createIntl(...))` 保持实例稳定，详见[切换语言](../../guides/locale-switching/)。

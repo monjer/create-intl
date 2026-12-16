@@ -1,0 +1,70 @@
+---
+title: intl.html()
+description: Render a message with allowed HTML tags and React element placeholders.
+---
+
+## Signature and parameters
+
+```ts
+intl.html(key: string, values?: Record<string, InterpolationValue>): ReactElement
+```
+
+| Parameter | Type                                     | Required | Description                                          |
+| --------- | ---------------------------------------- | -------- | ---------------------------------------------------- |
+| `key`     | `string`                                 | yes      | Message id in the catalog                            |
+| `values`  | `Record<string, InterpolationValue>`     | no       | `string`, `number`, `Date` or React element values   |
+
+## Usage
+
+```tsx
+intl.html("action", {
+  name: "Alex",
+  button: <button onClick={submit}>Confirm</button>,
+});
+```
+
+Returns a rich-text React element. It supports `string`, `number`, `Date` and React element interpolation; see the rich-text guide for allowed tags and input boundaries.
+
+## Allowed tags and attributes
+
+| Group     | Tags                                                            |
+| --------- | --------------------------------------------------------------- |
+| Text      | `a abbr b code del em i kbd mark s small span strong sub sup u` |
+| Structure | `blockquote br div h1 h2 h3 h4 h5 h6 hr p pre`                  |
+| Lists     | `dd dl dt li ol ul`                                             |
+| Tables    | `caption table tbody td th thead tr`                            |
+
+Every tag keeps `class`, `title`, `lang`, `dir` and `aria-label`; `<a>` also supports `href`, `target` and `rel`. Link protocols are limited to relative URLs, `http`, `https`, `mailto` and `tel`; `target="_blank"` automatically gets `noopener noreferrer`. Scripts, styles, iframes, images, inline events and arbitrary HTML attributes are discarded.
+
+## React element placeholders
+
+Insert an interactive component as an ICU variable inside a complete sentence and keep placeholder names semantic:
+
+```tsx
+const intl = createIntl({
+  messages: {
+    confirm: "Delete {itemName}? {cancelButton} {confirmButton}",
+  },
+});
+
+intl.html("confirm", {
+  itemName: "the draft",
+  cancelButton: <button onClick={onCancel}>Cancel</button>,
+  confirmButton: <button onClick={onConfirm}>Delete</button>,
+});
+```
+
+React elements keep their own events and props and translators can move the component inside the sentence. Never put a React element inside an HTML attribute.
+
+## String interpolation stays literal
+
+String values are HTML-escaped and rendered as text, so a string cannot inject tags:
+
+```tsx
+intl.html("welcome", { name: "<img src=x onerror=alert(1)>" });
+// The page shows the text "<img src=x onerror=alert(1)>" and creates no image
+```
+
+Write formatting tags in the translation template and pass a React element when you need interaction.
+
+Import the `InterpolationValue` type from `create-intl`.

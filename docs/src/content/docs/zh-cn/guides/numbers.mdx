@@ -1,0 +1,26 @@
+---
+title: 数字与货币
+description: 用 intl.number() 显示价格、百分比和计量单位。
+---
+
+import Example from "../../../../components/Example.astro";
+import Price from "../../../../components/demos/Price";
+import PriceSource from "../../../../components/demos/Price.tsx?raw";
+
+## 切换价格和折扣的显示格式
+
+选择 de-DE，观察小数点和货币符号位置的变化。币种仍是人民币，切换语言不会换汇。折扣比例 12.5% 应传入 0.125，保留一位小数可以避免显示为 13%。
+
+<Example source={PriceSource}><Price client:load /></Example>
+
+## 控制测量值的精度
+
+```tsx
+import createIntl from "create-intl";
+
+const intl = createIntl({ locale: "en-US" });
+intl.number(1234.567, { maximumFractionDigits: 2 });
+intl.number(2.5, { style: "unit", unit: "kilometer", unitDisplay: "long" });
+```
+
+第一项显示 1,234.57，第二项显示 2.5 kilometers。原始数据以米为单位时，需要先换算成千米。

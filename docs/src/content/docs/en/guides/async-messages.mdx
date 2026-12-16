@@ -1,0 +1,70 @@
+---
+title: Loading catalogs
+description: Handle slow responses and failed requests when switching locale.
+---
+
+## Loading catalogs asynchronously
+
+Load the remote catalog before updating the instance. Use `AbortController` and a request id so a fast switch cannot be overwritten by an older request:
+
+```tsx
+import { useEffect, useRef, useState } from "react";
+import createIntl from "create-intl";
+
+const SUPPORTED = ["en", "zh-CN", "ja-JP"] as const;
+type Locale = (typeof SUPPORTED)[number];
+
+export function useAsyncIntl(initial: Locale) {
+  const [intl] = useState(() =>
+    createIntl({ locale: initial, messages: {} }),
+  );
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const requestId = useRef(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const id = ++requestId.current;
+    setLoading(true);
+    setError(null);
+
+    fetch(`/locales/${initial}.json`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json() as Promise<unknown>;
+      })
+      .then((messages) => {
+        if (id !== requestId.current) return;
+        if (!messages || typeof messages !== "object" || Array.isArray(messages)
+          || !Object.values(messages).every(value => typeof value === "string")) {
+          throw new Error("Invalid catalog");
+        }
+        intl.setMessages(messages as Record<string, string>);
+        intl.setLocale(initial);
+        setLoading(false);
+      })
+      .catch((err: Error) => {
+        if (err.name === "AbortError" || id !== requestId.current) return;
+        setError(err);
+        setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [initial, intl]);
+
+  return { intl, loading, error };
+}
+```
+
+Components use `loading` and `error` to render loading and failure states instead of blank content:
+
+```tsx
+function App({ locale }: { locale: Locale }) {
+  const { intl, loading, error } = useAsyncIntl(locale);
+  if (loading) return <p role="status">…</p>;
+  if (error) return <p role="alert">{error.message}</p>;
+  return <h1>{intl("title")}</h1>;
+}
+```
+
+For example, selecting `en` loads `/locales/en.json` with a catalog such as `{"title":"Orders"}`.

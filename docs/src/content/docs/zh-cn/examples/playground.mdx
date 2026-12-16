@@ -1,23 +1,8 @@
 ---
-title: 交互示例
-description: 修改语言和消息数量，观察同一份 React 代码的不同表达。
+title: Playground
+description: 编辑 TSX 代码即可实时预览。试着修改 Alex 或货币单位，也可以切换示例。刷新页面前会保留各示例的修改。
 ---
 
-import Playground from "../../../../components/demos/Playground";
-import RichText from "../../../../components/demos/RichText";
+import Editor from "../../../../playground/Editor";
 
-## 消息、日期与数字
-
-<Playground client:load locale="zh-cn" />
-
-试着将数量减到零、切换语言，再查看代码。消息遵循对应语言的复数规则，日期和金额同步使用当前语言格式。
-
-## 可交互的富文本
-
-<RichText client:load locale="zh-cn" />
-
-按钮作为 React 元素插入完整句子。点击行为与组件状态保持不变，译者可以自由调整句中组件的位置。
-
-## 在你的项目中使用
-
-这些示例从 `create-intl` 包的公共入口导入，与你安装后的用法一致。它们不依赖 Astro 的文档布局，也可以直接用于其他 React 应用。
+<Editor client:load zh={true} />

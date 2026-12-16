@@ -1,0 +1,42 @@
+---
+title: intl()
+description: 在 JSX 中渲染 ICU 消息，支持变量、复数和条件分支。
+---
+
+## 签名与参数
+
+```ts
+intl(key: string, values?: MessageValues): ReactElement
+```
+
+| 参数    | 类型            | 必填 | 说明                     |
+| ------- | --------------- | ---- | ------------------------ |
+| `key`   | `string`        | 是   | 消息表中的消息 id        |
+| `values`| `MessageValues` | 否   | ICU 消息的插值参数       |
+
+## 用法
+
+```tsx
+intl("hello", { name: "Alex" });
+```
+
+返回 React 元素，使用当前实例配置。支持 FormatJS 的消息插值与富文本函数。
+
+ICU 复数、条件与序数直接写在消息表里，调用方式不变：
+
+```tsx
+const intl = createIntl({
+  locale: "en",
+  messages: {
+    photos: "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
+    status: "{state, select, saved {Saved} saving {Saving…} other {Unsaved}}",
+    rank: "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+  },
+});
+
+intl("photos", { count: 3 });        // 3 photos
+intl("status", { state: "saved" });  // Saved
+intl("rank", { n: 2 });              // 2nd
+```
+
+可从 `create-intl` 导入 `MessageValues` 类型。

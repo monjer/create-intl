@@ -1,0 +1,22 @@
+---
+title: intl.setLocale()
+description: 切换当前语言并通知已挂载的组件。
+---
+
+## 签名与行为
+
+```ts
+intl.setLocale(locale: string): void
+```
+
+传入有效的 BCP 47 标签。无效标签抛出 `RangeError`，保留原配置。切换语言不会加载译文，需要另行调用 [setMessages](../set-messages/)。
+
+## 示例
+
+```ts
+import createIntl from "create-intl";
+
+const intl = createIntl();
+intl.setLocale("zh-CN");
+intl.setMessages({ save: "保存" });
+```

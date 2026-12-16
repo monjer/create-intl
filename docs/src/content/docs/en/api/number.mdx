@@ -1,0 +1,43 @@
+---
+title: intl.number()
+description: Display a number, currency amount, percentage or measurement in the current locale.
+---
+
+## Signature and parameters
+
+```ts
+intl.number(value: number, options?: NumberOptions): ReactElement
+```
+
+| Parameter | Type            | Required | Description                                         |
+| --------- | --------------- | -------- | --------------------------------------------------- |
+| `value`   | `number`        | yes      | The number to format                                |
+| `options` | `NumberOptions` | no       | FormatJS number options and named formats         |
+
+## Usage
+
+```tsx
+intl.number(1280, { style: "currency", currency: "USD" });
+intl.number(0.75, { style: "percent" });
+intl.number(12000, { notation: "compact" });
+intl.number(42, { minimumFractionDigits: 2 });
+```
+
+FormatJS number options and named formats are supported. Locale data and unit support depend on the runtime's `Intl` implementation; no polyfill is loaded automatically.
+
+Compact notation, units, currency-code display and rounding modes:
+
+```tsx
+intl.number(1500000, { notation: "compact", compactDisplay: "short" }); // 1.5M
+intl.number(100, { style: "unit", unit: "kilometer" });                 // 100 km
+intl.number(1234.5, {
+  style: "currency",
+  currency: "USD",
+  currencyDisplay: "code",
+});                                                                     // USD 1,234.50
+intl.number(1.239, { maximumFractionDigits: 2, roundingMode: "floor" }); // 1.23
+```
+
+The returned React element re-renders in the new locale after `intl.setLocale()`.
+
+Import the `NumberOptions` type from `create-intl`.

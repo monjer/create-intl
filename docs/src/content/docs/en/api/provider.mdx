@@ -1,62 +1,40 @@
 ---
-title: Provider
-description: Share instance configuration with existing React Intl components.
+title: intl.withProvider()
+description: Share instance configuration with React components.
 ---
 
-## intl.Provider
+## intl.withProvider(config?)
 
-The simplified API uses the instance context automatically. For native `react-intl` components or hooks, add a Provider explicitly.
+```ts
+intl.withProvider(config?: IntlConfig): <P extends object>(App: ComponentType<P>) => ComponentType<P>
+```
+
+
+Wrap App once at the entry point. The wrapper forwards props and uses the current instance settings. Passing an `IntlConfig` immediately updates the entire instance. Skip wrapping if you only use `intl()`, `intl.date()`, `intl.number()` or `intl.html()`.
+
+The optional `IntlConfig` comes from `react-intl`. Include `locale` when supplying a config and use string messages. Descendants read the configuration with [useIntl()](../use-intl/).
 
 ```tsx
 import createIntl from "create-intl";
-import { useIntl } from "react-intl";
 
-const intl = createIntl({ locale: "en", messages: { title: "Hello" } });
-
-function Title() {
-  const nativeIntl = useIntl();
-  return <h1>{nativeIntl.formatMessage({ id: "title" })}</h1>;
+const intl = createIntl();
+function App({ name }: { name: string }) {
+  return <h1>{intl("hello", { name })}</h1>;
 }
 
-export function App() {
-  return (
-    <intl.Provider>
-      <Title />
-    </intl.Provider>
-  );
-}
+export default intl.withProvider({
+  locale: "en",
+  messages: { hello: "Hello, {name}!" },
+})(App);
 ```
 
-The Provider subscribes to instance changes. After `setLocale()` or `setMessages()`, components using React Intl internally update as well.
+## Next.js App Router
 
-### Nested Providers
+Keep the layout on the server. Wrap its children in a client component so nested client components can call `useIntl()`.
 
-`intl.Provider` can be nested inside a native `IntlProvider`. The inner Provider overrides the outer configuration:
-
-```tsx
-import { IntlProvider } from "react-intl";
-
-export function App() {
-  return (
-    <IntlProvider locale="en" messages={{ hello: "Hello" }}>
-      <Header />
-      <intl.Provider>
-        <Body />
-      </intl.Provider>
-      <Footer />
-    </IntlProvider>
-  );
-}
-```
-
-`Header` and `Footer` read the outer `IntlProvider`; `Body` and its subtree read the instance configuration.
-
-### Next.js App Router
-
-Use the instance API from a client component; server components do not hold React state:
+`app/layout.tsx`
 
 ```tsx
-// app/layout.tsx
 import { IntlGate } from "./intl-gate";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -68,69 +46,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+```
 
-// app/intl-gate.tsx
+`app/intl-gate.tsx`
+
+```tsx
 "use client";
+import { useState } from "react";
 import createIntl from "create-intl";
 
-const intl = createIntl({ locale: "en", messages: { hello: "Hello" } });
-
 export function IntlGate({ children }: { children: React.ReactNode }) {
-  return <intl.Provider>{children}</intl.Provider>;
+  const [Gate] = useState(() => {
+    const intl = createIntl({ locale: "en", messages: { hello: "Hello" } });
+    return intl.withProvider()(({ children }: React.PropsWithChildren) => (
+      <>{children}</>
+    ));
+  });
+  return <Gate>{children}</Gate>;
 }
 ```
 
-When a server component needs formatting, create a separate instance per request and pass it through props; do not reuse a module-level `intl`.
-
-## intl.withProvider(config)
-
-The higher-order-component API is retained and forwards the wrapped component's props.
-
-```tsx
-function Greeting({ name }: { name: string }) {
-  return <h1>{intl("hello", { name })}</h1>;
-}
-
-export default intl.withProvider({
-  locale: "en",
-  messages: { hello: "Hello, {name}" },
-})(Greeting);
-```
-
-Calling `withProvider(config)` updates the instance configuration. Wrap components at definition time so you do not recreate the component on every render. Use different instances for different configurations so they do not overwrite each other.
-
-### Where to call it
-
-`withProvider(config)` updates the instance immediately and returns a higher-order component. Call it once at module scope, not inside render:
-
-```tsx
-// Wrong: each render creates a new wrapper and subtree state is lost
-export function Page() {
-  const Wrapped = intl.withProvider({ locale: "en" })(Greeting);
-  return <Wrapped name="Alex" />;
-}
-
-// Right: wrap once at module scope
-const WrappedGreeting = intl.withProvider({ locale: "en" })(Greeting);
-
-export function Page() {
-  return <WrappedGreeting name="Alex" />;
-}
-```
-
-## External Providers
-
-The instance API uses its own configuration and does not inherit the locale of a separate outer `IntlProvider`. To share a locale, use `intl.Provider` throughout or update the instance explicitly.
-
-### Why the outer locale is not inherited
-
-The instance keeps an internal store. `intl()`, `intl.date()` and the other calls read the instance's own `locale` and `messages`, not the outer `IntlProvider` context. This keeps behaviour consistent in SSR, tests and multi-app scenarios.
-
-To share a locale, use `<intl.Provider>` everywhere or sync explicitly once the outer Provider is mounted:
-
-```tsx
-useEffect(() => {
-  intl.setLocale(outerLocale);
-  intl.setMessages(outerMessages);
-}, [outerLocale, outerMessages]);
-```
+For request-specific translations, pass the locale and catalog as props to the client component and create the instance there.

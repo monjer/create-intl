@@ -1,0 +1,31 @@
+---
+title: 纯文本与原始模板
+description: 用 formatMessage() 生成属性值，用 getMessage() 查看原始译文。
+---
+
+import Example from "../../../../components/Example.astro";
+import Search from "../../../../components/demos/Search";
+import SearchSource from "../../../../components/demos/Search.tsx?raw";
+
+## 纯文本输出
+
+切换分类，观察输入框的占位文本。`intl.getMessage("search")` 取到的是原始模板 `Search {category}`。
+
+<Example source={SearchSource}><Search client:load /></Example>
+
+`formatMessage()` 是即时求值，返回字符串而非响应式组件。切换语言后，让使用它的 React 组件重新渲染以获得新值。
+
+完整语法可参考 [FormatJS ICU 文档](https://formatjs.github.io/docs/core-concepts/icu-syntax/)。
+
+## 格式化前查看模板
+
+```tsx
+import createIntl from "create-intl";
+
+const intl = createIntl({ locale: "en", messages: { search: "Search {category}" } });
+intl.getMessage("search"); // "Search {category}"
+intl.formatMessage("search", { category: "books" }); // "Search books"
+intl.getMessage("unknown"); // ""
+```
+
+空译文也会返回空字符串。要区分空译文和缺失的键，请检查原始消息表。

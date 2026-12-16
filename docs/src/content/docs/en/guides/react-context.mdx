@@ -1,0 +1,22 @@
+---
+title: withProvider & useIntl
+description: Read translations from context in a nested component.
+---
+
+## Translate an accessible label
+
+```tsx
+import createIntl, { useIntl } from "create-intl";
+
+const intl = createIntl({ locale: "en", messages: { close: "Close" } });
+
+function CloseButton({ onClose }: { onClose: () => void }) {
+  const { locale, formatMessage } = useIntl();
+  return <button lang={locale} aria-label={formatMessage({ id: "close" })}
+    onClick={onClose}>×</button>;
+}
+
+export const Dialog = intl.withProvider()(CloseButton);
+```
+
+Call the hook in the wrapped component or its descendants. It reads the nearest instance and rerenders on updates. Its formatMessage takes a descriptor. The instance method takes a string ID.

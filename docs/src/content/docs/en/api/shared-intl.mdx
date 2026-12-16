@@ -1,0 +1,44 @@
+---
+title: intl
+description: The shared IntlInstance for a single browser application.
+---
+
+## Import
+
+```ts
+import { intl } from "create-intl";
+```
+
+All importers share the locale, catalog and error handler.
+
+## Browser convenience
+
+A single-page app can use the exported shared instance directly and skip the module-level boilerplate:
+
+```tsx
+import { intl } from "create-intl";
+
+intl.setMessages({ hello: "Hello" });
+intl.setLocale("en");
+
+export function Greeting() {
+  return <h1>{intl("hello")}</h1>;
+}
+```
+
+## One instance per request on the server
+
+Create a fresh instance for every request so locale and messages cannot leak across requests:
+
+```tsx
+import { renderToString } from "react-dom/server";
+import createIntl from "create-intl";
+
+export async function renderPage(request: Request) {
+  const locale = detectLocale(request);
+  const intl = createIntl({ locale, messages: await loadMessages(locale) });
+  return renderToString(<App intl={intl} />);
+}
+```
+
+Interactive components should keep an instance stable with `useState(() => createIntl(...))`; see [Switching languages](../../guides/locale-switching/).

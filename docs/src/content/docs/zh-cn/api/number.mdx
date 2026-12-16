@@ -1,0 +1,43 @@
+---
+title: intl.number()
+description: 按当前语言显示数字、金额、百分比或带单位的数值。
+---
+
+## 签名与参数
+
+```ts
+intl.number(value: number, options?: NumberOptions): ReactElement
+```
+
+| 参数     | 类型            | 必填 | 说明                             |
+| -------- | --------------- | ---- | -------------------------------- |
+| `value`  | `number`        | 是   | 要格式化的数字                   |
+| `options`| `NumberOptions` | 否   | FormatJS 数字选项与命名格式    |
+
+## 用法
+
+```tsx
+intl.number(1280, { style: "currency", currency: "CNY" });
+intl.number(0.75, { style: "percent" });
+intl.number(12000, { notation: "compact" });
+intl.number(42, { minimumFractionDigits: 2 });
+```
+
+支持 FormatJS 的数字选项与命名格式。具体语言数据和单位支持取决于运行环境的 Intl 实现；不自动加载 polyfill。
+
+紧凑记数、单位、货币代码显示与舍入模式：
+
+```tsx
+intl.number(1500000, { notation: "compact", compactDisplay: "short" }); // 1.5M
+intl.number(100, { style: "unit", unit: "kilometer" });                 // 100 km
+intl.number(1234.5, {
+  style: "currency",
+  currency: "USD",
+  currencyDisplay: "code",
+});                                                                     // USD 1,234.50
+intl.number(1.239, { maximumFractionDigits: 2, roundingMode: "floor" }); // 1.23
+```
+
+返回的 React 元素会在调用 `intl.setLocale()` 后按新语言重新渲染。
+
+可从 `create-intl` 导入 `NumberOptions` 类型。

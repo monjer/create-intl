@@ -1,0 +1,97 @@
+---
+title: Public types
+description: Use import type to import these types from create-intl.
+---
+
+```ts
+import type {
+  IntlInstance,
+  IntlOptions,
+  MessageValues,
+  InterpolationValue,
+  DateOptions,
+  NumberOptions,
+  IntlErrorHandler,
+  IntlError,
+  IntlErrorCode,
+} from "create-intl";
+```
+
+The component references and `IntlConfig` below come from `react-intl`. React supplies `ComponentProps` and `ReactElement`.
+
+## IntlInstance
+
+Callable instance with [all instance methods](../create-intl/).
+
+```ts
+type IntlInstance = ReturnType<typeof createIntl>;
+```
+
+## IntlOptions
+
+Optional creation settings. See [fields and defaults](../create-intl/).
+
+```ts
+type IntlOptions = { locale?: string; defaultLocale?: string; messages?: Record<string, string>; formats?: IntlConfig["formats"]; timeZone?: string; onError?: IntlErrorHandler };
+```
+
+## MessageValues
+
+ICU values for [intl()](../intl/), including functions for rich text tags.
+
+```ts
+type MessageValues = ComponentProps<typeof FormattedMessage>["values"];
+```
+
+## InterpolationValue
+
+One [intl.html()](../html/) slot. Strings are escaped and elements retain handlers.
+
+```ts
+type InterpolationValue = string | number | Date | ReactElement;
+```
+
+## DateOptions
+
+Date, time and zone options for [intl.date()](../date/).
+
+```ts
+type DateOptions = Omit<ComponentProps<typeof FormattedDate>, "value"> & Intl.DateTimeFormatOptions;
+```
+
+## NumberOptions
+
+Options for [intl.number()](../number/). Pass the value separately.
+
+```ts
+type NumberOptions = Omit<ComponentProps<typeof FormattedNumber>, "value">;
+```
+
+## IntlErrorHandler
+
+Callback supplied at creation or through [onError](../on-error/).
+
+```ts
+type IntlErrorHandler = (error: IntlError) => void;
+```
+
+## IntlError
+
+Branch on the code. The message ID and underlying exception are optional.
+
+```ts
+type IntlError = { code: IntlErrorCode; message: string; key?: string; originalError?: Error };
+```
+
+## IntlErrorCode
+
+In order, these indicate a missing message, ICU parsing or evaluation failure, HTML parsing failure, formatting failure and an invalid interpolation type.
+
+```ts
+type IntlErrorCode =
+  | "MISSING_MESSAGE"
+  | "INVALID_ICU_SYNTAX"
+  | "HTML_PARSE_ERROR"
+  | "FORMAT_ERROR"
+  | "INVALID_VALUE_TYPE";
+```

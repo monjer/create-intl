@@ -1,0 +1,19 @@
+---
+title: Server rendering
+description: Isolate each request and reuse the initial settings during hydration.
+---
+
+## Server-side isolation
+
+Never mutate a module-level shared instance on the server. Create an instance per request and give the client the same initial locale and messages so server output and hydration agree.
+
+```tsx
+import createIntl from "create-intl";
+
+export function renderTitle(locale: string, messages: Record<string, string>) {
+  const intl = createIntl({ locale, messages, timeZone: "UTC" });
+  return <h1>{intl("title")}</h1>;
+}
+```
+
+Call this function for each request. Pass the same locale, messages and time zone to the client through your framework. Apply browser preferences after hydration.

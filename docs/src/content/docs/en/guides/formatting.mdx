@@ -1,0 +1,30 @@
+---
+title: Dates & time zones
+description: Show the same payment instant in different time zones with intl.date().
+---
+
+import Example from "../../../../components/Example.astro";
+import Order from "../../../../components/demos/Order";
+import OrderSource from "../../../../components/demos/Order.tsx?raw";
+
+## Show a payment in two time zones
+
+The payment occurred at 23:00 UTC on June 18. Select Asia/Shanghai to see June 19. The instant stays fixed and the Chinese locale controls the date labels.
+
+<Example source={OrderSource}><Order client:load /></Example>
+
+Set `timeZone` explicitly during server rendering so the server and browser agree. Add `timeStyle: "short"` to include hours and minutes.
+
+## Display a Unix timestamp
+
+Pass a Date or milliseconds. Multiply timestamps in seconds by 1000.
+
+```tsx
+import createIntl from "create-intl";
+
+const intl = createIntl({ locale: "zh-CN", timeZone: "Asia/Shanghai" });
+const seconds = 1718751600;
+intl.date(seconds * 1000, { dateStyle: "medium", timeStyle: "short" });
+```
+
+For the order total, see [numbers and currency](../numbers/).

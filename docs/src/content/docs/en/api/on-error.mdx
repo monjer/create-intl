@@ -1,0 +1,23 @@
+---
+title: intl.onError()
+description: Replace the error handler for this instance.
+---
+
+## Signature and behavior
+
+```ts
+intl.onError(handler: IntlErrorHandler): void
+```
+
+The callback receives an [IntlError](../types/#intlerror). Each call replaces the previous handler. The default logs only the error code. Catch configuration validation exceptions at the call site.
+
+## Example
+
+```ts
+import createIntl from "create-intl";
+
+const intl = createIntl();
+intl.onError(({ code }) => console.warn(code));
+intl.setMessages({});
+intl.formatMessage("missing"); // MISSING_MESSAGE
+```

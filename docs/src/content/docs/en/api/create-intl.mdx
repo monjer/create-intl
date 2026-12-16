@@ -12,6 +12,10 @@ import createIntl, { type IntlOptions, type IntlInstance } from "create-intl";
 
 ## Configuration
 
+```ts
+createIntl(options?: IntlOptions): IntlInstance
+```
+
 ```tsx
 const intl = createIntl({
   locale: "en",
@@ -24,14 +28,18 @@ const intl = createIntl({
 });
 ```
 
-| Option          | Default            | Description                                              |
-| --------------- | ------------------ | -------------------------------------------------------- |
-| `locale`        | `en`               | A valid BCP 47 language tag                              |
-| `defaultLocale` | `en`               | React Intl default locale; no fallback catalog is loaded |
-| `messages`      | `{}`               | `Record<string, string>`; an empty string is a valid translation |
-| `formats`       | none               | Named React Intl date, time and number formats           |
-| `timeZone`      | runtime timezone   | Timezone for React Intl date formatting                  |
-| `onError`       | logs the error code| Formatting error handler                                  |
+`IntlOptions` fields (all optional):
+
+| Option          | Type                    | Default             | Description                                              |
+| --------------- | ----------------------- | ------------------- | -------------------------------------------------------- |
+| `locale`        | `string`                | `en`                | A valid BCP 47 language tag                              |
+| `defaultLocale` | `string`                | `en`                | FormatJS default locale; no fallback catalog is loaded |
+| `messages`      | `Record<string, string>`| `{}`                | An empty string is a valid translation                   |
+| `formats`       | `IntlConfig["formats"]` | none                | Named FormatJS date, time and number formats           |
+| `timeZone`      | `string`                | runtime timezone    | Timezone for FormatJS date formatting                  |
+| `onError`       | `IntlErrorHandler`      | logs the error code | Formatting error handler                                 |
+
+`IntlErrorHandler` is `(error: IntlError) => void`. An `IntlError` has a required `code: IntlErrorCode` and `message: string`, plus optional `key?: string` and `originalError?: Error` (see [Error codes](#error-codes)).
 
 `messages` is copied when stored; mutating the original object does not update the instance. Invalid locale tags and non-string messages throw at the configuration boundary.
 
@@ -62,19 +70,16 @@ intl.date(new Date("2026-06-18T23:00:00Z"), { dateStyle: "long" });
 
 ## Instance methods
 
-| Method                             | Behaviour                                       |
-| ---------------------------------- | ----------------------------------------------- |
-| `intl(key, values?)`               | Returns a message React element                  |
-| `intl.date(value, options?)`       | Returns a date React element                     |
-| `intl.number(value, options?)`     | Returns a number React element                   |
-| `intl.html(key, values?)`          | Returns a rich-text React element                |
-| `intl.formatMessage(key, values?)` | Returns a plain string                           |
-| `intl.setLocale(locale)`           | Updates the locale and notifies components        |
-| `intl.getLocale()`                 | Reads the current locale                          |
-| `intl.setMessages(messages)`       | Replaces the catalog and notifies components      |
-| `intl.getMessage(key)`             | Reads the raw message; empty string when missing |
-| `intl.onError(handler)`            | Replaces the error handler                       |
-| `intl.getErrorHandler()`           | Reads the error handler                          |
+The returned [IntlInstance](../types/#intlinstance) is callable and exposes these methods.
+
+- [Messages, dates, numbers, strings and rich text](../formatting/)
+- [`intl.setLocale()` Change the locale and notify mounted components.](../set-locale/)
+- [`intl.getLocale()` Read the active locale tag.](../get-locale/)
+- [`intl.setMessages()` Replace the entire message catalog and notify mounted components.](../set-messages/)
+- [`intl.getMessage()` Read the raw ICU template by message ID.](../get-message/)
+- [`intl.onError()` Replace the error handler for this instance.](../on-error/)
+- [`intl.getErrorHandler()` Read the active error handler.](../get-error-handler/)
+- [`intl.withProvider()` Provide context to components.](../provider/)
 
 ### Runtime switching
 
@@ -153,39 +158,3 @@ You can also replace the handler at runtime, for example to route to a different
 intl.onError((error) => reportToLogger(error.code, error.key));
 const current = intl.getErrorHandler();
 ```
-
-## Shared instance
-
-The package also exports a shared `intl` instance for simple browser applications. For multiple apps, tests or server rendering, prefer `createIntl()` so state cannot leak between consumers.
-
-### Browser convenience
-
-A single-page app can use the exported shared instance directly and skip the module-level boilerplate:
-
-```tsx
-import { intl } from "create-intl";
-
-intl.setMessages({ hello: "Hello" });
-intl.setLocale("en");
-
-export function Greeting() {
-  return <h1>{intl("hello")}</h1>;
-}
-```
-
-### One instance per request on the server
-
-Create a fresh instance for every request so locale and messages cannot leak across requests:
-
-```tsx
-import { renderToString } from "react-dom/server";
-import createIntl from "create-intl";
-
-export async function renderPage(request: Request) {
-  const locale = detectLocale(request);
-  const intl = createIntl({ locale, messages: await loadMessages(locale) });
-  return renderToString(<App intl={intl} />);
-}
-```
-
-Interactive components should keep an instance stable with `useState(() => createIntl(...))`; see [Switching languages](../../guides/locale-switching/).

@@ -1,0 +1,35 @@
+---
+title: 组织消息表
+description: 按功能划分消息键，更新局部文案时保留其他模块。
+---
+
+## 消息表组织建议
+
+按功能模块用 namespace 前缀分组，key 命名保持语义化：
+
+```tsx
+import createIntl from "create-intl";
+
+const messages = {
+  "user.profile.title": "个人资料",
+  "user.profile.save": "保存",
+  "user.profile.cancel": "取消",
+  "order.list.empty": "暂无订单",
+  "order.list.count": "{count, plural, =0 {暂无订单} other {# 笔订单}}",
+  "order.detail.total": "合计：{amount, number, ::currency/CNY}",
+};
+```
+
+避免拼接句子。不同语言的语序、性别与复数规则差异很大，把完整句子和占位符一起交给译者：
+
+key 一旦发布到翻译流程，重命名成本很高。新增功能时先规划 namespace，再写消息。
+
+## 只更新一个模块
+
+在应用中保留当前消息表。setMessages() 会替换整张表，提交前先合并变更。
+
+```tsx
+const intl = createIntl({ locale: "zh-CN", messages });
+const next = { ...messages, "user.profile.save": "保存更改" };
+intl.setMessages(next);
+```

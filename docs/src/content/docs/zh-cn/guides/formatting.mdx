@@ -1,0 +1,30 @@
+---
+title: 日期与时区
+description: 用 intl.date() 展示同一笔付款在不同时区的日期。
+---
+
+import Example from "../../../../components/Example.astro";
+import Order from "../../../../components/demos/Order";
+import OrderSource from "../../../../components/demos/Order.tsx?raw";
+
+## 用两个时区查看付款日期
+
+这笔订单在 UTC 时间 6 月 18 日 23 点付款。选择 Asia/Shanghai，日期变为 6 月 19 日。付款时刻没有改变，日期的中文写法由 `zh-CN` 决定。
+
+<Example source={OrderSource}><Order client:load /></Example>
+
+服务端渲染时显式指定 `timeZone`，确保浏览器与服务器显示同一天。加上 `timeStyle: "short"` 还能显示时分。
+
+## 显示 Unix 时间戳
+
+传入 Date 或毫秒数。接口返回秒数时，先乘以 1000。
+
+```tsx
+import createIntl from "create-intl";
+
+const intl = createIntl({ locale: "zh-CN", timeZone: "Asia/Shanghai" });
+const seconds = 1718751600;
+intl.date(seconds * 1000, { dateStyle: "medium", timeStyle: "short" });
+```
+
+订单金额的显示方式见[数字与货币](../numbers/)。

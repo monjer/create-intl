@@ -1,0 +1,44 @@
+---
+title: intl
+description: 包提供的共享 IntlInstance，适用于单个浏览器应用。
+---
+
+## 导入
+
+```ts
+import { intl } from "create-intl";
+```
+
+所有导入方共享语言、消息表和错误处理函数。
+
+## 浏览器便捷用法
+
+单页应用可以直接使用导出的共享实例，省去模块级样板：
+
+```tsx
+import { intl } from "create-intl";
+
+intl.setMessages({ hello: "Hello" });
+intl.setLocale("en");
+
+export function Greeting() {
+  return <h1>{intl("hello")}</h1>;
+}
+```
+
+## 服务端每请求独立
+
+SSR 场景为每个请求创建独立实例，避免语言与消息跨请求泄漏：
+
+```tsx
+import { renderToString } from "react-dom/server";
+import createIntl from "create-intl";
+
+export async function renderPage(request: Request) {
+  const locale = detectLocale(request);
+  const intl = createIntl({ locale, messages: await loadMessages(locale) });
+  return renderToString(<App intl={intl} />);
+}
+```
+
+交互组件内部用 `useState(() => createIntl(...))` 保持实例稳定，详见[切换语言](../../guides/locale-switching/)。

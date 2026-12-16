@@ -1,0 +1,22 @@
+---
+title: intl.getLocale()
+description: 读取实例当前使用的语言标签。
+---
+
+## 签名与行为
+
+```ts
+intl.getLocale(): string
+```
+
+无参数。未配置语言时返回 `"en"`。返回值保留输入的大小写。读取本身不会订阅后续变化，组件中可用 [useIntl](../use-intl/)。
+
+## 示例
+
+```ts
+import createIntl from "create-intl";
+
+const intl = createIntl();
+intl.setLocale("fr-CA");
+const locale = intl.getLocale(); // "fr-CA"
+```

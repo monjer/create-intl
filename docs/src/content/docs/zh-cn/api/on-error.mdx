@@ -1,0 +1,23 @@
+---
+title: intl.onError()
+description: 替换当前实例的错误处理函数。
+---
+
+## 签名与行为
+
+```ts
+intl.onError(handler: IntlErrorHandler): void
+```
+
+回调接收一个 [IntlError](../types/#intlerror)。再次调用会覆盖原回调。默认处理函数只输出错误代码。配置校验异常由调用方捕获。
+
+## 示例
+
+```ts
+import createIntl from "create-intl";
+
+const intl = createIntl();
+intl.onError(({ code }) => console.warn(code));
+intl.setMessages({});
+intl.formatMessage("missing"); // MISSING_MESSAGE
+```

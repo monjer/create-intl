@@ -1,23 +1,8 @@
 ---
-title: Interactive examples
-description: Change the language and message count to see the same React code express itself differently.
+title: Playground
+description: Edit the TSX to update the preview. Try changing Alex or the currency, then switch examples. Your edits last until you reload.
 ---
 
-import Playground from "../../../../components/demos/Playground";
-import RichText from "../../../../components/demos/RichText";
+import Editor from "../../../../playground/Editor";
 
-## Messages, dates and numbers
-
-<Playground client:load />
-
-Try reducing the count to zero, switching languages, then viewing the code. Messages follow each language's plural rules and dates and amounts use the current locale's format.
-
-## Interactive rich text
-
-<RichText client:load />
-
-The button is inserted as a React element inside a complete sentence. Its click behaviour and component state are preserved, and translators can move the component inside the sentence.
-
-## Use it in your project
-
-These examples import from the public entry point of the `create-intl` package, the same way you will after installing it. They do not rely on Astro's docs layout and can be dropped into other React apps.
+<Editor client:load zh={false} />

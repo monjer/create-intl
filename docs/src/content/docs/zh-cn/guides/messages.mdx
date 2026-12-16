@@ -1,117 +1,22 @@
 ---
-title: 消息与 ICU 语法
-description: 一份消息描述意图，让 ICU 处理不同语言的表达规则。
+title: 在 JSX 中渲染消息
+description: 用 intl() 将消息 ID 和变量渲染成完整句子。
 ---
 
 ## 变量插值
 
 ```tsx
+import createIntl from "create-intl";
+
 const intl = createIntl({
   locale: "en",
   messages: { greeting: "Hello, {name}!" },
 });
-intl("greeting", { name: "Alex" });
+function Greeting({ name }: { name: string }) {
+  return <h1>{intl("greeting", { name })}</h1>;
+}
 ```
 
 消息表的值是字符串。不要通过拼接句子实现翻译；把完整句子和占位符一起交给译者。
 
-## 复数
-
-```tsx
-const intl = createIntl({
-  locale: "en",
-  messages: {
-    photos: "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
-  },
-});
-intl("photos", { count: 3 }); // 3 photos
-```
-
-`one` 等分支由当前语言的复数规则决定，`=0` 表示精确匹配。始终提供 `other` 分支。
-
-### offset 与 # 语义
-
-`offset:n` 先从计数中减去 n，再匹配分支；`#` 输出减去 offset 后的值：
-
-```tsx
-const intl = createIntl({
-  locale: "en",
-  messages: {
-    friends:
-      "{count, plural, offset:1 =0 {Nobody} =1 {Just {name}} one {# other and {name}} other {# others and {name}}}",
-  },
-});
-
-intl("friends", { count: 1, name: "Alice" }); // Just Alice
-intl("friends", { count: 3, name: "Alice" }); // 2 others and Alice
-```
-
-`#` 只在 `plural` 与 `selectordinal` 分支内有效，输出当前计数（含 offset 调整）。
-
-## 条件与序数
-
-```tsx
-const messages = {
-  status: "{state, select, saved {已保存} saving {保存中} other {未保存}}",
-  rank: "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
-};
-```
-
-序数同样依赖语言规则。中文通常直接写成 `第 {n} 名`。
-
-### 嵌套 plural 在 select 分支内
-
-select 分支内可以继续写 plural，表达“性别 + 数量”的组合：
-
-```tsx
-const intl = createIntl({
-  locale: "en",
-  messages: {
-    photos:
-      "{gender, select, male {{count, plural, =0 {He has no photos} one {He has # photo} other {He has # photos}}} female {{count, plural, =0 {She has no photos} one {She has # photo} other {She has # photos}}} other {{count, plural, =0 {They have no photos} one {They have # photo} other {They have # photos}}}}",
-  },
-});
-
-intl("photos", { gender: "female", count: 5 }); // She has 5 photos
-```
-
-嵌套层级尽量不超过两层，否则翻译模板难以维护。复杂组合考虑拆成多条消息。
-
-## 纯文本输出
-
-```tsx
-const label = intl.formatMessage("greeting", { name: "Alex" });
-return <input aria-label={label} placeholder={label} />;
-```
-
-`formatMessage()` 是即时求值，返回字符串而非响应式组件。切换语言后，让使用它的 React 组件重新渲染以获得新值。
-
-完整语法可参考 [FormatJS ICU 文档](https://formatjs.github.io/docs/core-concepts/icu-syntax/)。
-
-## 消息表组织建议
-
-按功能模块用 namespace 前缀分组，key 命名保持语义化：
-
-```tsx
-const messages = {
-  "user.profile.title": "个人资料",
-  "user.profile.save": "保存",
-  "user.profile.cancel": "取消",
-  "order.list.empty": "暂无订单",
-  "order.list.count": "{count, plural, =0 {暂无订单} other {# 笔订单}}",
-  "order.detail.total": "合计：{amount, number, ::currency/CNY}",
-};
-```
-
-避免拼接句子。不同语言的语序、性别与复数规则差异很大，把完整句子和占位符一起交给译者：
-
-```tsx
-// 错误：语序在英文中不成立
-const text =
-  intl.formatMessage("hello") + name + intl.formatMessage("welcome");
-
-// 正确：一句话一条消息
-intl("greeting", { name }); // "Hello, {name}!" / "你好，{name}！"
-```
-
-key 一旦发布到翻译流程，重命名成本很高。新增功能时先规划 namespace，再写消息。
+输入框属性需要[纯文本](../plain-text/)，带数量的句子可用[复数规则](../plurals/)。

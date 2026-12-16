@@ -1,0 +1,38 @@
+---
+title: intl.formatMessage()
+description: 获取纯文本字符串，用于占位符、无障碍标签或日志。
+---
+
+## 签名与参数
+
+```ts
+intl.formatMessage(
+  key: string,
+  values?: Record<string, string | number | Date>,
+): string
+```
+
+| 参数    | 类型                                       | 必填 | 说明                          |
+| ------- | ------------------------------------------ | ---- | ----------------------------- |
+| `key`   | `string`                                   | 是   | 消息表中的消息 id             |
+| `values`| `Record<string, string \| number \| Date>` | 否   | 插值参数，不支持 React 元素   |
+
+## 用法
+
+```tsx
+const label = intl.formatMessage("hello", { name: "Alex" });
+```
+
+返回字符串。值支持 `string`、`number` 和 `Date`；不支持 React 元素。缺失 key 返回 key，格式化失败返回原始消息，并通知错误处理函数。
+
+## 切换语言
+
+返回的字符串不会自动更新。调用 `setLocale()` 或 `setMessages()` 后，重新调用 `formatMessage()` 获取新文本。在 React 中，可以在组件重新渲染时读取最新值。
+
+```tsx
+import type { IntlInstance } from "create-intl";
+
+function Search({ intl }: { intl: IntlInstance }) {
+  return <input placeholder={intl.formatMessage("search")} />;
+}
+```

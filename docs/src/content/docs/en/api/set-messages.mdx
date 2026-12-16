@@ -1,0 +1,23 @@
+---
+title: intl.setMessages()
+description: Replace the entire message catalog and notify mounted components.
+---
+
+## Signature and behavior
+
+```ts
+intl.setMessages(messages: Record<string, string>): void
+```
+
+Pass an object mapping IDs to strings. The instance copies it and drops omitted keys. Empty translations are valid. An array or a non-string entry throws `TypeError` and leaves the previous catalog intact.
+
+## Example
+
+```ts
+import createIntl from "create-intl";
+
+const intl = createIntl();
+intl.setMessages({ save: "Save", cancel: "Cancel" });
+intl.setMessages({ save: "Save changes" });
+intl.getMessage("cancel"); // ""
+```

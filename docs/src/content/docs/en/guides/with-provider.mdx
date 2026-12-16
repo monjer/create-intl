@@ -1,0 +1,20 @@
+---
+title: Wrapping components
+description: Provide translations at a browser widget entry point.
+---
+
+## Export a localized widget
+
+```tsx
+import createIntl, { useIntl } from "create-intl";
+
+const widget = createIntl();
+function Badge({ count }: { count: number }) {
+  const { formatNumber } = useIntl();
+  return <span>{formatNumber(count)}</span>;
+}
+
+export default widget.withProvider({ locale: "de-DE" })(Badge);
+```
+
+Render the exported badge with a count of 1200 to see 1.200. Call withProvider once at module scope. It updates the instance immediately, so use a separate instance for each independent widget.

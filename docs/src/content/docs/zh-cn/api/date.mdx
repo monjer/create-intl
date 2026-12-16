@@ -1,0 +1,46 @@
+---
+title: intl.date()
+description: 按当前语言和指定时区显示日期、时间或两者。
+---
+
+## 签名与参数
+
+```ts
+intl.date(value: Date | number, options?: DateOptions): ReactElement
+```
+
+| 参数     | 类型             | 必填 | 说明                                             |
+| -------- | ---------------- | ---- | ------------------------------------------------ |
+| `value`  | `Date \| number` | 是   | `Date` 对象或毫秒时间戳                          |
+| `options`| `DateOptions`    | 否   | FormatJS 日期选项与 `Intl.DateTimeFormatOptions` |
+
+接受 `Date` 或毫秒时间戳，选项支持 FormatJS 日期格式与 `Intl.DateTimeFormatOptions`。
+
+## 用法
+
+```tsx
+intl.date(new Date(), { dateStyle: "long" });
+intl.date(Date.now(), {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+```
+
+服务端渲染时显式指定时区，避免不同运行环境导致日期不一致。
+
+`timeStyle` 控制时间部分，毫秒时间戳与 `Date` 等价，显式 `timeZone` 保证服务端与客户端输出一致：
+
+```tsx
+intl.date(new Date(), { timeStyle: "short" });
+intl.date(Date.now(), { dateStyle: "medium", timeStyle: "short" });
+intl.date(new Date("2026-06-18T23:00:00Z"), {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+```
+
+返回的 React 元素会在调用 `intl.setLocale()` 后按新语言重新渲染。
+
+可从 `create-intl` 导入 `DateOptions` 类型。

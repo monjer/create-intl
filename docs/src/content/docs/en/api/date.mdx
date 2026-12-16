@@ -1,0 +1,46 @@
+---
+title: intl.date()
+description: Display a date, a time or both using the current locale and selected time zone.
+---
+
+## Signature and parameters
+
+```ts
+intl.date(value: Date | number, options?: DateOptions): ReactElement
+```
+
+| Parameter | Type          | Required | Description                                                   |
+| --------- | ------------- | -------- | ------------------------------------------------------------- |
+| `value`   | `Date \| number` | yes   | A `Date` or a millisecond timestamp                           |
+| `options` | `DateOptions` | no       | FormatJS date options and `Intl.DateTimeFormatOptions`      |
+
+Accepts a `Date` or a millisecond timestamp. Options support FormatJS date formats and `Intl.DateTimeFormatOptions`.
+
+## Usage
+
+```tsx
+intl.date(new Date(), { dateStyle: "long" });
+intl.date(Date.now(), {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+```
+
+Specify a timezone explicitly during server rendering so different environments produce the same dates.
+
+`timeStyle` controls the time portion; millisecond timestamps behave the same as `Date`, and an explicit `timeZone` keeps server and client output consistent:
+
+```tsx
+intl.date(new Date(), { timeStyle: "short" });
+intl.date(Date.now(), { dateStyle: "medium", timeStyle: "short" });
+intl.date(new Date("2026-06-18T23:00:00Z"), {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+```
+
+The returned React element re-renders in the new locale after `intl.setLocale()`.
+
+Import the `DateOptions` type from `create-intl`.

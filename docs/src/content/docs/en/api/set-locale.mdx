@@ -1,0 +1,22 @@
+---
+title: intl.setLocale()
+description: Change the locale and notify mounted components.
+---
+
+## Signature and behavior
+
+```ts
+intl.setLocale(locale: string): void
+```
+
+Pass a valid BCP 47 tag. An invalid tag throws `RangeError` and leaves the configuration unchanged. Load translations separately with [setMessages](../set-messages/).
+
+## Example
+
+```ts
+import createIntl from "create-intl";
+
+const intl = createIntl();
+intl.setLocale("zh-CN");
+intl.setMessages({ save: "保存" });
+```
