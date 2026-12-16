@@ -15,21 +15,15 @@ import { join, resolve } from "node:path";
 const temp = mkdtempSync(join(tmpdir(), "create-intl-package-"));
 try {
   const [pack] = JSON.parse(
-    execFileSync(
-      "npm",
-      ["pack", "--ignore-scripts", "--json", "--pack-destination", temp],
-      { encoding: "utf8" },
-    ),
+    execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", temp], {
+      encoding: "utf8",
+    }),
   );
   assert(
-    pack.files.every(({ path }) =>
-      /^(dist\/|package.json$|README.md$|CHANGELOG.md$)/.test(path),
-    ),
+    pack.files.every(({ path }) => /^(dist\/|package.json$|README.md$|CHANGELOG.md$)/.test(path)),
   );
   execFileSync("tar", ["-xzf", join(temp, pack.filename), "-C", temp]);
-  const manifest = JSON.parse(
-    readFileSync(join(temp, "package/package.json"), "utf8"),
-  );
+  const manifest = JSON.parse(readFileSync(join(temp, "package/package.json"), "utf8"));
   assert.equal(manifest.name, "create-intl");
   mkdirSync(join(temp, "node_modules"));
   symlinkSync(join(temp, "package"), join(temp, "node_modules/create-intl"));
@@ -42,10 +36,7 @@ try {
     "html-react-parser",
     "@types",
   ]) {
-    symlinkSync(
-      resolve("node_modules", name),
-      join(temp, "node_modules", name),
-    );
+    symlinkSync(resolve("node_modules", name), join(temp, "node_modules", name));
   }
   const consumer = `import createIntl, { createIntl as named } from 'create-intl';
 import { renderToString } from 'react-dom/server';
@@ -92,9 +83,7 @@ intl.date(Date.now(), { dateStyle: 'long' });`;
     );
   }
   assert(readdirSync(join(temp, "package/dist")).includes("index.d.ts"));
-  console.log(
-    `Packed ${pack.files.length} files. ESM, CJS, SSR and consumer declarations passed.`,
-  );
+  console.log(`Packed ${pack.files.length} files. ESM, CJS, SSR and consumer declarations passed.`);
 } catch (error) {
   if (error.stdout) console.error(error.stdout.toString());
   if (error.stderr) console.error(error.stderr.toString());

@@ -11,7 +11,9 @@ import SearchSource from "../../../../components/demos/Search.tsx?raw";
 
 Switch categories to update the placeholder. `intl.getMessage("search")` returns the raw template `Search {category}`.
 
-<Example source={SearchSource}><Search client:load /></Example>
+<Example source={SearchSource}>
+  <Search client:load />
+</Example>
 
 `formatMessage()` evaluates immediately and returns a string rather than a reactive component. After switching languages, let the React component using it re-render to pick up the new value.
 

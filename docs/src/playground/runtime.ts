@@ -18,8 +18,8 @@ function load(name: string) {
   throw new Error(zh ? `不支持导入 ${name}` : `Unsupported import: ${name}`);
 }
 
-window.addEventListener("error", event => report(event.message));
-window.addEventListener("unhandledrejection", event => report(event.reason));
+window.addEventListener("error", (event) => report(event.message));
+window.addEventListener("unhandledrejection", (event) => report(event.reason));
 
 try {
   const { code } = transform(root.dataset.source!, {

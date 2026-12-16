@@ -5,7 +5,7 @@ export default function Price() {
   const [intl] = useState(() => createIntl({ locale: "en-US" }));
   return (
     <div>
-      <select aria-label="Locale" onChange={e => intl.setLocale(e.target.value)}>
+      <select aria-label="Locale" onChange={(e) => intl.setLocale(e.target.value)}>
         <option>en-US</option>
         <option>de-DE</option>
         <option>zh-CN</option>

@@ -3,10 +3,7 @@
  */
 import type React from "react";
 import { render, screen } from "@testing-library/react";
-import createIntl, {
-  type IntlError,
-  type IntlErrorHandler,
-} from "../src/create-intl";
+import createIntl, { type IntlError, type IntlErrorHandler } from "../src/create-intl";
 
 // Mock Button Component for testing React component interpolation
 const MockButton: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
@@ -74,9 +71,7 @@ describe("createIntl", () => {
       const intl = createIntl({
         messages: { "multi.values": "{name} has {count} {item}" },
       });
-      render(
-        intl.html("multi.values", { name: "Alice", count: 5, item: "apples" }),
-      );
+      render(intl.html("multi.values", { name: "Alice", count: 5, item: "apples" }));
       expect(screen.getByText("Alice has 5 apples")).toBeInTheDocument();
     });
   });
@@ -115,8 +110,7 @@ describe("createIntl", () => {
     it("should preserve existing rel attribute", () => {
       const intl = createIntl({
         messages: {
-          "html.link.rel":
-            '<a href="https://example.com" target="_blank" rel="author">Link</a>',
+          "html.link.rel": '<a href="https://example.com" target="_blank" rel="author">Link</a>',
         },
       });
       const { container } = render(intl.html("html.link.rel"));
@@ -130,9 +124,7 @@ describe("createIntl", () => {
           "html.interpolate": "<p>Hello, <strong>{name}</strong>!</p>",
         },
       });
-      const { container } = render(
-        intl.html("html.interpolate", { name: "World" }),
-      );
+      const { container } = render(intl.html("html.interpolate", { name: "World" }));
       expect(container.querySelector("strong")?.textContent).toBe("World");
     });
   });
@@ -164,9 +156,7 @@ describe("createIntl", () => {
       const intl = createIntl({
         messages: { "react.html": "<div>Wrapper: {component}</div>" },
       });
-      const { container } = render(
-        intl.html("react.html", { component: <MockButton /> }),
-      );
+      const { container } = render(intl.html("react.html", { component: <MockButton /> }));
       expect(container.querySelector("div")).toBeInTheDocument();
       expect(screen.getByTestId("mock-button")).toBeInTheDocument();
     });
@@ -192,8 +182,7 @@ describe("createIntl", () => {
     it("should handle plural =0", () => {
       const intl = createIntl({
         messages: {
-          "plural.photos":
-            "{count, plural, =0 {No photos} =1 {One photo} other {# photos}}",
+          "plural.photos": "{count, plural, =0 {No photos} =1 {One photo} other {# photos}}",
         },
       });
       render(intl.html("plural.photos", { count: 0 }));
@@ -203,8 +192,7 @@ describe("createIntl", () => {
     it("should handle plural =1", () => {
       const intl = createIntl({
         messages: {
-          "plural.photos":
-            "{count, plural, =0 {No photos} =1 {One photo} other {# photos}}",
+          "plural.photos": "{count, plural, =0 {No photos} =1 {One photo} other {# photos}}",
         },
       });
       render(intl.html("plural.photos", { count: 1 }));
@@ -214,8 +202,7 @@ describe("createIntl", () => {
     it("should handle plural other with # replacement", () => {
       const intl = createIntl({
         messages: {
-          "plural.photos":
-            "{count, plural, =0 {No photos} =1 {One photo} other {# photos}}",
+          "plural.photos": "{count, plural, =0 {No photos} =1 {One photo} other {# photos}}",
         },
       });
       render(intl.html("plural.photos", { count: 5 }));
@@ -225,8 +212,7 @@ describe("createIntl", () => {
     it("should handle plural with HTML", () => {
       const intl = createIntl({
         messages: {
-          "plural.html":
-            "{count, plural, =0 {<em>No</em> items} other {<strong>#</strong> items}}",
+          "plural.html": "{count, plural, =0 {<em>No</em> items} other {<strong>#</strong> items}}",
         },
       });
       const { container } = render(intl.html("plural.html", { count: 0 }));
@@ -249,8 +235,7 @@ describe("createIntl", () => {
     it("should handle select male", () => {
       const intl = createIntl({
         messages: {
-          "select.gender":
-            "{gender, select, male {He} female {She} other {They}} liked this",
+          "select.gender": "{gender, select, male {He} female {She} other {They}} liked this",
         },
       });
       render(intl.html("select.gender", { gender: "male" }));
@@ -260,8 +245,7 @@ describe("createIntl", () => {
     it("should handle select female", () => {
       const intl = createIntl({
         messages: {
-          "select.gender":
-            "{gender, select, male {He} female {She} other {They}} liked this",
+          "select.gender": "{gender, select, male {He} female {She} other {They}} liked this",
         },
       });
       render(intl.html("select.gender", { gender: "female" }));
@@ -271,8 +255,7 @@ describe("createIntl", () => {
     it("should handle select other (fallback)", () => {
       const intl = createIntl({
         messages: {
-          "select.gender":
-            "{gender, select, male {He} female {She} other {They}} liked this",
+          "select.gender": "{gender, select, male {He} female {She} other {They}} liked this",
         },
       });
       render(intl.html("select.gender", { gender: "unknown" }));
@@ -286,9 +269,7 @@ describe("createIntl", () => {
             '{type, select, success {<span class="text-green-500">Success</span>} error {<span class="text-red-500">Error</span>} other {<span>Unknown</span>}}',
         },
       });
-      const { container } = render(
-        intl.html("select.html", { type: "success" }),
-      );
+      const { container } = render(intl.html("select.html", { type: "success" }));
       expect(container.querySelector(".text-green-500")).toBeInTheDocument();
     });
   });
@@ -433,9 +414,7 @@ describe("createIntl", () => {
       const intl = createIntl({
         messages: { greeting: "Hello, {name}!" },
       });
-      expect(intl.formatMessage("greeting", { name: "World" })).toBe(
-        "Hello, World!",
-      );
+      expect(intl.formatMessage("greeting", { name: "World" })).toBe("Hello, World!");
     });
 
     it("should handle plural format", () => {

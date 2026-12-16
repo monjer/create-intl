@@ -23,7 +23,9 @@ intl.html("welcome", { name: "Alex" });
 
 ## React 元素插值
 
-<Example source={RichTextSource}><RichText client:load locale="zh-cn" /></Example>
+<Example source={RichTextSource}>
+  <RichText client:load locale="zh-cn" />
+</Example>
 
 React 元素保留自身事件与属性。插入组件时使用 `{button}` 这样的文本位置占位符，不要把 React 元素放进 HTML 属性。
 

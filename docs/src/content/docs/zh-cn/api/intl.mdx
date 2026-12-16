@@ -9,10 +9,10 @@ description: 在 JSX 中渲染 ICU 消息，支持变量、复数和条件分支
 intl(key: string, values?: MessageValues): ReactElement
 ```
 
-| 参数    | 类型            | 必填 | 说明                     |
-| ------- | --------------- | ---- | ------------------------ |
-| `key`   | `string`        | 是   | 消息表中的消息 id        |
-| `values`| `MessageValues` | 否   | ICU 消息的插值参数       |
+| 参数     | 类型            | 必填 | 说明               |
+| -------- | --------------- | ---- | ------------------ |
+| `key`    | `string`        | 是   | 消息表中的消息 id  |
+| `values` | `MessageValues` | 否   | ICU 消息的插值参数 |
 
 ## 用法
 
@@ -34,9 +34,9 @@ const intl = createIntl({
   },
 });
 
-intl("photos", { count: 3 });        // 3 photos
-intl("status", { state: "saved" });  // Saved
-intl("rank", { n: 2 });              // 2nd
+intl("photos", { count: 3 }); // 3 photos
+intl("status", { state: "saved" }); // Saved
+intl("rank", { n: 2 }); // 2nd
 ```
 
 可从 `create-intl` 导入 `MessageValues` 类型。

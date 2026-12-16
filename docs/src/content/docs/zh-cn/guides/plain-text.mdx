@@ -11,7 +11,9 @@ import SearchSource from "../../../../components/demos/Search.tsx?raw";
 
 切换分类，观察输入框的占位文本。`intl.getMessage("search")` 取到的是原始模板 `Search {category}`。
 
-<Example source={SearchSource}><Search client:load /></Example>
+<Example source={SearchSource}>
+  <Search client:load />
+</Example>
 
 `formatMessage()` 是即时求值，返回字符串而非响应式组件。切换语言后，让使用它的 React 组件重新渲染以获得新值。
 

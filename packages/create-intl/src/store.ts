@@ -15,11 +15,7 @@ function messagesCopy(messages: Record<string, string>) {
 }
 /** BCP 47 validation; invalid tags throw RangeError at the config boundary. */
 function validateLocale(locale: string) {
-  if (
-    typeof locale !== "string" ||
-    !locale ||
-    !Intl.getCanonicalLocales(locale).length
-  ) {
+  if (typeof locale !== "string" || !locale || !Intl.getCanonicalLocales(locale).length) {
     throw new RangeError("locale must be a valid BCP 47 language tag");
   }
   return locale;
@@ -50,10 +46,7 @@ export function createStore(options: IntlOptions) {
       snapshot = Object.freeze({
         ...snapshot,
         ...config,
-        locale:
-          config.locale === undefined
-            ? snapshot.locale
-            : validateLocale(config.locale),
+        locale: config.locale === undefined ? snapshot.locale : validateLocale(config.locale),
         defaultLocale:
           config.defaultLocale === undefined
             ? snapshot.defaultLocale

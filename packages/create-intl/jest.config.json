@@ -15,11 +15,7 @@
       }
     ]
   },
-  "collectCoverageFrom": [
-    "src/**/*.{ts,tsx}",
-    "!src/index.ts",
-    "!src/types.ts"
-  ],
+  "collectCoverageFrom": ["src/**/*.{ts,tsx}", "!src/index.ts", "!src/types.ts"],
   "coverageThreshold": {
     "global": {
       "statements": 80,

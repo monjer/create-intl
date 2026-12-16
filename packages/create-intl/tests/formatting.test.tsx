@@ -41,18 +41,14 @@ describe("date and number formatting", () => {
     it("should format date with custom options (year, month, day)", () => {
       const intl = createIntl({ locale: "en-US" });
       const date = new Date("2024-06-15");
-      render(
-        intl.date(date, { year: "numeric", month: "long", day: "numeric" }),
-      );
+      render(intl.date(date, { year: "numeric", month: "long", day: "numeric" }));
       expect(screen.getByText(/June 15, 2024/)).toBeInTheDocument();
     });
 
     it("should format date with weekday option", () => {
       const intl = createIntl({ locale: "en-US" });
       const date = new Date("2024-06-15");
-      render(
-        intl.date(date, { weekday: "long", month: "long", day: "numeric" }),
-      );
+      render(intl.date(date, { weekday: "long", month: "long", day: "numeric" }));
       expect(screen.getByText(/Saturday/)).toBeInTheDocument();
     });
 
@@ -177,9 +173,7 @@ describe("date and number formatting", () => {
 
     it("should format number as percent with fraction digits", () => {
       const intl = createIntl({ locale: "en-US" });
-      render(
-        intl.number(0.1234, { style: "percent", minimumFractionDigits: 2 }),
-      );
+      render(intl.number(0.1234, { style: "percent", minimumFractionDigits: 2 }));
       expect(screen.getByText("12.34%")).toBeInTheDocument();
     });
 
@@ -258,9 +252,7 @@ describe("date and number formatting", () => {
 
     it("should format number as unit with long display", () => {
       const intl = createIntl({ locale: "en-US" });
-      render(
-        intl.number(5, { style: "unit", unit: "hour", unitDisplay: "long" }),
-      );
+      render(intl.number(5, { style: "unit", unit: "hour", unitDisplay: "long" }));
       expect(screen.getByText("5 hours")).toBeInTheDocument();
     });
 
@@ -273,28 +265,20 @@ describe("date and number formatting", () => {
     it("should report unsupported units and fall back to the value", () => {
       const onError = jest.fn();
       const intl = createIntl({ locale: "en-US", onError });
-      render(
-        intl.number(7.5, { style: "unit", unit: "liter-per-100-kilometer" }),
-      );
+      render(intl.number(7.5, { style: "unit", unit: "liter-per-100-kilometer" }));
       expect(screen.getByText("7.5")).toBeInTheDocument();
-      expect(onError).toHaveBeenCalledWith(
-        expect.objectContaining({ code: "FORMAT_ERROR" }),
-      );
+      expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "FORMAT_ERROR" }));
     });
 
     it("should format number with compact notation (short)", () => {
       const intl = createIntl({ locale: "en-US" });
-      render(
-        intl.number(1500000, { notation: "compact", compactDisplay: "short" }),
-      );
+      render(intl.number(1500000, { notation: "compact", compactDisplay: "short" }));
       expect(screen.getByText(/1\.5M/)).toBeInTheDocument();
     });
 
     it("should format number with compact notation (long)", () => {
       const intl = createIntl({ locale: "en-US" });
-      render(
-        intl.number(1500000, { notation: "compact", compactDisplay: "long" }),
-      );
+      render(intl.number(1500000, { notation: "compact", compactDisplay: "long" }));
       expect(screen.getByText(/1\.5 million/)).toBeInTheDocument();
     });
 
@@ -336,17 +320,13 @@ describe("date and number formatting", () => {
 
     it("should format number with roundingMode ceil", () => {
       const intl = createIntl({ locale: "en-US" });
-      render(
-        intl.number(1.234, { maximumFractionDigits: 2, roundingMode: "ceil" }),
-      );
+      render(intl.number(1.234, { maximumFractionDigits: 2, roundingMode: "ceil" }));
       expect(screen.getByText("1.24")).toBeInTheDocument();
     });
 
     it("should format number with roundingMode floor", () => {
       const intl = createIntl({ locale: "en-US" });
-      render(
-        intl.number(1.239, { maximumFractionDigits: 2, roundingMode: "floor" }),
-      );
+      render(intl.number(1.239, { maximumFractionDigits: 2, roundingMode: "floor" }));
       expect(screen.getByText("1.23")).toBeInTheDocument();
     });
   });

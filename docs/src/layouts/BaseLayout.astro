@@ -5,7 +5,10 @@ import { defaultLocale, href, htmlLangFor, resolveLocale, t } from "../config/i1
 import "../styles/tokens.css";
 import "../styles/global.css";
 
-interface Props { title: string; description: string }
+interface Props {
+  title: string;
+  description: string;
+}
 const { title, description } = Astro.props;
 const locale = resolveLocale(Astro.currentLocale);
 const copyStrings = {
@@ -17,6 +20,7 @@ const copyStrings = {
   toLight: t(locale, "theme.toLight"),
 };
 ---
+
 <!doctype html>
 <html lang={htmlLangFor(locale)}>
   <head>
@@ -28,43 +32,72 @@ const copyStrings = {
     <title>{title === "create-intl" ? title : `${title} · create-intl`}</title>
     <script is:inline>
       try {
-        const saved = localStorage.getItem('theme');
-        document.documentElement.dataset.theme = saved === 'dark' || saved === 'light' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      } catch { document.documentElement.dataset.theme = 'light'; }
+        const saved = localStorage.getItem("theme");
+        document.documentElement.dataset.theme =
+          saved === "dark" || saved === "light"
+            ? saved
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#main">{t(locale, "skipLink")}</a>
+    <a class="skip-link" href="#main">
+      {t(locale, "skipLink")}
+    </a>
     <Header />
     <slot />
-    <footer class="site-footer"><a class="wordmark" href={href(locale)}>create-intl<span class="accent">.</span></a><span>{t(locale, "footer.tagline")}</span><a href="https://formatjs.github.io/">Built on FormatJS <ArrowUpRight size={12} stroke-width={1.75} aria-hidden="true" class="inline-icon" /></a></footer>
+    <footer class="site-footer">
+      <a class="wordmark" href={href(locale)}>
+        create-intl<span class="accent">.</span>
+      </a>
+      <span>{t(locale, "footer.tagline")}</span>
+      <a href="https://formatjs.github.io/">
+        Built on FormatJS{" "}
+        <ArrowUpRight size={12} stroke-width={1.75} aria-hidden="true" class="inline-icon" />
+      </a>
+    </footer>
     <script define:vars={{ copyStrings }}>
-      const toggle = document.querySelector('.theme-toggle');
+      const toggle = document.querySelector(".theme-toggle");
       const sync = () => {
         if (!toggle) return;
-        const dark = document.documentElement.dataset.theme === 'dark';
-        toggle.setAttribute('aria-pressed', String(dark));
-        toggle.setAttribute('aria-label', dark ? copyStrings.toLight : copyStrings.toDark);
+        const dark = document.documentElement.dataset.theme === "dark";
+        toggle.setAttribute("aria-pressed", String(dark));
+        toggle.setAttribute("aria-label", dark ? copyStrings.toLight : copyStrings.toDark);
       };
       sync();
-      if (toggle) toggle.addEventListener('click', () => {
-        const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = theme;
-        try { localStorage.setItem('theme', theme); } catch { /* Theme still works without storage. */ }
-        sync();
-      });
-      document.querySelectorAll('pre').forEach((pre) => {
-        const code = pre.querySelector('code');
+      if (toggle)
+        toggle.addEventListener("click", () => {
+          const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+          document.documentElement.dataset.theme = theme;
+          try {
+            localStorage.setItem("theme", theme);
+          } catch {
+            /* Theme still works without storage. */
+          }
+          sync();
+        });
+      document.querySelectorAll("pre").forEach((pre) => {
+        const code = pre.querySelector("code");
         if (!code) return;
-        const button = document.createElement('button');
-        button.className = 'copy-button';
+        const button = document.createElement("button");
+        button.className = "copy-button";
         button.textContent = copyStrings.copy;
-        button.setAttribute('aria-label', copyStrings.ariaLabel);
-        button.setAttribute('aria-live', 'polite');
-        button.addEventListener('click', async () => {
-          try { await navigator.clipboard.writeText(code.textContent || ''); button.textContent = copyStrings.copied; }
-          catch { button.textContent = copyStrings.failed; }
-          setTimeout(() => { button.textContent = copyStrings.copy; }, 2000);
+        button.setAttribute("aria-label", copyStrings.ariaLabel);
+        button.setAttribute("aria-live", "polite");
+        button.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(code.textContent || "");
+            button.textContent = copyStrings.copied;
+          } catch {
+            button.textContent = copyStrings.failed;
+          }
+          setTimeout(() => {
+            button.textContent = copyStrings.copy;
+          }, 2000);
         });
         pre.append(button);
       });

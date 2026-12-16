@@ -8,6 +8,7 @@ description: Subscribe to the nearest internationalization context in a React co
 ```ts
 useIntl(): IntlShape<ReactNode>
 ```
+
 Import this hook from `create-intl` and call it in the wrapped component or its descendants. It reads the closest instance, exposes `locale`, `formatMessage`, `formatDate` and `formatNumber`, and rerenders on configuration changes. It throws outside the context.
 
 ## Switch languages for existing components
@@ -38,7 +39,9 @@ function App() {
     <>
       <button onClick={toggleLanguage}>English / 中文</button>
       <OrderTitle />
-      <p>{intl("total")} {intl.number(1280.5)}</p>
+      <p>
+        {intl("total")} {intl.number(1280.5)}
+      </p>
     </>
   );
 }

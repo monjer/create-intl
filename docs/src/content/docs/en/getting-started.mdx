@@ -19,18 +19,20 @@ Start with React 18.2 or later in the 18.x series, or React 19. The command inst
 
 Paste this into App.tsx. Use `intl()` to render the greeting and `useIntl().locale` to read the current locale.
 
-<Example source={GreetingSource}><Greeting /></Example>
+<Example source={GreetingSource}>
+  <Greeting />
+</Example>
 
 Wrap the app once with `intl.withProvider()(Greeting)` to use `useIntl()` in `Greeting` or its descendants. Skip the wrapper if you only use instance rendering methods.
 
 ## Choose the output
 
-| Task | Call |
-| --- | --- |
-| Render a message in JSX | `intl("hello", { name: "Alex" })` |
-| Set a title or placeholder | `intl.formatMessage("hello", { name: "Alex" })` |
-| Display a date or price | `intl.date(date)` or `intl.number(price)` |
-| Embed an interactive element | `intl.html("action", { button })` |
+| Task                         | Call                                            |
+| ---------------------------- | ----------------------------------------------- |
+| Render a message in JSX      | `intl("hello", { name: "Alex" })`               |
+| Set a title or placeholder   | `intl.formatMessage("hello", { name: "Alex" })` |
+| Display a date or price      | `intl.date(date)` or `intl.number(price)`       |
+| Embed an interactive element | `intl.html("action", { button })`               |
 
 ## Server-side rendering
 

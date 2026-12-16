@@ -74,18 +74,10 @@ export default function Playground({ locale = "en" }: { locale?: UiLocale }) {
     <section className="demo" aria-label={ui.group}>
       <div className="demo-toolbar">
         <div className="demo-tabs">
-          <button
-            type="button"
-            aria-pressed={!code}
-            onClick={() => setCode(false)}
-          >
+          <button type="button" aria-pressed={!code} onClick={() => setCode(false)}>
             {ui.preview}
           </button>
-          <button
-            type="button"
-            aria-pressed={code}
-            onClick={() => setCode(true)}
-          >
+          <button type="button" aria-pressed={code} onClick={() => setCode(true)}>
             {ui.code}
           </button>
         </div>
@@ -112,11 +104,7 @@ export default function Playground({ locale = "en" }: { locale?: UiLocale }) {
       ) : (
         <div className="demo-result">
           <code>{greetingCall}</code>
-          <div
-            className="demo-greeting"
-            lang={currentLocale}
-            aria-live="polite"
-          >
+          <div className="demo-greeting" lang={currentLocale} aria-live="polite">
             {intl("greeting", { name: "Alex" })}
           </div>
           <code>{itemsCall}</code>
@@ -131,17 +119,12 @@ export default function Playground({ locale = "en" }: { locale?: UiLocale }) {
             <output lang={currentLocale} aria-live="polite">
               {intl("items", { count })}
             </output>
-            <button
-              aria-label={ui.increase}
-              onClick={() => setCount((value) => value + 1)}
-            >
+            <button aria-label={ui.increase} onClick={() => setCount((value) => value + 1)}>
               <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
           <div className="demo-details">
-            <span>
-              {intl.number(1280, { style: "currency", currency: "USD" })}
-            </span>
+            <span>{intl.number(1280, { style: "currency", currency: "USD" })}</span>
             <span>
               {intl.date(new Date("2026-06-18T12:00:00Z"), {
                 year: "numeric",

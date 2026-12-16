@@ -30,14 +30,14 @@ const intl = createIntl({
 
 `IntlOptions` fields (all optional):
 
-| Option          | Type                    | Default             | Description                                              |
-| --------------- | ----------------------- | ------------------- | -------------------------------------------------------- |
-| `locale`        | `string`                | `en`                | A valid BCP 47 language tag                              |
-| `defaultLocale` | `string`                | `en`                | FormatJS default locale; no fallback catalog is loaded |
-| `messages`      | `Record<string, string>`| `{}`                | An empty string is a valid translation                   |
-| `formats`       | `IntlConfig["formats"]` | none                | Named FormatJS date, time and number formats           |
-| `timeZone`      | `string`                | runtime timezone    | Timezone for FormatJS date formatting                  |
-| `onError`       | `IntlErrorHandler`      | logs the error code | Formatting error handler                                 |
+| Option          | Type                     | Default             | Description                                            |
+| --------------- | ------------------------ | ------------------- | ------------------------------------------------------ |
+| `locale`        | `string`                 | `en`                | A valid BCP 47 language tag                            |
+| `defaultLocale` | `string`                 | `en`                | FormatJS default locale; no fallback catalog is loaded |
+| `messages`      | `Record<string, string>` | `{}`                | An empty string is a valid translation                 |
+| `formats`       | `IntlConfig["formats"]`  | none                | Named FormatJS date, time and number formats           |
+| `timeZone`      | `string`                 | runtime timezone    | Timezone for FormatJS date formatting                  |
+| `onError`       | `IntlErrorHandler`       | logs the error code | Formatting error handler                               |
 
 `IntlErrorHandler` is `(error: IntlError) => void`. An `IntlError` has a required `code: IntlErrorCode` and `message: string`, plus optional `key?: string` and `originalError?: Error` (see [Error codes](#error-codes)).
 
@@ -97,9 +97,7 @@ const catalog = {
 type Locale = keyof typeof catalog;
 
 export function Greeting() {
-  const [intl] = useState(() =>
-    createIntl({ locale: "en", messages: catalog.en }),
-  );
+  const [intl] = useState(() => createIntl({ locale: "en", messages: catalog.en }));
   const [locale, setLocale] = useState<Locale>("en");
 
   function switchTo(next: Locale) {
@@ -110,9 +108,7 @@ export function Greeting() {
 
   return (
     <>
-      <button onClick={() => switchTo(locale === "en" ? "zh-CN" : "en")}>
-        Switch language
-      </button>
+      <button onClick={() => switchTo(locale === "en" ? "zh-CN" : "en")}>Switch language</button>
       {intl("hello", { name: "Alex" })}
     </>
   );

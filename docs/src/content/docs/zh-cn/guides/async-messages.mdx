@@ -15,9 +15,7 @@ const SUPPORTED = ["en", "zh-CN", "ja-JP"] as const;
 type Locale = (typeof SUPPORTED)[number];
 
 export function useAsyncIntl(initial: Locale) {
-  const [intl] = useState(() =>
-    createIntl({ locale: initial, messages: {} }),
-  );
+  const [intl] = useState(() => createIntl({ locale: initial, messages: {} }));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const requestId = useRef(0);
@@ -35,8 +33,12 @@ export function useAsyncIntl(initial: Locale) {
       })
       .then((messages) => {
         if (id !== requestId.current) return;
-        if (!messages || typeof messages !== "object" || Array.isArray(messages)
-          || !Object.values(messages).every(value => typeof value === "string")) {
+        if (
+          !messages ||
+          typeof messages !== "object" ||
+          Array.isArray(messages) ||
+          !Object.values(messages).every((value) => typeof value === "string")
+        ) {
           throw new Error("Invalid catalog");
         }
         intl.setMessages(messages as Record<string, string>);

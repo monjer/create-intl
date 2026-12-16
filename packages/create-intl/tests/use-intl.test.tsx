@@ -48,7 +48,5 @@ test("withProvider supports server rendering and the latest error handler", () =
   const onError = jest.fn();
   intl.onError(onError);
   expect(renderToString(<Wrapped />)).toContain("hello");
-  expect(onError).toHaveBeenCalledWith(
-    expect.objectContaining({ code: "FORMAT_ERROR" }),
-  );
+  expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "FORMAT_ERROR" }));
 });

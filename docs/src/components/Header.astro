@@ -7,14 +7,27 @@ const switchPath = contentPathname(Astro.url, locale);
 ---
 
 <header class="site-header">
-  <a class="wordmark" href={href(locale)} aria-label={t(locale, "nav.home")}><span class="brand-mark" aria-hidden="true">i.</span>create-intl</a>
+  <a class="wordmark" href={href(locale)} aria-label={t(locale, "nav.home")}>
+    <span class="brand-mark" aria-hidden="true">
+      i.
+    </span>
+    create-intl
+  </a>
   <nav aria-label={t(locale, "nav.docs")}>
-    <a class="header-docs" href={href(locale, "docs/getting-started/")}>{t(locale, "nav.docs")}</a>
-    <a href="https://github.com/monjer/create-intl" target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={13} stroke-width={1.75} aria-hidden="true" class="inline-icon" /></a>
+    <a class="header-docs" href={href(locale, "docs/getting-started/")}>
+      {t(locale, "nav.docs")}
+    </a>
+    <a href="https://github.com/monjer/create-intl" target="_blank" rel="noopener noreferrer">
+      GitHub <ArrowUpRight size={13} stroke-width={1.75} aria-hidden="true" class="inline-icon" />
+    </a>
     <span class="language-switch" role="group" aria-label={t(locale, "nav.language")}>
-      {locales.filter(entry => entry.code !== locale).map((entry) =>
-        <a href={href(entry.code, switchPath)} hreflang={entry.htmlLang} lang={entry.htmlLang}>{entry.label}</a>
-      )}
+      {locales
+        .filter((entry) => entry.code !== locale)
+        .map((entry) => (
+          <a href={href(entry.code, switchPath)} hreflang={entry.htmlLang} lang={entry.htmlLang}>
+            {entry.label}
+          </a>
+        ))}
     </span>
     <button class="theme-toggle" aria-label={t(locale, "theme.toDark")} aria-pressed="false">
       <Sun size={18} stroke-width={1.5} aria-hidden="true" class="icon-sun" />

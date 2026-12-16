@@ -9,7 +9,6 @@ description: 将实例配置共享给现有 React 组件。
 intl.withProvider(config?: IntlConfig): <P extends object>(App: ComponentType<P>) => ComponentType<P>
 ```
 
-
 在应用入口包装一次 App，原组件的 props 会透传。省略配置时沿用当前实例设置。传入 `IntlConfig` 会立即更新整个实例。只用 `intl()`、`intl.date()`、`intl.number()` 或 `intl.html()` 时可以省略包装。
 
 参数类型 `IntlConfig` 来自 `react-intl`。传入配置时需包含 `locale`，消息值须为字符串。子组件通过 [useIntl()](../use-intl/) 读取配置。
@@ -58,9 +57,7 @@ import createIntl from "create-intl";
 export function IntlGate({ children }: { children: React.ReactNode }) {
   const [Gate] = useState(() => {
     const intl = createIntl({ locale: "en", messages: { hello: "Hello" } });
-    return intl.withProvider()(({ children }: React.PropsWithChildren) => (
-      <>{children}</>
-    ));
+    return intl.withProvider()(({ children }: React.PropsWithChildren) => <>{children}</>);
   });
   return <Gate>{children}</Gate>;
 }

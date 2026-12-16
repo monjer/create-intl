@@ -44,9 +44,7 @@ const navigationByLocale: Record<Locale, NavigationGroup[]> = {
   en: [
     {
       label: "Get started",
-      items: [
-        { title: "Quick start", slug: "getting-started" },
-      ],
+      items: [{ title: "Quick start", slug: "getting-started" }],
     },
     {
       label: "Guides",
@@ -82,9 +80,7 @@ const navigationByLocale: Record<Locale, NavigationGroup[]> = {
   "zh-cn": [
     {
       label: "开始使用",
-      items: [
-        { title: "快速开始", slug: "getting-started" },
-      ],
+      items: [{ title: "快速开始", slug: "getting-started" }],
     },
     {
       label: "使用指南",
@@ -128,7 +124,8 @@ const uiByLocale = {
     "nav.docs": "Docs",
     "nav.home": "create-intl home",
     "nav.language": "Language",
-    "home.description": "A concise React internationalization API built on FormatJS. Say more with less code.",
+    "home.description":
+      "A concise React internationalization API built on FormatJS. Say more with less code.",
     skipLink: "Skip to content",
     "theme.toDark": "Switch to dark mode",
     "theme.toLight": "Switch to light mode",
@@ -153,7 +150,8 @@ const uiByLocale = {
     "nav.docs": "文档",
     "nav.home": "create-intl 首页",
     "nav.language": "语言",
-    "home.description": "基于 FormatJS 的简洁国际化接口。用更少的代码，让你的 React 应用自然地表达每一种语言。",
+    "home.description":
+      "基于 FormatJS 的简洁国际化接口。用更少的代码，让你的 React 应用自然地表达每一种语言。",
     skipLink: "跳到正文",
     "theme.toDark": "切换深色模式",
     "theme.toLight": "切换浅色模式",
@@ -198,11 +196,13 @@ export type HomeCopy = {
 const homeByLocale: Record<Locale, HomeCopy> = {
   en: {
     heroTitle: ["React i18n in", "one call."],
-    heroDescription: "Call intl() with a message ID and values to render translations in JSX. Keep your ICU messages and FormatJS formatting.",
+    heroDescription:
+      "Call intl() with a message ID and values to render translations in JSX. Keep your ICU messages and FormatJS formatting.",
     ctaStart: "Get started",
     ctaBrowse: "Browse the API",
     comparisonTitle: "Two ways to say hello",
-    comparisonDescription: "Both examples render “Hello, Alex!” from the same message. Set up createIntl once and reuse the function across components.",
+    comparisonDescription:
+      "Both examples render “Hello, Alex!” from the same message. Set up createIntl once and reuse the function across components.",
     setupLabel: "createIntl setup",
     guidesTitle: "Working with translations",
     capabilities: [
@@ -229,11 +229,13 @@ const homeByLocale: Record<Locale, HomeCopy> = {
   },
   "zh-cn": {
     heroTitle: ["用 create-intl", "一行代码译出消息"],
-    heroDescription: "把消息 ID 和变量传给 intl()，在 JSX 中直接渲染译文。沿用已有的 ICU 消息和 FormatJS 格式化能力。",
+    heroDescription:
+      "把消息 ID 和变量传给 intl()，在 JSX 中直接渲染译文。沿用已有的 ICU 消息和 FormatJS 格式化能力。",
     ctaStart: "开始使用",
     ctaBrowse: "浏览 API",
     comparisonTitle: "同一句问候，两种写法",
-    comparisonDescription: "两段代码用同一条消息渲染出「Hello, Alex!」。用 createIntl 创建一次实例，就能在多个组件中复用。",
+    comparisonDescription:
+      "两段代码用同一条消息渲染出「Hello, Alex!」。用 createIntl 创建一次实例，就能在多个组件中复用。",
     setupLabel: "查看 createIntl 初始化代码",
     guidesTitle: "翻译常见任务",
     capabilities: [

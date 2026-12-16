@@ -40,15 +40,18 @@ export default function Editor({ zh = false }: { zh?: boolean }) {
   const [failed, setFailed] = useState(false);
   const [html, setHtml] = useState("");
   const source = drafts[id];
-  const update = (value: string) => setDrafts(old => ({ ...old, [id]: value }));
+  const update = (value: string) => setDrafts((old) => ({ ...old, [id]: value }));
   const title = zh ? "实时预览" : "Live preview";
 
   useEffect(() => {
     const url = import.meta.env.BASE_URL.replace(/\/$/, "") + "/playground.js";
-    fetch(url).then(response => {
-      if (!response.ok) throw new Error();
-      return response.text();
-    }).then(setRuntime).catch(() => setFailed(true));
+    fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error();
+        return response.text();
+      })
+      .then(setRuntime)
+      .catch(() => setFailed(true));
   }, []);
 
   useEffect(() => {
@@ -60,10 +63,16 @@ export default function Editor({ zh = false }: { zh?: boolean }) {
   return (
     <section className="playground" aria-label="Playground">
       <header>
-        <select aria-label={zh ? "选择示例" : "Choose example"} value={id}
-          onChange={event => setId(event.target.value as Example)}>
-          {Object.entries(names).map(([key, label]) =>
-            <option key={key} value={key}>{label[zh ? 1 : 0]}</option>)}
+        <select
+          aria-label={zh ? "选择示例" : "Choose example"}
+          value={id}
+          onChange={(event) => setId(event.target.value as Example)}
+        >
+          {Object.entries(names).map(([key, label]) => (
+            <option key={key} value={key}>
+              {label[zh ? 1 : 0]}
+            </option>
+          ))}
         </select>
         <button disabled={source === original[id]} onClick={() => update(original[id])}>
           {zh ? "重置代码" : "Reset code"}
@@ -71,8 +80,13 @@ export default function Editor({ zh = false }: { zh?: boolean }) {
       </header>
       <CodeEditor key={id} label={zh ? "编辑代码" : "Edit code"} value={source} onChange={update} />
       <footer>{title}</footer>
-      {failed ? <p role="alert">{zh ? "预览加载失败，请刷新页面。" : "Preview failed to load. Reload the page."}</p>
-        : <iframe title={title} sandbox="allow-scripts" srcDoc={html} />}
+      {failed ? (
+        <p role="alert">
+          {zh ? "预览加载失败，请刷新页面。" : "Preview failed to load. Reload the page."}
+        </p>
+      ) : (
+        <iframe title={title} sandbox="allow-scripts" srcDoc={html} />
+      )}
     </section>
   );
 }

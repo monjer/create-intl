@@ -32,7 +32,14 @@ type IntlInstance = ReturnType<typeof createIntl>;
 创建实例的可选配置，见[字段和默认值](../create-intl/)。
 
 ```ts
-type IntlOptions = { locale?: string; defaultLocale?: string; messages?: Record<string, string>; formats?: IntlConfig["formats"]; timeZone?: string; onError?: IntlErrorHandler };
+type IntlOptions = {
+  locale?: string;
+  defaultLocale?: string;
+  messages?: Record<string, string>;
+  formats?: IntlConfig["formats"];
+  timeZone?: string;
+  onError?: IntlErrorHandler;
+};
 ```
 
 ## MessageValues

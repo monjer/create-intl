@@ -7,7 +7,11 @@ const intl = createIntl({
 
 function Greeting() {
   const { locale } = useIntl();
-  return <p>{intl("hello", { name: "Alex" })} ({locale})</p>;
+  return (
+    <p>
+      {intl("hello", { name: "Alex" })} ({locale})
+    </p>
+  );
 }
 
 export default intl.withProvider()(Greeting);

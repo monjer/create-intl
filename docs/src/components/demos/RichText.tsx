@@ -28,9 +28,7 @@ export default function RichText({ locale = "en" }: { locale?: UiLocale }) {
       <div className="demo-result">
         {intl.html("message", {
           button: (
-            <button onClick={() => setCount((value) => value + 1)}>
-              {strings.clicked(count)}
-            </button>
+            <button onClick={() => setCount((value) => value + 1)}>{strings.clicked(count)}</button>
           ),
         })}
       </div>

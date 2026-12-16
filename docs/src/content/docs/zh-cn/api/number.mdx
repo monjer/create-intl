@@ -9,10 +9,10 @@ description: 按当前语言显示数字、金额、百分比或带单位的数�
 intl.number(value: number, options?: NumberOptions): ReactElement
 ```
 
-| 参数     | 类型            | 必填 | 说明                             |
-| -------- | --------------- | ---- | -------------------------------- |
-| `value`  | `number`        | 是   | 要格式化的数字                   |
-| `options`| `NumberOptions` | 否   | FormatJS 数字选项与命名格式    |
+| 参数      | 类型            | 必填 | 说明                        |
+| --------- | --------------- | ---- | --------------------------- |
+| `value`   | `number`        | 是   | 要格式化的数字              |
+| `options` | `NumberOptions` | 否   | FormatJS 数字选项与命名格式 |
 
 ## 用法
 
@@ -29,12 +29,12 @@ intl.number(42, { minimumFractionDigits: 2 });
 
 ```tsx
 intl.number(1500000, { notation: "compact", compactDisplay: "short" }); // 1.5M
-intl.number(100, { style: "unit", unit: "kilometer" });                 // 100 km
+intl.number(100, { style: "unit", unit: "kilometer" }); // 100 km
 intl.number(1234.5, {
   style: "currency",
   currency: "USD",
   currencyDisplay: "code",
-});                                                                     // USD 1,234.50
+}); // USD 1,234.50
 intl.number(1.239, { maximumFractionDigits: 2, roundingMode: "floor" }); // 1.23
 ```
 

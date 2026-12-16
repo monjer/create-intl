@@ -11,7 +11,9 @@ import OrderSource from "../../../../components/demos/Order.tsx?raw";
 
 这笔订单在 UTC 时间 6 月 18 日 23 点付款。选择 Asia/Shanghai，日期变为 6 月 19 日。付款时刻没有改变，日期的中文写法由 `zh-CN` 决定。
 
-<Example source={OrderSource}><Order client:load /></Example>
+<Example source={OrderSource}>
+  <Order client:load />
+</Example>
 
 服务端渲染时显式指定 `timeZone`，确保浏览器与服务器显示同一天。加上 `timeStyle: "short"` 还能显示时分。
 

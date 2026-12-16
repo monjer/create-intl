@@ -43,6 +43,11 @@ export function examples(zh: boolean) {
   return {
     overview: overview(zh),
     rich: zh ? rich.replace('locale = "en"', 'locale = "zh-cn"') : rich,
-    toggle, photos, order, price, search, greeting,
+    toggle,
+    photos,
+    order,
+    price,
+    search,
+    greeting,
   };
 }

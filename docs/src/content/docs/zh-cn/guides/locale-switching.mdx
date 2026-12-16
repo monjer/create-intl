@@ -11,7 +11,9 @@ import SwitchLanguageSource from "../../../../components/demos/SwitchLanguage.ts
 
 点击按钮切换语言。问候语由 `intl()` 渲染，旁边的语言代码由 `useIntl().locale` 读取。两处都会随实例更新。
 
-<Example source={SwitchLanguageSource}><SwitchLanguage client:load /></Example>
+<Example source={SwitchLanguageSource}>
+  <SwitchLanguage client:load />
+</Example>
 
 ## 消息与语言分别更新
 

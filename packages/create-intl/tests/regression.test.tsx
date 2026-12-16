@@ -17,9 +17,7 @@ test("formats ICU branches containing HTML without falling back", () => {
 
 test("keeps interpolated markup as literal text", () => {
   const intl = createIntl({ messages: { hello: "<strong>{name}</strong>" } });
-  const { container } = render(
-    intl.html("hello", { name: "<img src=x onerror=alert(1)>" }),
-  );
+  const { container } = render(intl.html("hello", { name: "<img src=x onerror=alert(1)>" }));
   expect(container.querySelector("img")).toBeNull();
   expect(screen.getByText("<img src=x onerror=alert(1)>")).toBeInTheDocument();
 });

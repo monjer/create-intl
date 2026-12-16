@@ -11,7 +11,9 @@ import OrderSource from "../../../../components/demos/Order.tsx?raw";
 
 The payment occurred at 23:00 UTC on June 18. Select Asia/Shanghai to see June 19. The instant stays fixed and the Chinese locale controls the date labels.
 
-<Example source={OrderSource}><Order client:load /></Example>
+<Example source={OrderSource}>
+  <Order client:load />
+</Example>
 
 Set `timeZone` explicitly during server rendering so the server and browser agree. Add `timeStyle: "short"` to include hours and minutes.
 

@@ -21,8 +21,13 @@
   cursor: pointer;
   min-width: 0;
 }
-.playground button { flex-shrink: 0; }
-.playground button:disabled { opacity: .5; cursor: default; }
+.playground button {
+  flex-shrink: 0;
+}
+.playground button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .playground-editor {
   position: relative;
   height: clamp(230px, 39vh, 420px);
@@ -31,7 +36,8 @@
   overflow: hidden;
   background: var(--bg);
 }
-.playground-editor textarea, .playground-highlight {
+.playground-editor textarea,
+.playground-highlight {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -70,5 +76,8 @@
   border: 0;
 }
 @media (max-width: 600px) {
-  .playground-editor textarea, .playground-highlight { font-size: 16px; }
+  .playground-editor textarea,
+  .playground-highlight {
+    font-size: 16px;
+  }
 }

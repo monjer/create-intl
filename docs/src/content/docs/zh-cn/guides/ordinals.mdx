@@ -12,7 +12,7 @@ const intl = createIntl({
   locale: "en",
   messages: { rank: "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}" },
 });
-[1, 2, 3, 11, 21].map(n => intl.formatMessage("rank", { n }));
+[1, 2, 3, 11, 21].map((n) => intl.formatMessage("rank", { n }));
 // ["1st", "2nd", "3rd", "11th", "21st"]
 ```
 

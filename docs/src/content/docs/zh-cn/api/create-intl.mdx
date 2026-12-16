@@ -30,14 +30,14 @@ const intl = createIntl({
 
 `IntlOptions` 字段（均为可选）：
 
-| 参数            | 类型                    | 默认值       | 说明                                         |
-| --------------- | ----------------------- | ------------ | -------------------------------------------- |
-| `locale`        | `string`                | `en`         | 有效的 BCP 47 语言标签                       |
-| `defaultLocale` | `string`                | `en`         | FormatJS 默认语言，不会自动提供回退消息表  |
-| `messages`      | `Record<string, string>`| `{}`         | 空字符串是有效翻译                           |
-| `formats`       | `IntlConfig["formats"]` | 无           | FormatJS 命名日期、时间与数字格式          |
-| `timeZone`      | `string`                | 运行环境时区 | FormatJS 日期格式化时区                    |
-| `onError`       | `IntlErrorHandler`      | 输出错误代码 | 格式化错误处理函数                           |
+| 参数            | 类型                     | 默认值       | 说明                                      |
+| --------------- | ------------------------ | ------------ | ----------------------------------------- |
+| `locale`        | `string`                 | `en`         | 有效的 BCP 47 语言标签                    |
+| `defaultLocale` | `string`                 | `en`         | FormatJS 默认语言，不会自动提供回退消息表 |
+| `messages`      | `Record<string, string>` | `{}`         | 空字符串是有效翻译                        |
+| `formats`       | `IntlConfig["formats"]`  | 无           | FormatJS 命名日期、时间与数字格式         |
+| `timeZone`      | `string`                 | 运行环境时区 | FormatJS 日期格式化时区                   |
+| `onError`       | `IntlErrorHandler`       | 输出错误代码 | 格式化错误处理函数                        |
 
 `IntlErrorHandler` 即 `(error: IntlError) => void`。`IntlError` 必含 `code: IntlErrorCode` 与 `message: string`，可选 `key?: string` 和 `originalError?: Error`（见「错误代码」一节）。
 
@@ -97,9 +97,7 @@ const catalog = {
 type Locale = keyof typeof catalog;
 
 export function Greeting() {
-  const [intl] = useState(() =>
-    createIntl({ locale: "en", messages: catalog.en }),
-  );
+  const [intl] = useState(() => createIntl({ locale: "en", messages: catalog.en }));
   const [locale, setLocale] = useState<Locale>("en");
 
   function switchTo(next: Locale) {
@@ -110,9 +108,7 @@ export function Greeting() {
 
   return (
     <>
-      <button onClick={() => switchTo(locale === "en" ? "zh-CN" : "en")}>
-        切换语言
-      </button>
+      <button onClick={() => switchTo(locale === "en" ? "zh-CN" : "en")}>切换语言</button>
       {intl("hello", { name: "Alex" })}
     </>
   );

@@ -11,7 +11,9 @@ import PhotosSource from "../../../../components/demos/Photos.tsx?raw";
 
 依次选择 0、1 和 3，比较精确匹配、单数和复数的输出。
 
-<Example source={PhotosSource}><Photos client:load /></Example>
+<Example source={PhotosSource}>
+  <Photos client:load />
+</Example>
 
 `one` 等分支由当前语言的复数规则决定，`=0` 表示精确匹配。始终提供 `other` 分支。
 

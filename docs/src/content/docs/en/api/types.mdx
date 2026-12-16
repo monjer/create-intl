@@ -32,7 +32,14 @@ type IntlInstance = ReturnType<typeof createIntl>;
 Optional creation settings. See [fields and defaults](../create-intl/).
 
 ```ts
-type IntlOptions = { locale?: string; defaultLocale?: string; messages?: Record<string, string>; formats?: IntlConfig["formats"]; timeZone?: string; onError?: IntlErrorHandler };
+type IntlOptions = {
+  locale?: string;
+  defaultLocale?: string;
+  messages?: Record<string, string>;
+  formats?: IntlConfig["formats"];
+  timeZone?: string;
+  onError?: IntlErrorHandler;
+};
 ```
 
 ## MessageValues

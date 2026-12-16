@@ -4,9 +4,9 @@ import { glob } from "astro/loaders";
 export const collections = {
   docs: defineCollection({
     loader: glob({ pattern: "**/*.mdx", base: "./src/content/docs" }),
-    schema: z.object({ 
-      title: z.string(), 
-      description: z.string() 
+    schema: z.object({
+      title: z.string(),
+      description: z.string(),
     }),
   }),
 };

@@ -1,14 +1,5 @@
-import {
-  useSyncExternalStore,
-  type ComponentType,
-  type ReactNode,
-} from "react";
-import {
-  FormattedDate,
-  FormattedMessage,
-  FormattedNumber,
-  type IntlConfig,
-} from "react-intl";
+import { useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import { FormattedDate, FormattedMessage, FormattedNumber, type IntlConfig } from "react-intl";
 import { defaultErrorHandler } from "./errors";
 import { formatMessage, getMessage } from "./format-message";
 import { createProvider } from "./provider";
@@ -50,29 +41,19 @@ export default function createIntl(options: IntlOptions = {}) {
     ),
     /** Render a localized number, currency, percent or unit. */
     number: (number: number, settings?: NumberOptions) => (
-      <Content
-        render={() => <FormattedNumber value={number} {...settings} />}
-      />
+      <Content render={() => <FormattedNumber value={number} {...settings} />} />
     ),
     /** Render an ICU message that may contain allowlisted HTML and React element slots. */
     html: (key: string, values: Record<string, InterpolationValue> = {}) => (
-      <Content
-        render={() =>
-          renderRichText(store.getSnapshot(), key, values, errorHandler)
-        }
-      />
+      <Content render={() => renderRichText(store.getSnapshot(), key, values, errorHandler)} />
     ),
     /** Immediate string output. Not reactive; rerender the consumer after setLocale. */
-    formatMessage: (
-      key: string,
-      values: Record<string, string | number | Date> = {},
-    ) => formatMessage(store.getSnapshot(), key, values, errorHandler),
+    formatMessage: (key: string, values: Record<string, string | number | Date> = {}) =>
+      formatMessage(store.getSnapshot(), key, values, errorHandler),
     /** Replace the whole message table and notify mounted components. */
-    setMessages: (messages: Record<string, string>) =>
-      store.update({ messages }),
+    setMessages: (messages: Record<string, string>) => store.update({ messages }),
     /** Read the raw template for `key`; empty string when missing. */
-    getMessage: (key: string) =>
-      getMessage(store.getSnapshot().messages, key) ?? "",
+    getMessage: (key: string) => getMessage(store.getSnapshot().messages, key) ?? "",
     /** Switch locale and notify mounted components. */
     setLocale: (locale: string) => store.update({ locale }),
     /** Read the current locale. */

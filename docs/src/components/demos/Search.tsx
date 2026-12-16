@@ -11,7 +11,7 @@ export default function Search() {
   const label = intl.formatMessage("search", { category });
   return (
     <div>
-      <select aria-label="Category" onChange={e => setCategory(e.target.value)}>
+      <select aria-label="Category" onChange={(e) => setCategory(e.target.value)}>
         <option>books</option>
         <option>movies</option>
       </select>

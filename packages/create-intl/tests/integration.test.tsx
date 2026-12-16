@@ -39,9 +39,7 @@ test("withProvider uses explicit displayName", () => {
   const intl = createIntl();
   const Child = () => <span>child</span>;
   Child.displayName = "Custom";
-  expect(intl.withProvider({ locale: "en" })(Child).displayName).toBe(
-    "withIntlProvider(Custom)",
-  );
+  expect(intl.withProvider({ locale: "en" })(Child).displayName).toBe("withIntlProvider(Custom)");
 });
 
 test("SSR instances do not share translations", () => {
@@ -95,9 +93,7 @@ test("copies message input and rejects invalid configuration", () => {
   expect(() => intl.setMessages({ bad: 42 })).toThrow(TypeError);
   // @ts-expect-error Runtime boundary validation.
   expect(() => intl.setMessages(null)).toThrow(TypeError);
-  expect(() =>
-    intl.setMessages([] as unknown as Record<string, string>),
-  ).toThrow(TypeError);
+  expect(() => intl.setMessages([] as unknown as Record<string, string>)).toThrow(TypeError);
   expect(intl.getMessage("toString")).toBe("");
 });
 
@@ -105,9 +101,7 @@ test("reports formatter errors and preserves the original text", () => {
   const onError = jest.fn();
   const intl = createIntl({ messages: { bad: "{broken" }, onError });
   expect(intl.formatMessage("bad")).toBe("{broken");
-  expect(onError).toHaveBeenCalledWith(
-    expect.objectContaining({ code: "FORMAT_ERROR" }),
-  );
+  expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "FORMAT_ERROR" }));
   expect(intl.getErrorHandler()).toBe(onError);
   expect(asError("failed").message).toBe("failed");
 });
@@ -117,9 +111,7 @@ test("reports unsupported rich-text values", () => {
   const intl = createIntl({ messages: { test: "{value}" }, onError });
   // @ts-expect-error Test untyped JavaScript callers.
   render(intl.html("test", { value: {} }));
-  expect(onError).toHaveBeenCalledWith(
-    expect.objectContaining({ code: "INVALID_VALUE_TYPE" }),
-  );
+  expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "INVALID_VALUE_TYPE" }));
 });
 
 test("empty and parameterless rich text work", () => {

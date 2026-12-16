@@ -9,7 +9,6 @@ description: Share instance configuration with React components.
 intl.withProvider(config?: IntlConfig): <P extends object>(App: ComponentType<P>) => ComponentType<P>
 ```
 
-
 Wrap App once at the entry point. The wrapper forwards props and uses the current instance settings. Passing an `IntlConfig` immediately updates the entire instance. Skip wrapping if you only use `intl()`, `intl.date()`, `intl.number()` or `intl.html()`.
 
 The optional `IntlConfig` comes from `react-intl`. Include `locale` when supplying a config and use string messages. Descendants read the configuration with [useIntl()](../use-intl/).
@@ -58,9 +57,7 @@ import createIntl from "create-intl";
 export function IntlGate({ children }: { children: React.ReactNode }) {
   const [Gate] = useState(() => {
     const intl = createIntl({ locale: "en", messages: { hello: "Hello" } });
-    return intl.withProvider()(({ children }: React.PropsWithChildren) => (
-      <>{children}</>
-    ));
+    return intl.withProvider()(({ children }: React.PropsWithChildren) => <>{children}</>);
   });
   return <Gate>{children}</Gate>;
 }

@@ -28,20 +28,17 @@ test.each([
   expect(screen.getByText("Link")).not.toHaveAttribute("href");
 });
 
-test.each([
-  "https://example.com",
-  "/docs/start",
-  "#intro",
-  "mailto:hello@example.com",
-  "tel:123",
-])("allows URL %s", (href) => {
-  const intl = createIntl({
-    messages: { link: '<a href="{href}" title="Help" rel="author">Link</a>' },
-  });
-  render(intl.html("link", { href }));
-  expect(screen.getByRole("link")).toHaveAttribute("href", href);
-  expect(screen.getByRole("link")).toHaveAttribute("rel", "author");
-});
+test.each(["https://example.com", "/docs/start", "#intro", "mailto:hello@example.com", "tel:123"])(
+  "allows URL %s",
+  (href) => {
+    const intl = createIntl({
+      messages: { link: '<a href="{href}" title="Help" rel="author">Link</a>' },
+    });
+    render(intl.html("link", { href }));
+    expect(screen.getByRole("link")).toHaveAttribute("href", href);
+    expect(screen.getByRole("link")).toHaveAttribute("rel", "author");
+  },
+);
 
 test.each([
   "JAVASCRIPT:alert(1)",
@@ -84,10 +81,7 @@ test("quotes in interpolated attributes cannot create attributes", () => {
     messages: { link: '<a title="{title}">Link</a>' },
   });
   render(intl.html("link", { title: '" onclick="alert(1)' }));
-  expect(screen.getByText("Link")).toHaveAttribute(
-    "title",
-    '" onclick="alert(1)',
-  );
+  expect(screen.getByText("Link")).toHaveAttribute("title", '" onclick="alert(1)');
   expect(screen.getByText("Link")).not.toHaveAttribute("onclick");
 });
 

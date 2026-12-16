@@ -21,21 +21,21 @@ Scripts, styles, iframes, images, inline events and arbitrary HTML attributes ar
 
 ### Allowed tags and attributes at a glance
 
-| Group  | Tags                                                            |
-| ------ | --------------------------------------------------------------- |
-| Text   | `a abbr b code del em i kbd mark s small span strong sub sup u` |
-| Structure | `blockquote br div h1 h2 h3 h4 h5 h6 hr p pre`               |
-| Lists  | `dd dl dt li ol ul`                                             |
-| Tables | `caption table tbody td th thead tr`                            |
+| Group     | Tags                                                            |
+| --------- | --------------------------------------------------------------- |
+| Text      | `a abbr b code del em i kbd mark s small span strong sub sup u` |
+| Structure | `blockquote br div h1 h2 h3 h4 h5 h6 hr p pre`                  |
+| Lists     | `dd dl dt li ol ul`                                             |
+| Tables    | `caption table tbody td th thead tr`                            |
 
-| Attribute      | Applies to | Notes                                                  |
-| -------------- | ---------- | ------------------------------------------------------ |
-| `class`        | all        | Mapped to React's `className`                          |
-| `title`        | all        | Preserved as-is                                        |
-| `lang` / `dir` | all        | Preserved as-is                                        |
-| `aria-label`   | all        | Preserved as-is                                        |
-| `href`         | `<a>`      | Relative URLs and `http` `https` `mailto` `tel` only   |
-| `target`       | `<a>`      | Only `_blank` is kept                                  |
-| `rel`          | `<a>`      | `noopener noreferrer` added when `target="_blank"`     |
+| Attribute      | Applies to | Notes                                                |
+| -------------- | ---------- | ---------------------------------------------------- |
+| `class`        | all        | Mapped to React's `className`                        |
+| `title`        | all        | Preserved as-is                                      |
+| `lang` / `dir` | all        | Preserved as-is                                      |
+| `aria-label`   | all        | Preserved as-is                                      |
+| `href`         | `<a>`      | Relative URLs and `http` `https` `mailto` `tel` only |
+| `target`       | `<a>`      | Only `_blank` is kept                                |
+| `rel`          | `<a>`      | `noopener noreferrer` added when `target="_blank"`   |
 
 URL normalization strips ASCII control characters, Unicode whitespace and bidi controls. Bypass attempts such as `java\u2028script:`, `JAVASCRIPT:` and `&#106;avascript:` are blocked.

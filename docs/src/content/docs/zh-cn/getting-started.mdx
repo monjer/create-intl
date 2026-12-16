@@ -19,18 +19,20 @@ npm install create-intl react-intl@^7.1.14
 
 把下面的代码放进 App.tsx。用 `intl()` 渲染问候语，用 `useIntl().locale` 读取当前语言。
 
-<Example source={GreetingSource}><Greeting /></Example>
+<Example source={GreetingSource}>
+  <Greeting />
+</Example>
 
 在入口调用一次 `intl.withProvider()(Greeting)`，即可在 `Greeting` 及其子组件中调用 `useIntl()`。只用实例渲染方法时可省略包装。
 
 ## 按输出选择接口
 
-| 场景 | 调用方式 |
-| --- | --- |
-| 在 JSX 中显示消息 | `intl("hello", { name: "Alex" })` |
+| 场景                   | 调用方式                                        |
+| ---------------------- | ----------------------------------------------- |
+| 在 JSX 中显示消息      | `intl("hello", { name: "Alex" })`               |
 | 设置标题或输入框占位符 | `intl.formatMessage("hello", { name: "Alex" })` |
-| 显示日期或价格 | `intl.date(date)` 或 `intl.number(price)` |
-| 在译文中插入交互组件 | `intl.html("action", { button })` |
+| 显示日期或价格         | `intl.date(date)` 或 `intl.number(price)`       |
+| 在译文中插入交互组件   | `intl.html("action", { button })`               |
 
 ## 服务端渲染
 

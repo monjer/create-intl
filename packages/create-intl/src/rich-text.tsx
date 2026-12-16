@@ -7,18 +7,10 @@ import {
   type ReactNode,
 } from "react";
 import { IntlMessageFormat } from "intl-messageformat";
-import parse, {
-  Element,
-  type DOMNode,
-  type HTMLReactParserOptions,
-} from "html-react-parser";
+import parse, { Element, type DOMNode, type HTMLReactParserOptions } from "html-react-parser";
 import { asError } from "./errors";
 import { getMessage } from "./format-message";
-import type {
-  InterpolationValue,
-  IntlErrorHandler,
-  IntlOptions,
-} from "./types";
+import type { InterpolationValue, IntlErrorHandler, IntlOptions } from "./types";
 
 // Allowlist of rendered tags. Anything else becomes an empty Fragment.
 const tags = new Set(
@@ -30,10 +22,7 @@ const tags = new Set(
 const escapeHTML = (value: string) =>
   value.replace(
     /[&<>"']/g,
-    (char) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        char
-      ]!,
+    (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!,
   );
 
 // Strip ASCII controls, Unicode whitespace and bidi controls so `java\u2028script:` style
@@ -48,24 +37,17 @@ const urlNoise =
 function safeAttributes(node: Element) {
   const attrs: Record<string, string> = {};
   for (const name of ["title", "lang", "dir", "class", "aria-label"]) {
-    if (node.attribs[name])
-      attrs[name === "class" ? "className" : name] = node.attribs[name];
+    if (node.attribs[name]) attrs[name === "class" ? "className" : name] = node.attribs[name];
   }
   if (node.name === "a") {
     const href = node.attribs.href ?? "";
     // Only relative URLs and explicit web/mail protocols are accepted.
     const normalized = href.replace(urlNoise, "");
-    if (
-      !normalized.includes(":") ||
-      /^(https?:|mailto:|tel:)/i.test(normalized)
-    )
-      attrs.href = href;
+    if (!normalized.includes(":") || /^(https?:|mailto:|tel:)/i.test(normalized)) attrs.href = href;
     if (node.attribs.target === "_blank") {
       attrs.target = "_blank";
       attrs.rel = [
-        ...new Set(
-          `${node.attribs.rel ?? ""} noopener noreferrer`.trim().split(/\s+/),
-        ),
+        ...new Set(`${node.attribs.rel ?? ""} noopener noreferrer`.trim().split(/\s+/)),
       ].join(" ");
     } else if (node.attribs.rel) attrs.rel = node.attribs.rel;
   }
@@ -85,10 +67,9 @@ function prepareValues(
   // Grow the prefix until it collides with neither the message nor any string value.
   let prefix = "__CREATE_INTL_";
   while (
-    [
-      message,
-      ...Object.values(values).filter((v) => typeof v === "string"),
-    ].some((v) => String(v).includes(prefix))
+    [message, ...Object.values(values).filter((v) => typeof v === "string")].some((v) =>
+      String(v).includes(prefix),
+    )
   )
     prefix += "_";
   const components = new Map<string, ReactElement>();
@@ -99,8 +80,7 @@ function prepareValues(
       components.set(marker, value);
       plain[name] = marker;
     } else if (typeof value === "string") plain[name] = escapeHTML(value);
-    else if (typeof value === "number" || value instanceof Date)
-      plain[name] = value;
+    else if (typeof value === "number" || value instanceof Date) plain[name] = value;
     else
       onError({
         code: "INVALID_VALUE_TYPE",
@@ -112,28 +92,20 @@ function prepareValues(
 }
 
 // Recursively split text on component markers; cloneElement preserves the caller's props and handlers.
-function textWithComponents(
-  text: string,
-  components: Map<string, ReactElement>,
-): ReactNode {
+function textWithComponents(text: string, components: Map<string, ReactElement>): ReactNode {
   const marker = [...components.keys()].find((key) => text.includes(key));
   if (!marker) return text;
   const parts = text.split(marker);
   return parts.flatMap((part, index) => [
-    ...(index
-      ? [cloneElement(components.get(marker)!, { key: `${marker}-${index}` })]
-      : []),
-    <Fragment key={`text-${marker}-${index}`}>
-      {textWithComponents(part, components)}
-    </Fragment>,
+    ...(index ? [cloneElement(components.get(marker)!, { key: `${marker}-${index}` })] : []),
+    <Fragment key={`text-${marker}-${index}`}>{textWithComponents(part, components)}</Fragment>,
   ]);
 }
 
 function parseHTML(message: string, components: Map<string, ReactElement>) {
   const options: HTMLReactParserOptions = {
     replace(node: DOMNode) {
-      if (node.type === "text")
-        return <>{textWithComponents(node.data, components)}</>;
+      if (node.type === "text") return <>{textWithComponents(node.data, components)}</>;
       if (!(node instanceof Element)) return undefined;
       // Unknown tags collapse to an empty Fragment so React never creates them.
       if (!tags.has(node.name)) return <></>;

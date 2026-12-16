@@ -1,17 +1,9 @@
 import type { ComponentProps, ReactElement } from "react";
-import type {
-  FormattedDate,
-  FormattedMessage,
-  FormattedNumber,
-  IntlConfig,
-} from "react-intl";
+import type { FormattedDate, FormattedMessage, FormattedNumber, IntlConfig } from "react-intl";
 
 export type InterpolationValue = string | number | Date | ReactElement;
 export type MessageValues = ComponentProps<typeof FormattedMessage>["values"];
-export type NumberOptions = Omit<
-  ComponentProps<typeof FormattedNumber>,
-  "value"
->;
+export type NumberOptions = Omit<ComponentProps<typeof FormattedNumber>, "value">;
 export type DateOptions = Omit<ComponentProps<typeof FormattedDate>, "value"> &
   Intl.DateTimeFormatOptions;
 export type IntlErrorCode =

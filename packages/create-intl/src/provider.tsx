@@ -21,10 +21,7 @@ export function useIntl() {
   return getFormatter();
 }
 
-export function createProvider(
-  store: IntlStore,
-  getErrorHandler: () => IntlErrorHandler,
-) {
+export function createProvider(store: IntlStore, getErrorHandler: () => IntlErrorHandler) {
   const cache = createIntlCache();
   const onError = (error: Error) =>
     getErrorHandler()({
@@ -34,11 +31,7 @@ export function createProvider(
     });
 
   return function Provider({ children }: PropsWithChildren) {
-    const config = useSyncExternalStore(
-      store.subscribe,
-      store.getSnapshot,
-      store.getSnapshot,
-    );
+    const config = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
     // Instance rendering methods also mount Provider. Only build a formatter
     // for trees that actually read the custom hook.
     const getFormatter = useMemo(() => {

@@ -11,7 +11,9 @@ import PhotosSource from "../../../../components/demos/Photos.tsx?raw";
 
 Try 0, 1 and 3 to compare the exact match, singular and plural forms.
 
-<Example source={PhotosSource}><Photos client:load /></Example>
+<Example source={PhotosSource}>
+  <Photos client:load />
+</Example>
 
 Branches such as `one` follow the current locale's plural rules; `=0` is an exact match. Always provide an `other` branch.
 

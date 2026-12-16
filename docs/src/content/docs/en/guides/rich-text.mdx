@@ -23,7 +23,9 @@ intl.html("welcome", { name: "Alex" });
 
 ## React element interpolation
 
-<Example source={RichTextSource}><RichText client:load locale="en" /></Example>
+<Example source={RichTextSource}>
+  <RichText client:load locale="en" />
+</Example>
 
 React elements keep their own events and props. Insert a component as a text-position placeholder such as `{button}` and never put a React element inside an HTML attribute.
 

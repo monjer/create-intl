@@ -1,8 +1,7 @@
 export const messages = {
   en: {
     greeting: "Hello, {name}.",
-    items:
-      "{count, plural, =0 {No messages yet} one {# new message} other {# new messages}}",
+    items: "{count, plural, =0 {No messages yet} one {# new message} other {# new messages}}",
     rich: "Made for <strong>{name}</strong>. Built for {world}.",
   },
   "zh-CN": {
@@ -12,8 +11,7 @@ export const messages = {
   },
   "ja-JP": {
     greeting: "こんにちは、{name}。",
-    items:
-      "{count, plural, =0 {新しいメッセージはありません} other {# 件の新しいメッセージ}}",
+    items: "{count, plural, =0 {新しいメッセージはありません} other {# 件の新しいメッセージ}}",
     rich: "<strong>{name}</strong> のために。{world} のために。",
   },
 };

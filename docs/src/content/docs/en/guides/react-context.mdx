@@ -12,8 +12,11 @@ const intl = createIntl({ locale: "en", messages: { close: "Close" } });
 
 function CloseButton({ onClose }: { onClose: () => void }) {
   const { locale, formatMessage } = useIntl();
-  return <button lang={locale} aria-label={formatMessage({ id: "close" })}
-    onClick={onClose}>×</button>;
+  return (
+    <button lang={locale} aria-label={formatMessage({ id: "close" })} onClick={onClose}>
+      ×
+    </button>
+  );
 }
 
 export const Dialog = intl.withProvider()(CloseButton);

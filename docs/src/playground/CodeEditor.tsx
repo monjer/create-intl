@@ -5,14 +5,11 @@ import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 let shared: Promise<HighlighterCore> | undefined;
 
 function loadHighlighter() {
-  return shared ??= createHighlighterCore({
+  return (shared ??= createHighlighterCore({
     engine: createJavaScriptRegexEngine(),
     langs: [import("shiki/langs/tsx.mjs")],
-    themes: [
-      import("shiki/themes/github-light.mjs"),
-      import("shiki/themes/github-dark.mjs"),
-    ],
-  });
+    themes: [import("shiki/themes/github-light.mjs"), import("shiki/themes/github-dark.mjs")],
+  }));
 }
 
 function highlight(highlighter: HighlighterCore, value: string) {
@@ -23,9 +20,15 @@ function highlight(highlighter: HighlighterCore, value: string) {
     });
     return tokens.map((line, index) => (
       <div key={index}>
-        {line.length ? line.map(token => (
-          <span key={token.offset} style={token.htmlStyle}>{token.content}</span>
-        )) : <br />}
+        {line.length ? (
+          line.map((token) => (
+            <span key={token.offset} style={token.htmlStyle}>
+              {token.content}
+            </span>
+          ))
+        ) : (
+          <br />
+        )}
       </div>
     ));
   } catch {
@@ -45,7 +48,9 @@ export default function CodeEditor({ label, value, onChange }: Props) {
   const layer = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
-    loadHighlighter().then(setHighlighter).catch(() => setHighlighter(undefined));
+    loadHighlighter()
+      .then(setHighlighter)
+      .catch(() => setHighlighter(undefined));
   }, []);
 
   const lines = useMemo(() => highlighter && highlight(highlighter, value), [highlighter, value]);
@@ -59,10 +64,22 @@ export default function CodeEditor({ label, value, onChange }: Props) {
 
   return (
     <div className="playground-editor">
-      {lines && <div className="playground-highlight" aria-hidden="true" ref={layer}>{lines}</div>}
-      <textarea ref={input} aria-label={label} spellCheck={false}
-        autoCapitalize="off" autoCorrect="off" wrap="off" value={value}
-        onScroll={syncScroll} onChange={event => onChange(event.target.value)} />
+      {lines && (
+        <div className="playground-highlight" aria-hidden="true" ref={layer}>
+          {lines}
+        </div>
+      )}
+      <textarea
+        ref={input}
+        aria-label={label}
+        spellCheck={false}
+        autoCapitalize="off"
+        autoCorrect="off"
+        wrap="off"
+        value={value}
+        onScroll={syncScroll}
+        onChange={(event) => onChange(event.target.value)}
+      />
     </div>
   );
 }

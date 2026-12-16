@@ -10,7 +10,7 @@ export default function Order() {
     <div>
       <label>
         Time zone{" "}
-        <select value={timeZone} onChange={e => setZone(e.target.value)}>
+        <select value={timeZone} onChange={(e) => setZone(e.target.value)}>
           <option>UTC</option>
           <option>Asia/Shanghai</option>
         </select>

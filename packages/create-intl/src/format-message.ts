@@ -3,13 +3,8 @@ import { asError } from "./errors";
 import type { IntlErrorHandler, IntlOptions } from "./types";
 
 // hasOwnProperty isolates the prototype chain so keys like `toString` never resolve.
-export function getMessage(
-  messages: Record<string, string>,
-  key: string,
-): string | undefined {
-  return Object.prototype.hasOwnProperty.call(messages, key)
-    ? messages[key]
-    : undefined;
+export function getMessage(messages: Record<string, string>, key: string): string | undefined {
+  return Object.prototype.hasOwnProperty.call(messages, key) ? messages[key] : undefined;
 }
 /**
  * Immediate string formatting. Missing keys return the key itself and raise MISSING_MESSAGE;
@@ -27,11 +22,7 @@ export function formatMessage(
     return key;
   }
   try {
-    const result = new IntlMessageFormat(
-      message,
-      config.locale,
-      config.formats,
-    ).format(values);
+    const result = new IntlMessageFormat(message, config.locale, config.formats).format(values);
     return Array.isArray(result) ? result.join("") : String(result);
   } catch (error) {
     onError({

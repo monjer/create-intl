@@ -1,6 +1,15 @@
 ---
 import { Code } from "astro:components";
-interface Props { source: string }
+interface Props {
+  source: string;
+}
 ---
-<div class="example"><slot /></div>
-<Code code={Astro.props.source.trim()} lang="tsx" themes={{ light: "github-light", dark: "github-dark" }} />
+
+<div class="example">
+  <slot />
+</div>
+<Code
+  code={Astro.props.source.trim()}
+  lang="tsx"
+  themes={{ light: "github-light", dark: "github-dark" }}
+/>
