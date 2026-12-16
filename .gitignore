@@ -12,3 +12,4 @@ playwright-report/
 npm-debug.log*
 .pnpm-debug.log*
 .codegraph
+.pnpm-store/
