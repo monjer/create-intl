@@ -11,6 +11,7 @@ export default defineConfig({
     "react",
     "react-dom",
     "react-intl",
+    "@formatjs/intl",
     "intl-messageformat",
     "html-react-parser",
   ],
