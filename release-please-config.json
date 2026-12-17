@@ -1,0 +1,12 @@
+{
+  "pull-request-title-pattern": "chore(release): publish create-intl v${version}",
+  "bootstrap-sha": "56c7845a2e8adb87c55cb7d8a37588a9b0eede6f",
+  "packages": {
+    "packages/create-intl": {
+      "release-type": "node",
+      "include-component-in-tag": false,
+      "bump-minor-pre-major": false,
+      "bump-patch-for-minor-pre-major": false
+    }
+  }
+}

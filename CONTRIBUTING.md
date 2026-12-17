@@ -46,13 +46,13 @@ PR updates cancel older CI runs for the same PR. To enforce checks when your pla
 ## GitHub Pages
 
 1. In the repository, open **Settings → Pages → Build and deployment** and select **GitHub Actions**.
-2. Pushing to `main` triggers the docs deployment once CI passes. You can also run the `Deploy docs to GitHub Pages` workflow manually.
+2. PR and main CI runs provide a downloadable `docs-preview` artifact. **Deploy Documentation** updates Pages after a successful stable npm publish. For a docs-only correction, run it manually on a tested main commit. All differences since the current npm latest tag must be under `docs/`.
 3. The default site URL is `https://monjer.github.io/create-intl/`; the workflow reads the domain and sub-path from the Pages configuration.
 
 Local development defaults to the `/create-intl` sub-path. For a custom domain or a root deployment, override with `SITE_URL` and `BASE_PATH=/`.
 
 ## npm publishing
 
-Only `packages/create-intl` is published. Follow the [release guide](docs/release.md) for the one-time package registration, GitHub environment and npm trusted publisher setup.
+Only `packages/create-intl` is published. Open `docs/release.html` locally in a browser to view the diagrams. Follow the [release guide](docs/release.html) for the one-time package registration, GitHub environment and npm trusted publisher setup.
 
-Merge the library version and CHANGELOG into `main`, then publish a GitHub Release for the matching commit. Use a stable tag such as `v0.1.1` for `latest`, or mark a tag such as `v0.2.0-beta.1` as a pre-release for `next`. Tag pushes alone do not publish. The release workflow verifies the package and publishes the tested tarball through OIDC.
+Use Conventional Commits for library changes. Keep the prefix in the squash commit title. Release Please updates the version and CHANGELOG in a release PR. Review and merge that PR when ready to publish. The resulting GitHub Release triggers CI and npm publishing via OIDC. See the release guide for App setup and manual prereleases.

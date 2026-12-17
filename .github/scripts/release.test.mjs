@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { releaseTag, checkRegistry, checkTools } from "./release.mjs";
@@ -39,4 +40,50 @@ test("fail closed on duplicate, missing package, older stable or registry errors
   for (const status of [403, 404, 500]) await assert.rejects(lookup(status, "0.2.0"));
   await assert.rejects(lookup(200, "0.1.0"));
   await assert.rejects(lookup(200, "0.0.9"));
+});
+
+test("npm publish uses an explicit local tarball path", () => {
+  const workflow = readFileSync(new URL("../workflows/release.yml", import.meta.url), "utf8");
+  assert.equal(workflow.match(/npm publish \S+/)?.[0], "npm publish ./artifact/package.tgz");
+});
+
+const readRepo = (path) => readFileSync(new URL("../../" + path, import.meta.url), "utf8");
+
+test("Release Please tracks only the library and uses the npm guard's tag format", () => {
+  const config = JSON.parse(readRepo("release-please-config.json"));
+  const versions = JSON.parse(readRepo(".release-please-manifest.json"));
+  const path = "packages/create-intl";
+  assert.deepEqual(Object.keys(config.packages), [path]);
+  assert.equal(config.packages[path]["release-type"], "node");
+  assert.equal(config.packages[path]["include-component-in-tag"], false);
+  const { version } = JSON.parse(readRepo(path + "/package.json"));
+  if (!version.includes("-")) assert.deepEqual(versions, { [path]: version });
+});
+
+test("automatic releases use an app token and leave publishing to the release event", () => {
+  const job = readRepo(".github/workflows/prepare-release.yml");
+  assert.match(job, /branches: \[main\]/);
+  assert.match(job, /actions\/create-github-app-token@[a-f0-9]{40}/);
+  assert.match(job, /googleapis\/release-please-action@[a-f0-9]{40}/);
+  assert.ok(job.includes("token: ${{ steps.app.outputs.token }}"));
+  assert.doesNotMatch(job, /npm publish|id-token: write/);
+  assert.match(readRepo(".github/workflows/release.yml"), /release:\s+types: \[published\]/);
+});
+
+test("release PRs have a recognizable title and stable publishing triggers Pages", () => {
+  const config = JSON.parse(readRepo("release-please-config.json"));
+  assert.equal(
+    config["pull-request-title-pattern"],
+    "chore(release): publish create-intl v${version}",
+  );
+  const publish = readRepo(".github/workflows/release.yml");
+  assert.match(publish, /^name: Publish to npm$/m);
+  const pages = readRepo(".github/workflows/deploy-docs.yml");
+  assert.match(pages, /workflows: \[Publish to npm\]/);
+  assert.match(pages, /workflow_run.event == 'release'/);
+  assert.match(pages, /workflow_run.conclusion == 'success'/);
+  assert.match(pages, /github.ref == 'refs\/heads\/main'/);
+  assert.match(pages, /npm view create-intl dist-tags.latest/);
+  assert.match(pages, /needs.build.outputs.ready == 'true'/);
+  assert.match(readRepo(".github/workflows/ci.yml"), /name: docs-preview/);
 });
