@@ -46,13 +46,13 @@ pnpm test:e2e      # 桌面与移动端浏览器测试（先执行 build）
 ## GitHub Pages
 
 1. 在仓库 **Settings → Pages → Build and deployment** 中选择 **GitHub Actions**。
-2. 推送到 `main` 后，CI 成功会触发文档部署。也可手动运行 `Deploy docs to GitHub Pages`。
+2. PR 和 main 的 CI 提供 `docs-preview` 下载。npm 稳定版发布成功后，**Deploy Documentation** 自动更新官网。纯文档修正可在 main 通过 CI 后手动部署，要求与 npm latest 标签相比只有 `docs/` 内的差异。
 3. 默认站点路径为 `https://monjer.github.io/create-intl/`；部署流程从 Pages 配置读取域名和子路径。
 
 本地默认使用 `/create-intl` 子路径。自定义域名或根目录部署时，可通过 `SITE_URL` 与 `BASE_PATH=/` 覆盖。
 
 ## npm 发布
 
-只有 `packages/create-intl` 会发布。首次注册包、配置 GitHub 环境和 npm Trusted Publisher 的步骤见[发布指南](docs/release.md)。
+只有 `packages/create-intl` 会发布。在本地用浏览器打开 `docs/release.html` 即可查看图表。首次注册包、配置 GitHub 环境和 npm Trusted Publisher 的步骤见[发布指南](docs/release.html)。
 
-将库版本号和 CHANGELOG 合入 `main`，再为对应提交发布 GitHub Release。正式版如 `v0.1.1` 发布到 `latest`，预发布版如 `v0.2.0-beta.1` 需要勾选预发布，发布到 `next`。单独推送标签不会发布。工作流通过 OIDC 发布经过测试的压缩包。
+库变更使用 Conventional Commits，合并时保留提交标题中的类型前缀。Release Please 在发布 PR 中更新版本号和 CHANGELOG。准备发布时审核并合并该 PR，自动创建的 GitHub Release 会触发 CI 和 npm OIDC 发布。App 配置和手动预发布见发布指南。

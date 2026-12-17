@@ -38,7 +38,7 @@ export async function checkRegistry(version, lookup = fetch) {
   });
   assert(
     response.ok,
-    "Registry HTTP " + response.status + ". For the first publish see docs/release.md",
+    "Registry HTTP " + response.status + ". For the first publish see docs/release.html",
   );
   const pkg = await response.json();
   assert.equal(pkg.name, "create-intl");

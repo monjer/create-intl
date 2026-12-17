@@ -1,42 +1,73 @@
-name: Deploy docs to GitHub Pages
+name: Deploy Documentation
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [Publish to npm]
     types: [completed]
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+  pages: read
 concurrency:
   group: github-pages
   cancel-in-progress: false
 jobs:
   build:
-    # CI completion includes failures and PR runs. Only successful main pushes deploy automatically.
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.event == 'release' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
     steps:
       - uses: actions/checkout@v4
         with:
-          # Build the tested commit even if main has advanced. Manual runs use the selected revision.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-      - uses: pnpm/action-setup@v4
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
+      - name: Match the current stable npm release
+        id: check
+        run: |
+          version=$(node -p "require('./packages/create-intl/package.json').version")
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run && "$version" == *-* ]]; then
+            echo "Prerelease: keeping the stable site." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          latest=$(npm view create-intl dist-tags.latest --registry=https://registry.npmjs.org/ --prefer-online)
+          [[ "$latest" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          stable=$(git rev-parse --verify "refs/tags/v${latest}^{commit}")
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            git merge-base --is-ancestor "$stable" HEAD
+            git diff --quiet "$stable" HEAD -- . ':(exclude)docs/**' || {
+              echo "::error::Only docs/ changes since v$latest may deploy manually."
+              exit 1
+            }
+          elif [[ "$(git rev-parse HEAD)" != "$stable" ]]; then
+            echo "::error::Published commit does not match npm latest (v$latest). Check registry propagation."
+            exit 1
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v4
+        if: steps.check.outputs.ready == 'true'
       - run: pnpm install --frozen-lockfile
+        if: steps.check.outputs.ready == 'true'
       - uses: actions/configure-pages@v5
+        if: steps.check.outputs.ready == 'true'
         id: pages
       - run: pnpm build
+        if: steps.check.outputs.ready == 'true'
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path || '/' }}
       - uses: actions/upload-pages-artifact@v3
+        if: steps.check.outputs.ready == 'true'
         with:
           path: docs/dist
   deploy:
     needs: build
+    if: needs.build.outputs.ready == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

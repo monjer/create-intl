@@ -1,4 +1,4 @@
-name: Release
+name: Publish to npm
 on:
   release:
     types: [published]
@@ -70,5 +70,5 @@ jobs:
             const pkg = JSON.parse(require("node:fs").readFileSync(0));
             if (pkg.name !== "create-intl" || pkg.version !== process.env.VERSION) process.exit(1);
           '
-          npm publish artifact/package.tgz --registry=https://registry.npmjs.org/ --access public --ignore-scripts --tag "$DIST_TAG" --provenance
+          npm publish ./artifact/package.tgz --registry=https://registry.npmjs.org/ --access public --ignore-scripts --tag "$DIST_TAG" --provenance
           echo "Published [create-intl@$VERSION](https://www.npmjs.com/package/create-intl/v/$VERSION) ($DIST_TAG)" >> "$GITHUB_STEP_SUMMARY"
