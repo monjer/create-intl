@@ -427,8 +427,12 @@ describe("createIntl", () => {
     });
 
     it("should return key for missing message", () => {
-      const intl = createIntl();
+      const onError = jest.fn();
+      const intl = createIntl({ onError });
       expect(intl.formatMessage("missing.key")).toBe("missing.key");
+      expect(onError).toHaveBeenCalledWith(
+        expect.objectContaining({ code: "MISSING_MESSAGE", key: "missing.key" }),
+      );
     });
   });
 
