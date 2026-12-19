@@ -4,7 +4,8 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
 concurrency:
   group: release-please-main
   cancel-in-progress: false
@@ -15,6 +16,19 @@ jobs:
     runs-on: ubuntu-latest
     environment: release-please
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate merged library commit titles
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Manual runs inspect the current main commit.
+          base=${BEFORE:-HEAD^}
+          git log --first-parent --format='%h %s' "$base..HEAD" -- packages/create-intl/ |
+            node .github/scripts/check-release-title.mjs --commits
       # App events trigger PR checks and the existing release.yml publisher.
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app
