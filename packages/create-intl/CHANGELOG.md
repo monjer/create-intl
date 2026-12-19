@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/monjer/create-intl/compare/v1.0.0...v1.0.1) (2026-12-19)
+
+
+### Changes
+
+* Fix/release validation ([#5](https://github.com/monjer/create-intl/issues/5)) ([728d37a](https://github.com/monjer/create-intl/commit/728d37a31dee2efb201d36bc9edf8e65d045fcd4))
+
 ## [1.0.0](https://github.com/monjer/create-intl/compare/v0.1.1...v1.0.0) (2026-12-19)
 
 
