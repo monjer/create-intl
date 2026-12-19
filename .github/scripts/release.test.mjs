@@ -65,8 +65,8 @@ test("automatic releases use an app token and leave publishing to the release ev
   const job = readRepo(".github/workflows/prepare-release.yml");
   assert.match(job, /branches: \[main\]/);
   assert.match(job, /actions\/create-github-app-token@[a-f0-9]{40}/);
-  assert.match(job, /googleapis\/release-please-action@[a-f0-9]{40}/);
-  assert.ok(job.includes("token: ${{ steps.app.outputs.token }}"));
+  assert.match(job, /node .github\/release\/prepare.mjs/);
+  assert.ok(job.includes("APP_TOKEN: ${{ steps.app.outputs.token }}"));
   assert.doesNotMatch(job, /npm publish|id-token: write/);
   assert.match(readRepo(".github/workflows/release.yml"), /release:\s+types: \[published\]/);
 });
@@ -135,38 +135,4 @@ test("docs deployment waits for npm latest and fails closed on missing tags or m
     assert.match(result.stdout, /::error::/);
     assert.doesNotMatch(result.stdout, /ready=true/);
   }
-});
-
-test("library PRs require a conventional squash title", () => {
-  const check = (title, path = "packages/create-intl/src/utils.ts") =>
-    spawnSync(process.execPath, [".github/scripts/check-release-title.mjs"], {
-      env: { ...process.env, PR_TITLE: title },
-      input: path + "\0",
-    }).status;
-  assert.equal(check("Fix/release validation", "docs/index.md"), 0);
-  assert.equal(check("Fix/release validation"), 1);
-  assert.equal(check("fix: "), 1);
-  for (const title of [
-    "fix: handle unknown formats",
-    "feat(core)!: change API",
-    "test: cover errors",
-  ]) {
-    assert.equal(check(title), 0);
-  }
-});
-
-test("Prepare Release rejects a malformed library commit even before a valid one", () => {
-  const check = (input) =>
-    spawnSync(process.execPath, [".github/scripts/check-release-title.mjs", "--commits"], {
-      input,
-      encoding: "utf8",
-    });
-  const result = check("abcdef0 fix: later change\n728d37a Fix/release validation (#5)\n");
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /728d37a/);
-  assert.equal(check("").status, 0);
-  assert.equal(check("123abcd chore(release): publish create-intl v1.0.1 (#6)\n").status, 0);
-  const job = readRepo(".github/workflows/prepare-release.yml");
-  assert.match(job, /git log --first-parent .* -- packages\/create-intl\//);
-  assert.match(job, /--commits[\s\S]+googleapis\/release-please-action/);
 });
