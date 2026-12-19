@@ -35,9 +35,27 @@ jobs:
             echo "Prerelease: keeping the stable site." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          latest=$(npm view create-intl dist-tags.latest --registry=https://registry.npmjs.org/ --prefer-online)
-          [[ "$latest" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
-          stable=$(git rev-parse --verify "refs/tags/v${latest}^{commit}")
+          max_attempts=31 # Initial check plus 30 ten-second waits.
+          for (( attempt=1; attempt<=max_attempts; attempt++ )); do
+            latest=$(npm view create-intl dist-tags.latest --registry=https://registry.npmjs.org/ --prefer-online)
+            if ! [[ "$latest" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
+              echo "::error::Expected a stable version from npm latest."
+              exit 1
+            fi
+            echo "Attempt $attempt: npm latest=v$latest, checked out v$version"
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch || "$latest" == "$version" ]]; then
+              break
+            fi
+            if (( attempt == max_attempts )); then
+              echo "::error::npm latest (v$latest) still differs from release v$version. Check registry propagation."
+              exit 1
+            fi
+            sleep 10
+          done
+          stable=$(git rev-parse --verify --quiet "refs/tags/v${latest}^{commit}") || {
+            echo "::error::Cannot resolve Git tag v$latest for npm latest to a commit."
+            exit 1
+          }
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             git merge-base --is-ancestor "$stable" HEAD
             git diff --quiet "$stable" HEAD -- . ':(exclude)docs/**' || {

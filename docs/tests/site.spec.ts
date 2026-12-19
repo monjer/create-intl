@@ -319,6 +319,37 @@ test("Playground highlights edited TSX in both themes", async ({ page }) => {
   await expect(page.frameLocator("iframe").locator("b")).toHaveText("Ada");
 });
 
+test("sidebar restores collapsed groups before deferred scripts run", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("./docs/getting-started/");
+  const menu = page.locator(".mobile-navigation > summary");
+  if (isMobile) await menu.click();
+  const nav = page.locator(isMobile ? ".mobile-navigation nav" : ".desktop-sidebar nav");
+  const group = nav.locator("details").filter({ hasText: "API reference" });
+  await group.locator("summary").click();
+  await expect(group).toHaveJSProperty("open", false);
+
+  // Capture the parser-time state before inline or external modules execute.
+  await page.route(page.url(), async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      "</body>",
+      `<script>
+        for (const group of document.querySelectorAll(".sidebar-nav details")) {
+          group.dataset.initialOpen = String(group.open);
+        }
+      </script></body>`,
+    );
+    await route.fulfill({ response, body });
+  });
+  await page.reload();
+  if (isMobile) await menu.click();
+  await expect(group.locator("summary")).toBeVisible();
+  expect(await group.getAttribute("data-initial-open")).toBe("false");
+});
+
 test("sidebar groups collapse and reveal the current page", async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 1280, height: 540 });
   await page.goto("./docs/api/types/");
@@ -332,9 +363,14 @@ test("sidebar groups collapse and reveal the current page", async ({ page, isMob
   const group = nav.locator("summary").filter({ hasText: "API reference" });
   await group.click({ timeout: 2000 });
   await expect(current).toBeHidden();
-  await group.press("Enter");
-  await expect(current).toBeVisible();
   await nav.locator('a[href*="/icu-syntax/"]').click();
+  await page.waitForURL("**/guides/icu-syntax/");
+  if (isMobile) await page.locator(".mobile-navigation > summary").click();
+  await expect(group).toBeVisible();
+  const types = nav.locator('a[href*="/api/types/"]');
+  await expect(types).toBeHidden({ timeout: 1500 });
+  await group.press("Enter");
+  await expect(types).toBeVisible();
   await page.getByRole("combobox", { name: "Position", exact: true }).selectOption("23");
   await expect(page.locator(".example").getByText("23rd", { exact: true })).toBeVisible();
   await expect(page.locator("main")).toContainText("::sign-always");

@@ -25,8 +25,20 @@ test("explicit empty translations and invalid number formats", () => {
   intl.withProvider({ locale: "en", fallbackOnEmptyString: false });
   expect(renderToString(intl("blank"))).toBe("");
   expect(renderToString(intl.number(123, { style: "currency" }))).toBe("123");
-  expect(renderToString(intl.number(123, { format: "unknown" }))).toBe("123");
-  expect(onError).toHaveBeenCalledTimes(3);
+  expect(onError).toHaveBeenCalledTimes(2);
+});
+
+test("missing messages and named formats display their keys", () => {
+  const onError = jest.fn();
+  const intl = createIntl({ onError });
+  expect(intl.formatMessage("settings.title")).toBe("settings.title");
+  expect(renderToString(intl.number(123, { format: "price" }))).toBe("price");
+  expect(renderToString(intl.date(0, { format: "shortDate" }))).toBe("shortDate");
+  expect(onError.mock.calls.map(([error]) => error.code)).toEqual([
+    "MISSING_MESSAGE",
+    "FORMAT_ERROR",
+    "FORMAT_ERROR",
+  ]);
 });
 
 test("custom text components and rich tags render safely", () => {
