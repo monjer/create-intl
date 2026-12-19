@@ -34,17 +34,17 @@ const intl = createIntl({
 
 `IntlConfig` fields (all optional):
 
-| Option                  | Type                     | Default             | Description                                                                                                       |
-| ----------------------- | ------------------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `locale`                | `string`                 | `en`                | A valid BCP 47 language tag                                                                                       |
-| `defaultLocale`         | `string`                 | `en`                | The default locale; no fallback catalog is loaded                                                                 |
-| `messages`              | `Record<string, string>` | `{}`                | An empty string is a valid translation                                                                            |
-| `fallbackOnEmptyString` | `boolean`                | `false`             | When enabled, intl(), formatMessage() and html() return the key and report MISSING_MESSAGE for empty translations |
-| `formats`               | `IntlConfig["formats"]` | none                | Named date, time and number formats                                                                               |
-| `timeZone`              | `string`                 | runtime timezone    | Timezone for date formatting                                                                                      |
-| `textComponent` | `ElementType` | `Fragment` | Wrapper for rendered messages |
-| `defaultRichTextElements` | `IntlConfig["defaultRichTextElements"]` | none | Default callbacks for rich text tags |
-| `onError`               | `IntlErrorHandler`       | logs the error code | Formatting error handler                                                                                          |
+| Option                    | Type                                    | Default             | Description                                                                                                       |
+| ------------------------- | --------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `locale`                  | `string`                                | `en`                | A valid BCP 47 language tag                                                                                       |
+| `defaultLocale`           | `string`                                | `en`                | The default locale; no fallback catalog is loaded                                                                 |
+| `messages`                | `Record<string, string>`                | `{}`                | An empty string is a valid translation                                                                            |
+| `fallbackOnEmptyString`   | `boolean`                               | `false`             | When enabled, intl(), formatMessage() and html() return the key and report MISSING_MESSAGE for empty translations |
+| `formats`                 | `IntlConfig["formats"]`                 | none                | Named date, time and number formats                                                                               |
+| `timeZone`                | `string`                                | runtime timezone    | Timezone for date formatting                                                                                      |
+| `textComponent`           | `ElementType`                           | `Fragment`          | Wrapper for rendered messages                                                                                     |
+| `defaultRichTextElements` | `IntlConfig["defaultRichTextElements"]` | none                | Default callbacks for rich text tags                                                                              |
+| `onError`                 | `IntlErrorHandler`                      | logs the error code | Formatting error handler                                                                                          |
 
 `IntlErrorHandler` is `(error: IntlError) => void`. An `IntlError` has a required `code: IntlErrorCode` and `message: string`, plus optional `key?: string` and `originalError?: Error` (see [Error codes](#error-codes)).
 

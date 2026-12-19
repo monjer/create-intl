@@ -69,11 +69,7 @@ export function Deadline() {
   return intl.date(cutoffTime, {
     format: "deadline",
     timeZone: "Asia/Shanghai",
-    children: (text) => (
-      <time dateTime={cutoffTime.toISOString()}>
-        {text}
-      </time>
-    ),
+    children: (text) => <time dateTime={cutoffTime.toISOString()}>{text}</time>,
   });
 }
 ```

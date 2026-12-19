@@ -34,17 +34,17 @@ const intl = createIntl({
 
 `IntlConfig` 字段（均为可选）：
 
-| 参数                    | 类型                     | 默认值       | 说明                                                                                 |
-| ----------------------- | ------------------------ | ------------ | ------------------------------------------------------------------------------------ |
-| `locale`                | `string`                 | `en`         | 有效的 BCP 47 语言标签                                                               |
-| `defaultLocale`         | `string`                 | `en`         | 默认语言，不会自动提供回退消息表                                                     |
-| `messages`              | `Record<string, string>` | `{}`         | 空字符串是有效翻译                                                                   |
-| `fallbackOnEmptyString` | `boolean`                | `false`      | 开启后，intl()、formatMessage() 和 html() 遇到空译文时返回键名并报告 MISSING_MESSAGE |
-| `formats`               | `IntlConfig["formats"]` | 无           | 命名日期、时间与数字格式                                                             |
-| `timeZone`              | `string`                 | 运行环境时区 | 日期格式化时区                                                                       |
-| `textComponent` | `ElementType` | `Fragment` | 消息的外层组件 |
-| `defaultRichTextElements` | `IntlConfig["defaultRichTextElements"]` | 无 | 富文本标签的默认渲染函数 |
-| `onError`               | `IntlErrorHandler`       | 输出错误代码 | 格式化错误处理函数                                                                   |
+| 参数                      | 类型                                    | 默认值       | 说明                                                                                 |
+| ------------------------- | --------------------------------------- | ------------ | ------------------------------------------------------------------------------------ |
+| `locale`                  | `string`                                | `en`         | 有效的 BCP 47 语言标签                                                               |
+| `defaultLocale`           | `string`                                | `en`         | 默认语言，不会自动提供回退消息表                                                     |
+| `messages`                | `Record<string, string>`                | `{}`         | 空字符串是有效翻译                                                                   |
+| `fallbackOnEmptyString`   | `boolean`                               | `false`      | 开启后，intl()、formatMessage() 和 html() 遇到空译文时返回键名并报告 MISSING_MESSAGE |
+| `formats`                 | `IntlConfig["formats"]`                 | 无           | 命名日期、时间与数字格式                                                             |
+| `timeZone`                | `string`                                | 运行环境时区 | 日期格式化时区                                                                       |
+| `textComponent`           | `ElementType`                           | `Fragment`   | 消息的外层组件                                                                       |
+| `defaultRichTextElements` | `IntlConfig["defaultRichTextElements"]` | 无           | 富文本标签的默认渲染函数                                                             |
+| `onError`                 | `IntlErrorHandler`                      | 输出错误代码 | 格式化错误处理函数                                                                   |
 
 `IntlErrorHandler` 即 `(error: IntlError) => void`。`IntlError` 必含 `code: IntlErrorCode` 与 `message: string`，可选 `key?: string` 和 `originalError?: Error`（见「错误代码」一节）。
 
