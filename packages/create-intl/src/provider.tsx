@@ -1,54 +1,34 @@
-import { createIntl, createIntlCache, type IntlShape } from "@formatjs/intl";
-import {
-  createContext,
-  useContext,
-  useMemo,
-  useSyncExternalStore,
-  type PropsWithChildren,
-  type ReactNode,
-} from "react";
-import { IntlProvider } from "react-intl";
-import type { IntlStore } from "./store";
-import type { IntlErrorHandler } from "./types";
+import { createContext, useContext, type ReactNode, type ComponentType } from "react";
+import type { IntlInstance } from "./create-intl";
+import type { resolveConfig } from "./utils";
 
-const Context = createContext<(() => IntlShape<ReactNode>) | null>(null);
-
-/** Read the nearest instance's formatter and subscribe to its configuration. */
-export function useIntl() {
-  const getFormatter = useContext(Context);
-  if (!getFormatter)
-    throw new Error("useIntl requires a component wrapped with intl.withProvider()(App)");
-  return getFormatter();
+export interface Scope {
+  family: symbol;
+  instance: IntlInstance;
+  readonly config: ReturnType<typeof resolveConfig>;
 }
 
-export function createProvider(store: IntlStore, getErrorHandler: () => IntlErrorHandler) {
-  const cache = createIntlCache();
-  const onError = (error: Error) =>
-    getErrorHandler()({
-      code: "FORMAT_ERROR",
-      message: "Unable to format a message",
-      originalError: error,
-    });
+export const IntlContext = createContext<Scope | null>(null);
 
-  return function Provider({ children }: PropsWithChildren) {
-    const config = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-    // Instance rendering methods also mount Provider. Only build a formatter
-    // for trees that actually read the custom hook.
-    const getFormatter = useMemo(() => {
-      let formatter: IntlShape<ReactNode> | undefined;
-      return () =>
-        (formatter ??= createIntl<ReactNode>(
-          { ...config, formats: config.formats ?? {}, onError },
-          cache,
-        ));
-    }, [config]);
+export function Content({ scope, render }: { scope: Scope; render: () => ReactNode }) {
+  return <IntlContext.Provider value={scope}>{render()}</IntlContext.Provider>;
+}
 
-    return (
-      <Context.Provider value={getFormatter}>
-        <IntlProvider {...config} onError={onError}>
-          {children}
-        </IntlProvider>
-      </Context.Provider>
+export function useIntl() {
+  const intl = useContext(IntlContext);
+  if (!intl) throw new Error("useIntl requires intl.Provider or intl.withProvider()(App)");
+  return intl.instance;
+}
+
+export function withProvider(context: Scope) {
+  return <P extends object>(WrappedComponent: ComponentType<P>) => {
+    const Wrapped = (props: P) => (
+      <IntlContext.Provider value={context}>
+        <WrappedComponent {...props} />
+      </IntlContext.Provider>
     );
+
+    Wrapped.displayName = `withIntlProvider(${WrappedComponent.displayName ?? WrappedComponent.name ?? "Component"})`;
+    return Wrapped;
   };
 }

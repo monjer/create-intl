@@ -1,0 +1,64 @@
+---
+title: intl.withProvider()
+description: 为组件添加当前实例的上下文。
+---
+
+import Example from "../../../../components/Example.astro";
+import DownloadBadge from "../../../../components/demos/DownloadBadge";
+import DownloadBadgeSource from "../../../../components/demos/DownloadBadge.tsx?raw";
+
+## 签名与用法
+
+```ts
+intl.withProvider(config?: IntlConfig): <P extends object>(App: ComponentType<P>) => ComponentType<P>
+```
+
+在应用入口包装一次 App，原组件的 props 会透传。省略配置时沿用当前实例设置。传入 `IntlConfig` 会立即更新整个实例。只用 `intl()`、`intl.date()`、`intl.number()` 或 `intl.html()` 时可以省略包装。
+
+[配置项](../types/#intlconfig)均可省略。省略 `locale` 时保留当前语言。子组件通过 [useIntl()](../use-intl/) 读取配置。
+
+```tsx
+import createIntl, { useIntl } from "create-intl";
+
+const intl = createIntl();
+function App({ name }: { name: string }) {
+  const local = useIntl();
+  return <h1>{local("hello", { name })}</h1>;
+}
+
+export default intl.withProvider({
+  locale: "en",
+  messages: { hello: "Hello, {name}!" },
+})(App);
+```
+
+局部覆盖配置请使用 [`intl.Provider`](../provider/).
+
+## 统一译文里的链接样式
+
+也可以在 `createIntl()` 或 `intl.set()` 中设置 `textComponent` 和 `defaultRichTextElements`。调用 `intl()` 时传入同名标签函数可覆盖默认值。
+
+```tsx
+import createIntl, { useIntl } from "create-intl";
+
+const app = createIntl();
+function Consent() {
+  const intl = useIntl();
+  return <p>{intl("terms")}</p>;
+}
+
+export default app.withProvider({
+  locale: "en",
+  messages: { terms: "Read the <policy>privacy policy</policy>." },
+  textComponent: "span",
+  defaultRichTextElements: {
+    policy: (chunks) => <a href="/privacy">{chunks}</a>,
+  },
+})(Consent);
+```
+
+## 在独立组件中显示下载次数
+
+<Example source={DownloadBadgeSource}>
+  <DownloadBadge client:load />
+</Example>

@@ -3,33 +3,16 @@ title: Message catalogs
 description: Group keys by feature and replace a catalog safely.
 ---
 
-## Organizing message catalogs
+import Example from "../../../../components/Example.astro";
+import CatalogPreview from "../../../../components/demos/CatalogPreview";
+import CatalogPreviewSource from "../../../../components/demos/CatalogPreview.tsx?raw";
 
-Group keys by feature with a namespace prefix and keep key names semantic:
+## Group keys by feature
 
-```tsx
-import createIntl from "create-intl";
+Use `profile.save` and `profile.cancel` for actions on the same page. Give translators complete sentences.
 
-const messages = {
-  "user.profile.title": "Profile",
-  "user.profile.save": "Save",
-  "user.profile.cancel": "Cancel",
-  "order.list.empty": "No orders yet",
-  "order.list.count": "{count, plural, =0 {No orders} other {# orders}}",
-  "order.detail.total": "Total: {amount, number, ::currency/USD}",
-};
-```
+Click Preview to patch just the save label with `addMessages()`. Cancel stays unchanged. Restore uses `setMessages()` with the frozen snapshot from `getMessages()`.
 
-Avoid concatenating sentences. Word order, gender and plural rules differ widely between languages, so give translators the whole sentence with its placeholders:
-
-Once a key reaches the translation workflow it is expensive to rename. Plan namespaces before adding a feature, then write the messages.
-
-## Update one module
-
-Keep the current catalog in your app. Merge changes before calling setMessages(), which replaces the entire table.
-
-```tsx
-const intl = createIntl({ locale: "en", messages });
-const next = { ...messages, "user.profile.save": "Save changes" };
-intl.setMessages(next);
-```
+<Example source={CatalogPreviewSource}>
+  <CatalogPreview client:load />
+</Example>

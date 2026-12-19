@@ -3,18 +3,14 @@ title: 用 withProvider 包装组件
 description: 在浏览器端为独立挂件配置翻译。
 ---
 
-## 导出带语言配置的挂件
+import Example from "../../../../components/Example.astro";
+import DownloadBadge from "../../../../components/demos/DownloadBadge";
+import DownloadBadgeSource from "../../../../components/demos/DownloadBadge.tsx?raw";
 
-```tsx
-import createIntl, { useIntl } from "create-intl";
+## 导出独立的下载计数器
 
-const widget = createIntl();
-function Badge({ count }: { count: number }) {
-  const { formatNumber } = useIntl();
-  return <span>{formatNumber(count)}</span>;
-}
+要让挂件在任何页面都能使用德语数字格式，在模块顶层创建专用实例，用 `withProvider` 包装一次。点击 +1，观察 1.200 变为 1.201。
 
-export default widget.withProvider({ locale: "de-DE" })(Badge);
-```
-
-给导出的 Badge 传入 1200，页面显示 1.200。withProvider 会立即更新实例配置，在模块顶层调用一次即可。需要独立语言的挂件各自创建实例。
+<Example source={DownloadBadgeSource}>
+  <DownloadBadge client:load />
+</Example>

@@ -4,28 +4,25 @@ description: 复用实例，在预置语言包之间切换。
 ---
 
 import Example from "../../../../components/Example.astro";
+import LocaleSettings from "../../../../components/demos/LocaleSettings";
+import LocaleSettingsSource from "../../../../components/demos/LocaleSettings.tsx?raw";
 import SwitchLanguage from "../../../../components/demos/SwitchLanguage";
 import SwitchLanguageSource from "../../../../components/demos/SwitchLanguage.tsx?raw";
-
-## 同步切换问候语和语言代码
-
-点击按钮切换语言。问候语由 `intl()` 渲染，旁边的语言代码由 `useIntl().locale` 读取。两处都会随实例更新。
-
-<Example source={SwitchLanguageSource}>
-  <SwitchLanguage client:load />
-</Example>
 
 ## 消息与语言分别更新
 
 `setMessages()` 替换整份消息表，不做增量合并。`setLocale()` 只改变语言，不加载翻译文件。
 
-```tsx
-import createIntl from "create-intl";
+<Example source={LocaleSettingsSource}>
+  <LocaleSettings client:load />
+</Example>
 
-const intl = createIntl({ locale: "en", messages: { title: "Orders" } });
-intl.setMessages({ title: "订单" });
-intl.setLocale("zh-CN");
-intl.getLocale(); // "zh-CN"
-```
+先点 setLocale，观察语言代码变化。再点 setMessages，标题才会更新。
 
-远程翻译文件的加载方式见[异步加载语言包](../async-messages/)。
+## 同步切换问候语和语言代码
+
+按钮更新 React 状态，将新的 `locale` 和 `messages` 传给 `intl.Provider`，同步切换问候语和语言代码。
+
+<Example source={SwitchLanguageSource}>
+  <SwitchLanguage client:load />
+</Example>

@@ -1,85 +1,141 @@
-import { useSyncExternalStore, type ComponentType, type ReactNode } from "react";
-import { FormattedDate, FormattedMessage, FormattedNumber, type IntlConfig } from "react-intl";
-import { defaultErrorHandler } from "./errors";
-import { formatMessage, getMessage } from "./format-message";
-import { createProvider } from "./provider";
+import { Children, Fragment, useContext, useMemo, type ReactElement, type ReactNode } from "react";
+import { Content, IntlContext, withProvider, type Scope } from "./provider";
+import {
+  copyMessages,
+  formatValue,
+  getMessage,
+  namedFormat,
+  resolveConfig,
+  validateLocale,
+} from "./utils";
+import { renderMessage, formatText } from "./format-message";
 import { renderRichText } from "./rich-text";
-import { createStore } from "./store";
 import type {
   DateOptions,
-  InterpolationValue,
   IntlErrorHandler,
-  IntlOptions,
+  InterpolationValue,
+  IntlConfig,
   MessageValues,
   NumberOptions,
 } from "./types";
-export type { IntlError, IntlErrorHandler, IntlOptions } from "./types";
 
-/**
- * Create a callable intl instance. Rendering methods carry their own Provider, so they
- * work without an outer `IntlProvider`. On the server create one instance per request
- * instead of reusing the module-level `intl` export.
- */
-export default function createIntl(options: IntlOptions = {}) {
-  const store = createStore(options);
-  let errorHandler = options.onError ?? defaultErrorHandler;
-  const Provider = createProvider(store, () => errorHandler);
-  function Content({ render }: { render: () => ReactNode }) {
-    // Subscribe so setLocale/setMessages rerender mounted callers; Provider bridges the
-    // same snapshot into react-intl's context for native consumers.
-    useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-    return <Provider>{render()}</Provider>;
-  }
-  /** Render an ICU message as a React element. Reactive to setLocale/setMessages. */
-  const intl = (key: string, values?: MessageValues) => (
-    <Content render={() => <FormattedMessage id={key} values={values} />} />
-  );
-  return Object.assign(intl, {
-    /** Render a localized date. Accepts a `Date` or a millisecond timestamp. */
-    date: (date: Date | number, settings?: DateOptions) => (
-      <Content render={() => <FormattedDate value={date} {...settings} />} />
-    ),
-    /** Render a localized number, currency, percent or unit. */
-    number: (number: number, settings?: NumberOptions) => (
-      <Content render={() => <FormattedNumber value={number} {...settings} />} />
-    ),
-    /** Render an ICU message that may contain allowlisted HTML and React element slots. */
-    html: (key: string, values: Record<string, InterpolationValue> = {}) => (
-      <Content render={() => renderRichText(store.getSnapshot(), key, values, errorHandler)} />
-    ),
-    /** Immediate string output. Not reactive; rerender the consumer after setLocale. */
-    formatMessage: (key: string, values: Record<string, string | number | Date> = {}) =>
-      formatMessage(store.getSnapshot(), key, values, errorHandler),
-    /** Replace the whole message table and notify mounted components. */
-    setMessages: (messages: Record<string, string>) => store.update({ messages }),
-    /** Read the raw template for `key`; empty string when missing. */
-    getMessage: (key: string) => getMessage(store.getSnapshot().messages, key) ?? "",
-    /** Switch locale and notify mounted components. */
-    setLocale: (locale: string) => store.update({ locale }),
-    /** Read the current locale. */
-    getLocale: () => store.getSnapshot().locale,
-    /** Replace the error handler at runtime. */
-    onError: (handler: IntlErrorHandler) => {
-      errorHandler = handler;
-    },
-    /** Read the current error handler. */
-    getErrorHandler: () => errorHandler,
-    /** Wrap once at the app entry point. Omit config to reuse the current settings. */
-    withProvider: (config?: IntlConfig) => {
-      if (config !== undefined) store.update(config);
-      return <P extends object>(WrappedComponent: ComponentType<P>) => {
-        const Wrapped = (props: P) => (
-          <Provider>
-            <WrappedComponent {...props} />
-          </Provider>
-        );
-        Wrapped.displayName = `withIntlProvider(${WrappedComponent.displayName ?? WrappedComponent.name ?? "Component"})`;
-        return Wrapped;
-      };
-    },
-  });
-}
+export type { IntlError, IntlErrorHandler, IntlConfig } from "./types";
+
+export type IntlInstance = ReturnType<typeof createIntl>;
+
+type ProviderProps = Pick<IntlConfig, "locale" | "messages"> & { children?: ReactNode };
 
 /** Shared browser convenience instance. Create a separate instance per SSR request. */
 export const intl = createIntl();
-export type IntlInstance = ReturnType<typeof createIntl>;
+
+/**
+ * Create a callable intl instance. Rendering methods carry their own Provider, so they
+ * work without an outer provider. On the server create one instance per request
+ * instead of reusing the module-level `intl` export.
+ */
+export default function createIntl(options: IntlConfig = {}) {
+  return createScope(resolveConfig(options), Symbol()).instance;
+}
+
+function createScope(initialConfig: ReturnType<typeof resolveConfig>, family: symbol) {
+  let config = initialConfig;
+
+  const intl = (key: string, values?: MessageValues) => (
+    <Content scope={scope} render={() => renderText(renderMessage(config, key, values))} />
+  );
+
+  const instance = Object.assign(intl, {
+    Provider,
+    /** Wrap once at the app entry point. Omit config to reuse the current settings. */
+    withProvider: (next?: IntlConfig) => {
+      if (next) set(next);
+      return withProvider(scope);
+    },
+
+    set,
+    getLocale: () => config.locale,
+    setLocale: (locale: string) => {
+      config = { ...config, locale: validateLocale(locale) };
+    },
+
+    getMessage: (key: string) => getMessage(config.messages, key) ?? key,
+    getMessages: () => Object.freeze({ ...config.messages }),
+    setMessages: (messages: Record<string, string>) => {
+      config = { ...config, messages: copyMessages(messages) };
+    },
+    addMessages: (messages: Record<string, string>) => {
+      config = { ...config, messages: { ...config.messages, ...copyMessages(messages) } };
+    },
+
+    onError: (handler: IntlErrorHandler) => {
+      config = { ...config, onError: handler };
+    },
+
+    formatMessage: (key: string, values?: Record<string, string | number | Date>) =>
+      formatText(config, key, values),
+    html: (key: string, values: Record<string, InterpolationValue> = {}) => (
+      <Content scope={scope} render={() => renderRichText(config, key, values)} />
+    ),
+    date: (value: Date | number, { children, format, ...options }: DateOptions = {}) =>
+      renderValue(
+        value,
+        () =>
+          new Intl.DateTimeFormat(config.locale, {
+            timeZone: config.timeZone,
+            ...namedFormat(config.formats?.date, format),
+            ...options,
+          }).format(value),
+        children,
+      ),
+    number: (value: number, { children, format, ...options }: NumberOptions = {}) =>
+      renderValue(
+        value,
+        () =>
+          new Intl.NumberFormat(config.locale, {
+            ...namedFormat(config.formats?.number, format),
+            ...options,
+          }).format(value),
+        children,
+      ),
+  });
+
+  const scope = {
+    family,
+    instance,
+    get config() {
+      return config;
+    },
+  };
+
+  function set(overrides: IntlConfig) {
+    config = resolveConfig(overrides, config);
+  }
+
+  function Provider({ locale, messages, children }: ProviderProps): ReactElement {
+    const parent = useContext(IntlContext);
+    const base: Scope = parent?.family === family ? parent : scope;
+    const baseConfig = base.config;
+    const value = useMemo(() => {
+      if (locale === undefined && messages === undefined) return base;
+      return createScope(resolveConfig({ locale, messages }, baseConfig), family);
+    }, [base, baseConfig, locale, messages]);
+    return <IntlContext.Provider value={value}>{children}</IntlContext.Provider>;
+  }
+
+  function renderText(value: ReactNode) {
+    const Tag = config.textComponent ?? Fragment;
+    return <Tag>{Array.isArray(value) ? Children.toArray(value) : value}</Tag>;
+  }
+
+  function renderValue(
+    value: number | Date,
+    format: () => string,
+    children: (text: string) => ReactNode = renderText,
+  ) {
+    return (
+      <Content scope={scope} render={() => children(formatValue(value, format, config.onError))} />
+    );
+  }
+
+  return scope;
+}

@@ -54,22 +54,22 @@ const labels = {
   },
 } as const;
 
+const instances = {
+  en: createIntl({ locale: "en", messages: messages.en }),
+  "zh-CN": createIntl({ locale: "zh-CN", messages: messages["zh-CN"] }),
+  "ja-JP": createIntl({ locale: "ja-JP", messages: messages["ja-JP"] }),
+};
+
 export default function Playground({ locale = "en" }: { locale?: UiLocale }) {
   const ui = labels[locale];
   const initialLocale: Locale = locale === "zh-cn" ? "zh-CN" : "en";
   const [currentLocale, setCurrentLocale] = useState<Locale>(initialLocale);
   const [count, setCount] = useState(3);
   const [code, setCode] = useState(false);
-  const [intl] = useState(() =>
-    createIntl({ locale: initialLocale, messages: messages[initialLocale] }),
-  );
+  const intl = instances[currentLocale];
   const greetingCall = "intl('greeting', { name: 'Alex' })";
   const itemsCall = `intl('items', { count: ${count} })`;
-  function changeLocale(next: Locale) {
-    intl.setMessages(messages[next]);
-    intl.setLocale(next);
-    setCurrentLocale(next);
-  }
+
   return (
     <section className="demo" aria-label={ui.group}>
       <div className="demo-toolbar">
@@ -85,7 +85,7 @@ export default function Playground({ locale = "en" }: { locale?: UiLocale }) {
           {ui.selectLanguage}
           <select
             value={currentLocale}
-            onChange={(event) => changeLocale(event.target.value as Locale)}
+            onChange={(event) => setCurrentLocale(event.target.value as Locale)}
           >
             <option value="en">English</option>
             <option value="zh-CN">简体中文</option>

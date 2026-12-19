@@ -3,6 +3,10 @@ title: intl.onError()
 description: 替换当前实例的错误处理函数。
 ---
 
+import Example from "../../../../components/Example.astro";
+import MissingTranslations from "../../../../components/demos/MissingTranslations";
+import MissingTranslationsSource from "../../../../components/demos/MissingTranslations.tsx?raw";
+
 ## 签名与行为
 
 ```ts
@@ -21,3 +25,9 @@ intl.onError(({ code }) => console.warn(code));
 intl.setMessages({});
 intl.formatMessage("missing"); // MISSING_MESSAGE
 ```
+
+## 检查缺失的译文
+
+<Example source={MissingTranslationsSource}>
+  <MissingTranslations client:load />
+</Example>

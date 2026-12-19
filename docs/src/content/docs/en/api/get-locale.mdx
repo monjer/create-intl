@@ -3,13 +3,17 @@ title: intl.getLocale()
 description: Read the active locale tag.
 ---
 
+import Example from "../../../../components/Example.astro";
+import SwitchLanguage from "../../../../components/demos/SwitchLanguage";
+import SwitchLanguageSource from "../../../../components/demos/SwitchLanguage.tsx?raw";
+
 ## Signature and behavior
 
 ```ts
 intl.getLocale(): string
 ```
 
-Takes no arguments. Defaults to `"en"` and preserves the supplied casing. For reactive reads in components, use [useIntl](../use-intl/).
+Takes no arguments. Defaults to `"en"` and preserves the supplied casing. To read the nearest instance during render, use [useIntl](../use-intl/).
 
 ## Example
 
@@ -20,3 +24,9 @@ const intl = createIntl();
 intl.setLocale("fr-CA");
 const locale = intl.getLocale(); // "fr-CA"
 ```
+
+## Read the component’s locale
+
+<Example source={SwitchLanguageSource}>
+  <SwitchLanguage client:load />
+</Example>

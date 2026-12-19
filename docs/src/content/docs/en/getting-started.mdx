@@ -3,6 +3,8 @@ title: Quick start
 description: Create an instance and express different languages the familiar React way.
 ---
 
+import WelcomeMessage from "../../../components/demos/WelcomeMessage";
+import WelcomeMessageSource from "../../../components/demos/WelcomeMessage.tsx?raw";
 import Example from "../../../components/Example.astro";
 import Greeting from "../../../components/demos/Greeting";
 import GreetingSource from "../../../components/demos/Greeting.tsx?raw";
@@ -10,14 +12,14 @@ import GreetingSource from "../../../components/demos/Greeting.tsx?raw";
 ## Install
 
 ```bash
-npm install create-intl react-intl@^7.1.14
+npm install create-intl
 ```
 
-Start with React 18.2 or later in the 18.x series, or React 19. The command installs the other peer dependency, `react-intl@^7.1.14`, alongside `create-intl`. Only import `create-intl` in the example.
+Start with React 18.2 or later in the 18.x series, or React 19.
 
 ## Create an instance and wrap your app
 
-Paste this into App.tsx. Use `intl()` to render the greeting and `useIntl().locale` to read the current locale.
+Paste this into App.tsx. Use `intl()` to render the greeting and `useIntl().getLocale()` to read the current locale.
 
 <Example source={GreetingSource}>
   <Greeting />
@@ -36,4 +38,12 @@ Wrap the app once with `intl.withProvider()(Greeting)` to use `useIntl()` in `Gr
 
 ## Server-side rendering
 
-Create a separate instance per request or per component tree so locale and messages are never shared across requests. Interactive components can keep an instance stable with `useState(() => createIntl(...))`. In the Next.js App Router, use the package's React API from a client component.
+Create the base instance at module scope. Keep the selected locale in React state and pass it with its catalog to `<root.Provider>`. In components and custom Hooks, call `useIntl()` at the top level to read the nearest provider. For SSR, [isolate each request](../guides/ssr/).
+
+## Formatting strings
+
+Use `formatMessage()` for strings outside JSX. ICU messages can include numbers, dates and times.
+
+<Example source={WelcomeMessageSource}>
+  <WelcomeMessage client:load />
+</Example>

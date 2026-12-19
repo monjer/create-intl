@@ -3,18 +3,14 @@ title: Wrapping components
 description: Provide translations at a browser widget entry point.
 ---
 
-## Export a localized widget
+import Example from "../../../../components/Example.astro";
+import DownloadBadge from "../../../../components/demos/DownloadBadge";
+import DownloadBadgeSource from "../../../../components/demos/DownloadBadge.tsx?raw";
 
-```tsx
-import createIntl, { useIntl } from "create-intl";
+## Export a standalone download counter
 
-const widget = createIntl();
-function Badge({ count }: { count: number }) {
-  const { formatNumber } = useIntl();
-  return <span>{formatNumber(count)}</span>;
-}
+Create a dedicated instance and wrap the counter once at module scope with `withProvider`. Click +1 to see the German grouping separator in 1.201.
 
-export default widget.withProvider({ locale: "de-DE" })(Badge);
-```
-
-Render the exported badge with a count of 1200 to see 1.200. Call withProvider once at module scope. It updates the instance immediately, so use a separate instance for each independent widget.
+<Example source={DownloadBadgeSource}>
+  <DownloadBadge client:load />
+</Example>

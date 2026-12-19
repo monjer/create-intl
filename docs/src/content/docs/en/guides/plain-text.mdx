@@ -17,17 +17,6 @@ Switch categories to update the placeholder. `intl.getMessage("search")` returns
 
 `formatMessage()` evaluates immediately and returns a string rather than a reactive component. After switching languages, let the React component using it re-render to pick up the new value.
 
-See the [FormatJS ICU documentation](https://formatjs.github.io/docs/core-concepts/icu-syntax/) for the full syntax.
+See the [ICU documentation](../icu-syntax/) for the full syntax.
 
-## Check a template before formatting
-
-```tsx
-import createIntl from "create-intl";
-
-const intl = createIntl({ locale: "en", messages: { search: "Search {category}" } });
-intl.getMessage("search"); // "Search {category}"
-intl.formatMessage("search", { category: "books" }); // "Search books"
-intl.getMessage("unknown"); // ""
-```
-
-An empty translation also returns an empty string. Check the catalog itself to distinguish a missing key.
+The template stays fixed as the placeholder changes. A missing key returns its name. An empty translation stays empty.

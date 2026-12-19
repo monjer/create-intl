@@ -435,6 +435,7 @@ describe("createIntl", () => {
   describe("error handling", () => {
     it("should call onError for missing message", () => {
       const errors: IntlError[] = [];
+
       const onError: IntlErrorHandler = (error) => errors.push(error);
 
       const intl = createIntl({ onError });
@@ -447,6 +448,7 @@ describe("createIntl", () => {
 
     it("should call onError for invalid ICU syntax", () => {
       const errors: IntlError[] = [];
+
       const onError: IntlErrorHandler = (error) => errors.push(error);
 
       const intl = createIntl({

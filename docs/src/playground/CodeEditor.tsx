@@ -54,12 +54,14 @@ export default function CodeEditor({ label, value, onChange }: Props) {
   }, []);
 
   const lines = useMemo(() => highlighter && highlight(highlighter, value), [highlighter, value]);
+
   function syncScroll() {
     if (layer.current && input.current) {
       const { scrollLeft, scrollTop } = input.current;
       layer.current.style.transform = `translate(${-scrollLeft}px, ${-scrollTop}px)`;
     }
   }
+
   useEffect(syncScroll, [lines]);
 
   return (

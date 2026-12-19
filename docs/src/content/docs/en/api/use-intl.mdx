@@ -1,191 +1,90 @@
 ---
 title: useIntl()
-description: Subscribe to the nearest internationalization context in a React component.
+description: Read the nearest internationalization context in a React component.
 ---
+
+import Example from "../../../../components/Example.astro";
+import SwitchLanguage from "../../../../components/demos/SwitchLanguage";
+import SwitchLanguageSource from "../../../../components/demos/SwitchLanguage.tsx?raw";
 
 ## Signature and return value
 
 ```ts
-useIntl(): IntlShape<ReactNode>
+useIntl(): IntlInstance
 ```
 
-Import this hook from `create-intl` and call it in the wrapped component or its descendants. It reads the closest instance, exposes `locale`, `formatMessage`, `formatDate` and `formatNumber`, and rerenders on configuration changes. It throws outside the context.
+Call `useIntl()` inside a component to get the instance supplied by the closest `intl.Provider` or `withProvider`. It throws outside a provider. Use `intl("title")` for JSX and `intl.formatMessage("title")` for a string.
 
-## Switch languages for existing components
+## Switch languages at checkout
+
+Create the base instance at module scope. Keep the selected locale in React state and pass it with its catalog to `<checkoutIntl.Provider>`. In components and custom Hooks, call `useIntl()` at the top level to read the nearest provider.
+
+```tsx
+import { useState } from "react";
+import createIntl, { useIntl } from "create-intl";
+
+const checkoutIntl = createIntl({
+  formats: { number: { usd: { style: "currency", currency: "USD" } } },
+});
+const catalogs = {
+  en: { total: "Order total", dueToday: "Due today" },
+  "zh-CN": { total: "订单合计", dueToday: "今日应付" },
+};
+
+function Checkout({ amount }: { amount: number }) {
+  const intl = useIntl();
+  return (
+    <section lang={intl.getLocale()}>
+      <h2>{intl("total")}</h2>
+      <dl>
+        <dt>{intl("dueToday")}</dt>
+        <dd>{intl.number(amount, { format: "usd" })}</dd>
+      </dl>
+    </section>
+  );
+}
+
+export default function App() {
+  const [locale, setLocale] = useState<keyof typeof catalogs>("en");
+  return (
+    <checkoutIntl.Provider locale={locale} messages={catalogs[locale]}>
+      <button type="button" onClick={() => setLocale(locale === "en" ? "zh-CN" : "en")}>
+        English / 中文
+      </button>
+      <Checkout amount={49.95} />
+    </checkoutIntl.Provider>
+  );
+}
+```
+
+## Localize a custom Hook
+
+Render RemoveButton under a provider with the remove message. Call the Hook during render, even if the click happens later.
 
 ```tsx
 import createIntl, { useIntl } from "create-intl";
 
-const messages = {
-  en: { title: "Orders", total: "Total" },
-  "zh-CN": { title: "订单", total: "合计" },
-};
+const app = createIntl({ messages: { remove: "Remove {file}" } });
 
-function OrderTitle() {
-  const { formatMessage } = useIntl();
-  return <h1>{formatMessage({ id: "title" })}</h1>;
+function useRemoveLabel(file: string) {
+  const intl = useIntl();
+  return intl.formatMessage("remove", { file });
 }
 
-const intl = createIntl({ locale: "en", messages: messages.en });
-
-function App() {
-  function toggleLanguage() {
-    const next = intl.getLocale() === "en" ? "zh-CN" : "en";
-    intl.setMessages(messages[next]);
-    intl.setLocale(next);
-  }
-
+function RemoveButton({ file, remove }: { file: string; remove: () => void }) {
+  const label = useRemoveLabel(file);
   return (
-    <>
-      <button onClick={toggleLanguage}>English / 中文</button>
-      <OrderTitle />
-      <p>
-        {intl("total")} {intl.number(1280.5)}
-      </p>
-    </>
+    <button aria-label={label} onClick={remove}>
+      ×
+    </button>
   );
 }
 
-export default intl.withProvider()(App);
+export default app.withProvider()(RemoveButton);
 ```
 
-Click the button to change “Orders” to “订单” and “Total” to “合计”. Both labels subscribe to the same instance.
+## Switch languages and read the nearest provider
 
-## Preview two languages side by side
-
-Reuse `OrderTitle` from above. Each panel has its own instance, so changing one leaves the other untouched.
-
-```tsx
-const original = createIntl({ locale: "en", messages: messages.en });
-const preview = createIntl({ locale: "zh-CN", messages: messages["zh-CN"] });
-
-const OriginalTitle = original.withProvider()(OrderTitle);
-const PreviewTitle = preview.withProvider()(OrderTitle);
-
-export function Preview() {
-  return (
-    <>
-      <OriginalTitle />
-      <PreviewTitle />
-    </>
-  );
-}
-```
-
-When nested, context consumers read the instance supplied by the closest `withProvider` wrapper. Even inside `PreviewTitle`, `original("title")` still renders “Orders”.
-
-## Formatter methods
-
-In these examples, `const fmt = useIntl()` reads the FormatJS object inside a component. The instance accepts `intl.formatMessage("title")`, while the hook formatter takes a message descriptor.
-
-## formatMessage()
-
-Look up a descriptor and optionally pass values as the second argument. Plain messages return strings. Rich messages can return React nodes or arrays.
-
-```ts
-fmt.formatMessage({ id: "title", defaultMessage: "Orders" });
-```
-
-## $t()
-
-Alias for formatMessage with the same arguments and results.
-
-```ts
-fmt.$t({ id: "title" });
-```
-
-## formatDate()
-
-Format a date or timestamp as a date string.
-
-```ts
-fmt.formatDate(new Date(), { year: "numeric" });
-```
-
-## formatTime()
-
-Return a localized time string.
-
-```ts
-fmt.formatTime(new Date(), { hour: "numeric" });
-```
-
-## formatDateTimeRange()
-
-Return a range string for the supplied start and end dates.
-
-```ts
-fmt.formatDateTimeRange(new Date(0), new Date(86400000));
-```
-
-## formatDateToParts()
-
-Return date parts to style the year, month and day separately.
-
-```ts
-fmt.formatDateToParts(new Date());
-```
-
-## formatTimeToParts()
-
-Return time parts including localized separators.
-
-```ts
-fmt.formatTimeToParts(new Date());
-```
-
-## formatRelativeTime()
-
-Return relative time text for a signed amount and unit.
-
-```ts
-fmt.formatRelativeTime(-2, "day");
-```
-
-## formatNumber()
-
-Return a localized numeric string.
-
-```ts
-fmt.formatNumber(0.25, { style: "percent" });
-```
-
-## formatNumberToParts()
-
-Return number parts for integers, separators and fractions.
-
-```ts
-fmt.formatNumberToParts(1234.5);
-```
-
-## formatPlural()
-
-Return a plural category such as `one` or `other`.
-
-```ts
-fmt.formatPlural(2);
-```
-
-## formatList()
-
-Join items using local conventions. Strings yield text and rich items can yield nodes or arrays.
-
-```ts
-fmt.formatList(["A", "B"], { type: "conjunction" });
-```
-
-## formatListToParts()
-
-Return parts separating list elements from connecting text.
-
-```ts
-fmt.formatListToParts(["A", "B"]);
-```
-
-## formatDisplayName()
-
-Look up a localized name by code and type. The result can be `undefined`.
-
-```ts
-fmt.formatDisplayName("JP", { type: "region" });
-```
+<Example source={SwitchLanguageSource}>
+  <SwitchLanguage client:load />
+</Example>

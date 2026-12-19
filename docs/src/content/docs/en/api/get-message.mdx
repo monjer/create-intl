@@ -3,13 +3,17 @@ title: intl.getMessage()
 description: Read the raw ICU template by message ID.
 ---
 
+import Example from "../../../../components/Example.astro";
+import Search from "../../../../components/demos/Search";
+import SearchSource from "../../../../components/demos/Search.tsx?raw";
+
 ## Signature and behavior
 
 ```ts
 intl.getMessage(key: string): string
 ```
 
-Variables and tags stay intact. Both missing keys and empty translations return an empty string without reporting an error. For interpolation use [formatMessage](../format-message/).
+Variables and tags stay intact. Missing keys return the key itself without reporting an error. Empty translations stay empty. For interpolation use [formatMessage](../format-message/).
 
 ## Example
 
@@ -19,5 +23,30 @@ import createIntl from "create-intl";
 const intl = createIntl();
 intl.setMessages({ hello: "Hello, {name}!" });
 intl.getMessage("hello"); // "Hello, {name}!"
-intl.getMessage("missing"); // ""
+intl.getMessage("missing"); // "missing"
 ```
+
+## Audit blank translations
+
+A translation can equal its key. Check the snapshot for membership. Raw lookup ignores `fallbackOnEmptyString`.
+
+```ts
+import createIntl from "create-intl";
+
+const intl = createIntl({
+  messages: { SKU: "SKU", caption: "" },
+  fallbackOnEmptyString: true,
+  onError: ({ code, key }) => console.warn(code, key),
+});
+const catalog = intl.getMessages();
+Object.hasOwn(catalog, "SKU"); // true
+Object.hasOwn(catalog, "summary"); // false
+intl.getMessage("caption"); // ""
+intl.formatMessage("caption"); // "caption" (MISSING_MESSAGE)
+```
+
+## Compare the template with the search placeholder
+
+<Example source={SearchSource}>
+  <Search client:load />
+</Example>

@@ -3,70 +3,16 @@ title: 异步加载语言包
 description: 切换语言时处理加载失败和请求乱序。
 ---
 
-## 异步加载语言包
+import Example from "../../../../components/Example.astro";
+import AsyncOrders from "../../../../components/demos/AsyncOrders";
+import AsyncOrdersSource from "../../../../components/demos/AsyncOrders.tsx?raw";
 
-远程语言包先完成加载，再更新实例。用 `AbortController` 与请求 ID 防止快速切换时旧请求覆盖新选择：
+## 切换时请求对应的 JSON 文件
 
-```tsx
-import { useEffect, useRef, useState } from "react";
-import createIntl from "create-intl";
+选择中文，观察标题从 Orders 变为订单。示例通过 Astro 的 `import.meta.env.BASE_URL` 定位站点根目录。将 `{"title":"Orders"}` 和 `{"title":"订单"}` 分别保存到 `public/locales/en.json` 和 `public/locales/zh-CN.json`。
 
-const SUPPORTED = ["en", "zh-CN", "ja-JP"] as const;
-type Locale = (typeof SUPPORTED)[number];
+<Example source={AsyncOrdersSource}>
+  <AsyncOrders client:load />
+</Example>
 
-export function useAsyncIntl(initial: Locale) {
-  const [intl] = useState(() => createIntl({ locale: initial, messages: {} }));
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-  const requestId = useRef(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const id = ++requestId.current;
-    setLoading(true);
-    setError(null);
-
-    fetch(`/locales/${initial}.json`, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json() as Promise<unknown>;
-      })
-      .then((messages) => {
-        if (id !== requestId.current) return;
-        if (
-          !messages ||
-          typeof messages !== "object" ||
-          Array.isArray(messages) ||
-          !Object.values(messages).every((value) => typeof value === "string")
-        ) {
-          throw new Error("Invalid catalog");
-        }
-        intl.setMessages(messages as Record<string, string>);
-        intl.setLocale(initial);
-        setLoading(false);
-      })
-      .catch((err: Error) => {
-        if (err.name === "AbortError" || id !== requestId.current) return;
-        setError(err);
-        setLoading(false);
-      });
-
-    return () => controller.abort();
-  }, [initial, intl]);
-
-  return { intl, loading, error };
-}
-```
-
-组件根据 `loading` 与 `error` 显示加载态与失败态，避免在语言包就绪前渲染空白：
-
-```tsx
-function App({ locale }: { locale: Locale }) {
-  const { intl, loading, error } = useAsyncIntl(locale);
-  if (loading) return <p role="status">…</p>;
-  if (error) return <p role="alert">{error.message}</p>;
-  return <h1>{intl("title")}</h1>;
-}
-```
-
-例如，选择 `zh-CN` 时，应用请求 `/locales/zh-CN.json`，文件内容可以是 `{"title":"订单"}`。
+切换时用 `key` 重置加载状态，用 `AbortController` 取消旧请求。只有响应成功且消息表通过校验后才渲染标题。

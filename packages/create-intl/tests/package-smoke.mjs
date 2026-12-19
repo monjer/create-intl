@@ -42,21 +42,18 @@ try {
   assert(!JSON.stringify(manifest).includes("workspace:"));
   mkdirSync(join(temp, "node_modules"));
   symlinkSync(join(temp, "package"), join(temp, "node_modules/create-intl"));
-  for (const name of [
-    "react",
-    "react-dom",
-    "react-intl",
-    "@formatjs",
-    "intl-messageformat",
-    "html-react-parser",
-    "@types",
-  ]) {
+  symlinkSync(
+    resolve("node_modules/intl-messageformat"),
+    join(temp, "node_modules/intl-messageformat"),
+  );
+  for (const name of ["react", "react-dom", "html-react-parser", "@types"]) {
     symlinkSync(resolve("node_modules", name), join(temp, "node_modules", name));
   }
   const consumer = `import createIntl, { createIntl as named } from 'create-intl';
 import { renderToString } from 'react-dom/server';
 if (createIntl !== named) throw new Error('Named/default export mismatch');
 const intl = createIntl({ locale: 'en', messages: { greeting: 'Hello {name}' } });
+if (renderToString(intl.number(1234)) !== '1,234') throw new Error('Number output failed');
 if (intl.formatMessage('greeting', { name: 'package' }) !== 'Hello package') throw new Error('String output failed');
 if (renderToString(intl('greeting', { name: 'package' })) !== 'Hello package') throw new Error('SSR failed');
 intl.setMessages({ rich: '<strong>Hello {name}</strong>' });
@@ -74,6 +71,9 @@ if (renderToString(intl.html('rich', { name: 'package' })) !== '<strong>Hello pa
   });
   const typeConsumer = `import createIntl, { type IntlInstance } from 'create-intl';
 const intl: IntlInstance = createIntl({ locale: 'en' });
+intl.formatMessage("hello");
+// @ts-expect-error formatNumber is not exposed
+intl.formatNumber(12);
 intl.number(12, { style: 'currency', currency: 'USD' });
 intl.date(Date.now(), { dateStyle: 'long' });`;
   for (const ext of ["mts", "cts"]) {
@@ -84,7 +84,6 @@ intl.date(Date.now(), { dateStyle: 'long' });`;
         resolve("node_modules/typescript/bin/tsc"),
         "--noEmit",
         "--strict",
-        "--skipLibCheck",
         "--esModuleInterop",
         "--module",
         "NodeNext",

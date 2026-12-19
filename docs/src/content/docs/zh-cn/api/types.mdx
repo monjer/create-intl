@@ -6,7 +6,7 @@ description: 使用 import type 从 create-intl 导入以下类型。
 ```ts
 import type {
   IntlInstance,
-  IntlOptions,
+  IntlConfig,
   MessageValues,
   InterpolationValue,
   DateOptions,
@@ -17,7 +17,7 @@ import type {
 } from "create-intl";
 ```
 
-以下定义中的组件和 `IntlConfig` 来自 `react-intl`，`ComponentProps` 和 `ReactElement` 来自 React。
+以下简写展示参数结构，完整类型可直接从包根导入。
 
 ## IntlInstance
 
@@ -27,17 +27,24 @@ import type {
 type IntlInstance = ReturnType<typeof createIntl>;
 ```
 
-## IntlOptions
+## IntlConfig
 
 创建实例的可选配置，见[字段和默认值](../create-intl/)。
 
 ```ts
-type IntlOptions = {
+type IntlConfig = {
   locale?: string;
   defaultLocale?: string;
+  fallbackOnEmptyString?: boolean;
   messages?: Record<string, string>;
-  formats?: IntlConfig["formats"];
+  formats?: {
+    number?: Record<string, Intl.NumberFormatOptions>;
+    date?: Record<string, Intl.DateTimeFormatOptions>;
+    time?: Record<string, Intl.DateTimeFormatOptions>;
+  };
   timeZone?: string;
+  textComponent?: ElementType;
+  defaultRichTextElements?: Record<string, FormatXMLElementFn<ReactNode>>;
   onError?: IntlErrorHandler;
 };
 ```
@@ -47,7 +54,8 @@ type IntlOptions = {
 [intl()](../intl/) 的 ICU 变量表，也可用函数渲染富文本标签。
 
 ```ts
-type MessageValues = ComponentProps<typeof FormattedMessage>["values"];
+type MessageValues =
+  Record<string, PrimitiveType | ReactNode | FormatXMLElementFn<ReactNode>> | undefined;
 ```
 
 ## InterpolationValue
@@ -63,7 +71,10 @@ type InterpolationValue = string | number | Date | ReactElement;
 [intl.date()](../date/) 的日期、时间和时区选项。
 
 ```ts
-type DateOptions = Omit<ComponentProps<typeof FormattedDate>, "value"> & Intl.DateTimeFormatOptions;
+type DateOptions = Intl.DateTimeFormatOptions & {
+  format?: string;
+  children?: (value: string) => ReactElement | null;
+};
 ```
 
 ## NumberOptions
@@ -71,7 +82,10 @@ type DateOptions = Omit<ComponentProps<typeof FormattedDate>, "value"> & Intl.Da
 [intl.number()](../number/) 的数字格式选项，数值单独传入。
 
 ```ts
-type NumberOptions = Omit<ComponentProps<typeof FormattedNumber>, "value">;
+type NumberOptions = Intl.NumberFormatOptions & {
+  format?: string;
+  children?: (value: string) => ReactElement | null;
+};
 ```
 
 ## IntlErrorHandler

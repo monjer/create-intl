@@ -3,17 +3,18 @@ title: Server rendering
 description: Isolate each request and reuse the initial settings during hydration.
 ---
 
-## Server-side isolation
+import Example from "../../../../components/Example.astro";
+import ServerOrders from "../../../../components/demos/ServerOrders";
+import ServerOrdersSource from "../../../../components/demos/ServerOrders.tsx?raw";
 
-Never mutate a module-level shared instance on the server. Create an instance per request and give the client the same initial locale and messages so server output and hydration agree.
+## Share the initial locale across renders
 
-```tsx
-import createIntl from "create-intl";
+Create an isolated instance from the catalog for the initial locale. On a dynamic site, resolve the locale per request and pass it as a prop to avoid sharing mutable configuration.
 
-export function renderTitle(locale: string, messages: Record<string, string>) {
-  const intl = createIntl({ locale, messages, timeZone: "UTC" });
-  return <h1>{intl("title")}</h1>;
-}
-```
+<Example source={ServerOrdersSource}>
+  <ServerOrders client:load initialLocale="en" />
+</Example>
 
-Call this function for each request. Pass the same locale, messages and time zone to the client through your framework. Apply browser preferences after hydration.
+## Verify hydration
+
+Astro prerenders this site at build time. View the page source to find Orders. Astro passes the same `initialLocale="en"` to the browser and hydrates the component with `client:load`. Switch to Chinese to verify that React handles the click.

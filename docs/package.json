@@ -22,7 +22,6 @@
     "oxc-transform-react": "^0.156.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "react-intl": "7.1.14",
     "shiki": "^4.6.1"
   },
   "devDependencies": {

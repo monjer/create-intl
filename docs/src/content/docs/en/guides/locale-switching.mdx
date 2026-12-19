@@ -4,28 +4,25 @@ description: Switch between bundled translations without recreating the instance
 ---
 
 import Example from "../../../../components/Example.astro";
+import LocaleSettings from "../../../../components/demos/LocaleSettings";
+import LocaleSettingsSource from "../../../../components/demos/LocaleSettings.tsx?raw";
 import SwitchLanguage from "../../../../components/demos/SwitchLanguage";
 import SwitchLanguageSource from "../../../../components/demos/SwitchLanguage.tsx?raw";
-
-## Switch the greeting and locale label together
-
-Click the button to switch languages. The instance renders the greeting with `intl()`, and `useIntl().locale` reads the current locale from the same instance.
-
-<Example source={SwitchLanguageSource}>
-  <SwitchLanguage client:load />
-</Example>
 
 ## Update messages and locale separately
 
 `setMessages()` replaces the whole catalog without a shallow merge. `setLocale()` changes only the locale and does not load a translation file.
 
-```tsx
-import createIntl from "create-intl";
+<Example source={LocaleSettingsSource}>
+  <LocaleSettings client:load />
+</Example>
 
-const intl = createIntl({ locale: "en", messages: { title: "Orders" } });
-intl.setMessages({ title: "订单" });
-intl.setLocale("zh-CN");
-intl.getLocale(); // "zh-CN"
-```
+Click setLocale to change the locale code, then setMessages to update the title.
 
-For remote translations, see [loading catalogs](../async-messages/).
+## Switch the greeting and locale label together
+
+The button changes React state. The new `locale` and `messages` props on `intl.Provider` update the greeting and locale together.
+
+<Example source={SwitchLanguageSource}>
+  <SwitchLanguage client:load />
+</Example>

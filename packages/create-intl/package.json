@@ -2,7 +2,7 @@
   "name": "create-intl",
   "license": "MIT",
   "version": "0.1.1",
-  "description": "A small, typed React internationalization API built on React Intl.",
+  "description": "Typed internationalization for JavaScript and React with native Intl and ICU messages.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -40,23 +40,21 @@
     "react",
     "intl",
     "i18n",
-    "react-intl",
     "typescript"
   ],
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
+    "bench": "pnpm build && NODE_ENV=production node tests/benchmark.mjs",
     "test": "jest --runInBand",
     "test:coverage": "jest --runInBand --coverage",
     "prepack": "pnpm build",
     "pack:check": "pnpm build && node tests/package-smoke.mjs"
   },
   "peerDependencies": {
-    "react": "^18.2.0 || ^19.0.0",
-    "react-intl": "^7.1.14"
+    "react": "^18.2.0 || ^19.0.0"
   },
   "dependencies": {
-    "@formatjs/intl": "3.1.8",
     "html-react-parser": "5.2.10",
     "intl-messageformat": "10.7.18"
   },
@@ -71,7 +69,6 @@
     "jest-environment-jsdom": "^29.7.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "react-intl": "7.1.14",
     "ts-jest": "^29.4.15",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3"

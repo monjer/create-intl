@@ -14,15 +14,15 @@ const copy = {
   },
 } as const;
 
+const instances = {
+  en: createIntl({ locale: "en", messages: { message: copy.en.message } }),
+  "zh-cn": createIntl({ locale: "zh-CN", messages: { message: copy["zh-cn"].message } }),
+};
+
 export default function RichText({ locale = "en" }: { locale?: UiLocale }) {
   const [count, setCount] = useState(0);
   const strings = copy[locale];
-  const [intl] = useState(() =>
-    createIntl({
-      locale: locale === "zh-cn" ? "zh-CN" : "en",
-      messages: { message: strings.message },
-    }),
-  );
+  const intl = instances[locale];
   return (
     <div className="demo">
       <div className="demo-result">

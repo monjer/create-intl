@@ -2,10 +2,15 @@ import createIntl from "create-intl";
 import { useState } from "react";
 
 export default function Price() {
-  const [intl] = useState(() => createIntl({ locale: "en-US" }));
+  const [locale, setLocale] = useState("en-US");
+  const intl = createIntl({ locale });
   return (
     <div>
-      <select aria-label="Locale" onChange={(e) => intl.setLocale(e.target.value)}>
+      <select
+        aria-label="Locale"
+        value={locale}
+        onChange={(event) => setLocale(event.target.value)}
+      >
         <option>en-US</option>
         <option>de-DE</option>
         <option>zh-CN</option>

@@ -3,6 +3,8 @@ title: 快速开始
 description: 创建一个实例，用熟悉的 React 方式表达不同语言。
 ---
 
+import WelcomeMessage from "../../../components/demos/WelcomeMessage";
+import WelcomeMessageSource from "../../../components/demos/WelcomeMessage.tsx?raw";
 import Example from "../../../components/Example.astro";
 import Greeting from "../../../components/demos/Greeting";
 import GreetingSource from "../../../components/demos/Greeting.tsx?raw";
@@ -10,14 +12,14 @@ import GreetingSource from "../../../components/demos/Greeting.tsx?raw";
 ## 安装
 
 ```bash
-npm install create-intl react-intl@^7.1.14
+npm install create-intl
 ```
 
-项目需要预先安装 React 18.2 或更高的 18.x 版本，或 React 19。上面的命令会一并安装另一个 peer 依赖 `react-intl@^7.1.14`，示例只需导入 `create-intl`。
+项目需要预先安装 React 18.2 或更高的 18.x 版本，或 React 19。
 
 ## 创建实例并包装应用
 
-把下面的代码放进 App.tsx。用 `intl()` 渲染问候语，用 `useIntl().locale` 读取当前语言。
+把下面的代码放进 App.tsx。用 `intl()` 渲染问候语，用 `useIntl().getLocale()` 读取当前语言。
 
 <Example source={GreetingSource}>
   <Greeting />
@@ -36,4 +38,12 @@ npm install create-intl react-intl@^7.1.14
 
 ## 服务端渲染
 
-每个请求或独立组件树创建自己的实例，避免语言与消息跨请求共享。交互组件可用 `useState(() => createIntl(...))` 保持实例稳定。Next.js App Router 中，应在客户端组件使用本包的 React 接口。
+在模块顶层创建基础实例，用 React 状态保存所选语言，把语言和对应消息表一起传给 `<root.Provider>`。在组件或自定义 Hook 顶层调用 `useIntl()` 读取最近的上下文。 SSR 场景请[按请求隔离实例](../guides/ssr/)。
+
+## 字符串格式化
+
+在 JSX 外，用 `formatMessage()` 获取字符串。ICU 消息中可以包含数字、日期和时间。
+
+<Example source={WelcomeMessageSource}>
+  <WelcomeMessage client:load />
+</Example>

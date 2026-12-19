@@ -17,7 +17,9 @@ export default defineConfig([
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: {
-        projectService: { allowDefaultProject: ["packages/create-intl/tsup.config.ts"] },
+        projectService: {
+          allowDefaultProject: ["packages/create-intl/tsup.config.ts"],
+        },
         tsconfigRootDir: import.meta.dirname,
       },
     },

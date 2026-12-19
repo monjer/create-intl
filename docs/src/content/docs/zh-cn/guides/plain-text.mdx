@@ -17,17 +17,6 @@ import SearchSource from "../../../../components/demos/Search.tsx?raw";
 
 `formatMessage()` 是即时求值，返回字符串而非响应式组件。切换语言后，让使用它的 React 组件重新渲染以获得新值。
 
-完整语法可参考 [FormatJS ICU 文档](https://formatjs.github.io/docs/core-concepts/icu-syntax/)。
+完整语法可参考 [ICU 文档](../icu-syntax/)。
 
-## 格式化前查看模板
-
-```tsx
-import createIntl from "create-intl";
-
-const intl = createIntl({ locale: "en", messages: { search: "Search {category}" } });
-intl.getMessage("search"); // "Search {category}"
-intl.formatMessage("search", { category: "books" }); // "Search books"
-intl.getMessage("unknown"); // ""
-```
-
-空译文也会返回空字符串。要区分空译文和缺失的键，请检查原始消息表。
+缺失的键返回键名，空译文保留为空字符串。

@@ -21,6 +21,7 @@ pnpm dev
 
 ```bash
 pnpm typecheck      # 库与文档类型检查
+pnpm bench          # 测量构建产物，取 7 轮吞吐量中位数（请在同一机器、同一 Node 版本下比较）
 pnpm test:coverage  # 单元、React 集成测试及 80% 覆盖率门槛
 pnpm build         # 先构建库，再构建静态文档
 pnpm build:unminified  # 先构建库，再将未压缩的 HTML、JS 和 CSS 输出到 docs/dist-unminified/

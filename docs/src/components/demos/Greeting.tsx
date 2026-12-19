@@ -6,10 +6,10 @@ const intl = createIntl({
 });
 
 function Greeting() {
-  const { locale } = useIntl();
+  const local = useIntl();
   return (
     <p>
-      {intl("hello", { name: "Alex" })} ({locale})
+      {local("hello", { name: "Alex" })} ({local.getLocale()})
     </p>
   );
 }

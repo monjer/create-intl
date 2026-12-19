@@ -3,17 +3,21 @@ title: createIntl
 description: Create a standalone internationalization instance that centralizes locale, messages and error handling.
 ---
 
+import Example from "../../../../components/Example.astro";
+import MessageErrors from "../../../../components/demos/MessageErrors";
+import MessageErrorsSource from "../../../../components/demos/MessageErrors.tsx?raw";
+
 ## Import
 
 ```tsx
-import createIntl, { type IntlOptions, type IntlInstance } from "create-intl";
+import createIntl, { type IntlConfig, type IntlInstance } from "create-intl";
 // Also available: import { createIntl } from 'create-intl'
 ```
 
 ## Configuration
 
 ```ts
-createIntl(options?: IntlOptions): IntlInstance
+createIntl(options?: IntlConfig): IntlInstance
 ```
 
 ```tsx
@@ -28,16 +32,19 @@ const intl = createIntl({
 });
 ```
 
-`IntlOptions` fields (all optional):
+`IntlConfig` fields (all optional):
 
-| Option          | Type                     | Default             | Description                                            |
-| --------------- | ------------------------ | ------------------- | ------------------------------------------------------ |
-| `locale`        | `string`                 | `en`                | A valid BCP 47 language tag                            |
-| `defaultLocale` | `string`                 | `en`                | FormatJS default locale; no fallback catalog is loaded |
-| `messages`      | `Record<string, string>` | `{}`                | An empty string is a valid translation                 |
-| `formats`       | `IntlConfig["formats"]`  | none                | Named FormatJS date, time and number formats           |
-| `timeZone`      | `string`                 | runtime timezone    | Timezone for FormatJS date formatting                  |
-| `onError`       | `IntlErrorHandler`       | logs the error code | Formatting error handler                               |
+| Option                    | Type                                    | Default             | Description                                                                                                       |
+| ------------------------- | --------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `locale`                  | `string`                                | `en`                | A valid BCP 47 language tag                                                                                       |
+| `defaultLocale`           | `string`                                | `en`                | The default locale; no fallback catalog is loaded                                                                 |
+| `messages`                | `Record<string, string>`                | `{}`                | An empty string is a valid translation                                                                            |
+| `fallbackOnEmptyString`   | `boolean`                               | `false`             | When enabled, intl(), formatMessage() and html() return the key and report MISSING_MESSAGE for empty translations |
+| `formats`                 | `IntlConfig["formats"]`                 | none                | Named date, time and number formats                                                                               |
+| `timeZone`                | `string`                                | runtime timezone    | Timezone for date formatting                                                                                      |
+| `textComponent`           | `ElementType`                           | `Fragment`          | Wrapper for rendered messages                                                                                     |
+| `defaultRichTextElements` | `IntlConfig["defaultRichTextElements"]` | none                | Default callbacks for rich text tags                                                                              |
+| `onError`                 | `IntlErrorHandler`                      | logs the error code | Formatting error handler                                                                                          |
 
 `IntlErrorHandler` is `(error: IntlError) => void`. An `IntlError` has a required `code: IntlErrorCode` and `message: string`, plus optional `key?: string` and `originalError?: Error` (see [Error codes](#error-codes)).
 
@@ -52,7 +59,6 @@ const intl = createIntl({
   locale: "en",
   formats: {
     date: { short: { year: "numeric", month: "2-digit", day: "2-digit" } },
-    time: { hm: { hour: "2-digit", minute: "2-digit", hour12: false } },
     number: { money: { style: "currency", currency: "USD" } },
   },
 });
@@ -72,47 +78,31 @@ intl.date(new Date("2026-06-18T23:00:00Z"), { dateStyle: "long" });
 
 The returned [IntlInstance](../types/#intlinstance) is callable and exposes these methods.
 
-- [Messages, dates, numbers, strings and rich text](../formatting/)
-- [`intl.setLocale()` Change the locale and notify mounted components.](../set-locale/)
+- [Messages, dates, numbers, strings and rich text](../overview/#formatting)
+- [`intl.setLocale()` Change the locale for subsequent calls.](../set-locale/)
 - [`intl.getLocale()` Read the active locale tag.](../get-locale/)
-- [`intl.setMessages()` Replace the entire message catalog and notify mounted components.](../set-messages/)
+- [`intl.set()`](../set/) · [`intl.addMessages()`](../add-messages/) · [`intl.getMessages()`](../get-messages/)
+- [`intl.Provider` for local overrides](../provider/)
+- [`intl.setMessages()` Replace the entire message catalog for subsequent calls.](../set-messages/)
 - [`intl.getMessage()` Read the raw ICU template by message ID.](../get-message/)
 - [`intl.onError()` Replace the error handler for this instance.](../on-error/)
-- [`intl.getErrorHandler()` Read the active error handler.](../get-error-handler/)
-- [`intl.withProvider()` Provide context to components.](../provider/)
+- [`intl.withProvider()` Provide context to components.](../with-provider/)
 
-### Runtime switching
+## Update a receipt outside React
 
-`setLocale()` and `setMessages()` notify every mounted instance component. Use `useState` to keep the instance reference stable instead of recreating it on each render:
+Use `set` to change multiple settings together. Omitted fields are retained. For a reactive checkout see [useIntl](../use-intl/).
 
-```tsx
-import { useState } from "react";
+```ts
 import createIntl from "create-intl";
 
-const catalog = {
-  en: { hello: "Hello, {name}" },
-  "zh-CN": { hello: "你好，{name}" },
-} as const;
-
-type Locale = keyof typeof catalog;
-
-export function Greeting() {
-  const [intl] = useState(() => createIntl({ locale: "en", messages: catalog.en }));
-  const [locale, setLocale] = useState<Locale>("en");
-
-  function switchTo(next: Locale) {
-    intl.setMessages(catalog[next]);
-    intl.setLocale(next);
-    setLocale(next);
-  }
-
-  return (
-    <>
-      <button onClick={() => switchTo(locale === "en" ? "zh-CN" : "en")}>Switch language</button>
-      {intl("hello", { name: "Alex" })}
-    </>
-  );
-}
+const receipt = createIntl({
+  locale: "en",
+  messages: { paid: "Payment received" },
+});
+const original = receipt.formatMessage("paid");
+receipt.set({ locale: "zh-CN", messages: { paid: "已收到付款" } });
+const translated = receipt.formatMessage("paid");
+console.log(original, translated);
 ```
 
 ## Error codes
@@ -121,36 +111,10 @@ export function Greeting() {
 
 An error object has `code` and `message` plus optional `key` and `originalError`. The default logger prints only the code, never interpolation values or message content.
 
-### Error handling example
+See [error handling](../../guides/errors/) for fallbacks and reporting.
 
-Report only the code and key so translation content and user interpolation never reach your logging system:
+## Choose a message ID to inspect error codes
 
-```tsx
-import * as Sentry from "@sentry/react";
-
-const intl = createIntl({
-  onError(error) {
-    Sentry.captureMessage(`create-intl:${error.code}`, {
-      level: "warning",
-      extra: { key: error.key },
-    });
-  },
-});
-```
-
-Log the full object in development to locate ICU syntax issues:
-
-```tsx
-const intl = createIntl({
-  onError(error) {
-    if (process.env.NODE_ENV !== "production") console.error(error);
-  },
-});
-```
-
-You can also replace the handler at runtime, for example to route to a different reporting channel:
-
-```tsx
-intl.onError((error) => reportToLogger(error.code, error.key));
-const current = intl.getErrorHandler();
-```
+<Example source={MessageErrorsSource}>
+  <MessageErrors client:load />
+</Example>

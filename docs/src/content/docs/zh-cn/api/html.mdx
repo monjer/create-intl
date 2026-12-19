@@ -3,6 +3,10 @@ title: intl.html()
 description: 渲染含允许的 HTML 标签和 React 元素占位符的消息。
 ---
 
+import Example from "../../../../components/Example.astro";
+import WelcomeBack from "../../../../components/demos/WelcomeBack";
+import WelcomeBackSource from "../../../../components/demos/WelcomeBack.tsx?raw";
+
 ## 签名与参数
 
 ```ts
@@ -41,17 +45,24 @@ intl.html("action", {
 把交互组件作为 ICU 变量插入完整句子，占位符命名保持语义化：
 
 ```tsx
+import createIntl from "create-intl";
+
 const intl = createIntl({
   messages: {
+    welcome: "Welcome, {name}",
     confirm: "确定要删除 {itemName} 吗？{cancelButton} {confirmButton}",
   },
 });
 
-intl.html("confirm", {
-  itemName: "草稿",
-  cancelButton: <button onClick={onCancel}>取消</button>,
-  confirmButton: <button onClick={onConfirm}>删除</button>,
-});
+type Actions = { onCancel: () => void; onConfirm: () => void };
+
+export function DeleteDraft({ onCancel, onConfirm }: Actions) {
+  return intl.html("confirm", {
+    itemName: "草稿",
+    cancelButton: <button onClick={onCancel}>取消</button>,
+    confirmButton: <button onClick={onConfirm}>删除</button>,
+  });
+}
 ```
 
 React 元素保留自身事件与属性，译者可以自由调整句中组件的位置。不要把 React 元素放进 HTML 属性。
@@ -68,3 +79,9 @@ intl.html("welcome", { name: "<img src=x onerror=alert(1)>" });
 需要格式化标签时写入翻译模板，需要交互时传入 React 元素。
 
 可从 `create-intl` 导入 `InterpolationValue` 类型。
+
+## 输入姓名查看加粗效果
+
+<Example source={WelcomeBackSource}>
+  <WelcomeBack client:load />
+</Example>

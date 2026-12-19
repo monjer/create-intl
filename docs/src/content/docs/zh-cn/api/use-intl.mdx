@@ -1,191 +1,90 @@
 ---
 title: useIntl()
-description: 在 React 组件中订阅最近的国际化上下文。
+description: 在 React 组件中读取最近的国际化上下文。
 ---
+
+import Example from "../../../../components/Example.astro";
+import SwitchLanguage from "../../../../components/demos/SwitchLanguage";
+import SwitchLanguageSource from "../../../../components/demos/SwitchLanguage.tsx?raw";
 
 ## 签名与返回值
 
 ```ts
-useIntl(): IntlShape<ReactNode>
+useIntl(): IntlInstance
 ```
 
-从 `create-intl` 导入，在包装后的组件或其子组件内调用。它读取最近的实例，返回 `locale`、`formatMessage`、`formatDate` 和 `formatNumber` 等字段，并在配置变化时更新组件。缺少上下文时会抛出错误。
+在组件中调用 `useIntl()` 获取最近的 `intl.Provider` 或 `withProvider` 提供的实例。没有 Provider 时会抛出错误。用 `intl("title")` 渲染 JSX，用 `intl.formatMessage("title")` 获取字符串。
 
-## 让已有组件跟随语言切换
+## 结算页切换语言
+
+在模块顶层创建基础实例，用 React 状态保存所选语言，把语言和对应消息表一起传给 `<checkoutIntl.Provider>`。在组件或自定义 Hook 顶层调用 `useIntl()` 读取最近的上下文。
+
+```tsx
+import { useState } from "react";
+import createIntl, { useIntl } from "create-intl";
+
+const checkoutIntl = createIntl({
+  formats: { number: { usd: { style: "currency", currency: "USD" } } },
+});
+const catalogs = {
+  en: { total: "Order total", dueToday: "Due today" },
+  "zh-CN": { total: "订单合计", dueToday: "今日应付" },
+};
+
+function Checkout({ amount }: { amount: number }) {
+  const intl = useIntl();
+  return (
+    <section lang={intl.getLocale()}>
+      <h2>{intl("total")}</h2>
+      <dl>
+        <dt>{intl("dueToday")}</dt>
+        <dd>{intl.number(amount, { format: "usd" })}</dd>
+      </dl>
+    </section>
+  );
+}
+
+export default function App() {
+  const [locale, setLocale] = useState<keyof typeof catalogs>("en");
+  return (
+    <checkoutIntl.Provider locale={locale} messages={catalogs[locale]}>
+      <button type="button" onClick={() => setLocale(locale === "en" ? "zh-CN" : "en")}>
+        English / 中文
+      </button>
+      <Checkout amount={49.95} />
+    </checkoutIntl.Provider>
+  );
+}
+```
+
+## 在自定义 Hook 里生成按钮标签
+
+在提供 remove 译文的 Provider 下渲染按钮。Hook 在渲染阶段调用，点击时只执行删除操作。
 
 ```tsx
 import createIntl, { useIntl } from "create-intl";
 
-const messages = {
-  en: { title: "Orders", total: "Total" },
-  "zh-CN": { title: "订单", total: "合计" },
-};
+const app = createIntl({ messages: { remove: "Remove {file}" } });
 
-function OrderTitle() {
-  const { formatMessage } = useIntl();
-  return <h1>{formatMessage({ id: "title" })}</h1>;
+function useRemoveLabel(file: string) {
+  const intl = useIntl();
+  return intl.formatMessage("remove", { file });
 }
 
-const intl = createIntl({ locale: "en", messages: messages.en });
-
-function App() {
-  function toggleLanguage() {
-    const next = intl.getLocale() === "en" ? "zh-CN" : "en";
-    intl.setMessages(messages[next]);
-    intl.setLocale(next);
-  }
-
+function RemoveButton({ file, remove }: { file: string; remove: () => void }) {
+  const label = useRemoveLabel(file);
   return (
-    <>
-      <button onClick={toggleLanguage}>English / 中文</button>
-      <OrderTitle />
-      <p>
-        {intl("total")} {intl.number(1280.5)}
-      </p>
-    </>
+    <button aria-label={label} onClick={remove}>
+      ×
+    </button>
   );
 }
 
-export default intl.withProvider()(App);
+export default app.withProvider()(RemoveButton);
 ```
 
-点击按钮后，标题从 Orders 变为“订单”，合计标签也随之切换。两个组件使用同一个实例。
+## 切换语言并读取最近的 Provider
 
-## 在同一页预览两种语言
-
-复用上面的 `OrderTitle`。每个区域使用独立实例，更新其中一个实例只影响对应区域。
-
-```tsx
-const original = createIntl({ locale: "en", messages: messages.en });
-const preview = createIntl({ locale: "zh-CN", messages: messages["zh-CN"] });
-
-const OriginalTitle = original.withProvider()(OrderTitle);
-const PreviewTitle = preview.withProvider()(OrderTitle);
-
-export function Preview() {
-  return (
-    <>
-      <OriginalTitle />
-      <PreviewTitle />
-    </>
-  );
-}
-```
-
-嵌套时，读取上下文的组件使用最近一层 `withProvider` 提供的实例。即使在 `PreviewTitle` 内，`original("title")` 仍显示 Orders。
-
-## 格式化方法
-
-以下示例中的 `fmt` 是组件内调用 `const fmt = useIntl()` 得到的 FormatJS 对象。实例的 `intl.formatMessage("title")` 接收字符串，这里的同名方法接收消息描述对象。
-
-## formatMessage()
-
-用消息描述对象查找译文，可传第二个参数插值。普通消息返回字符串，富文本可返回 React 节点或节点数组。
-
-```ts
-fmt.formatMessage({ id: "title", defaultMessage: "Orders" });
-```
-
-## $t()
-
-formatMessage 的别名，参数和返回值相同。
-
-```ts
-fmt.$t({ id: "title" });
-```
-
-## formatDate()
-
-将日期或时间戳格式化为日期字符串。
-
-```ts
-fmt.formatDate(new Date(), { year: "numeric" });
-```
-
-## formatTime()
-
-按当前语言生成时间字符串。
-
-```ts
-fmt.formatTime(new Date(), { hour: "numeric" });
-```
-
-## formatDateTimeRange()
-
-传入起止时间，返回日期范围字符串。
-
-```ts
-fmt.formatDateTimeRange(new Date(0), new Date(86400000));
-```
-
-## formatDateToParts()
-
-返回日期片段数组，可分别渲染年月日。
-
-```ts
-fmt.formatDateToParts(new Date());
-```
-
-## formatTimeToParts()
-
-返回时间片段数组，保留本地化分隔符。
-
-```ts
-fmt.formatTimeToParts(new Date());
-```
-
-## formatRelativeTime()
-
-用有符号的数值和单位生成相对时间字符串。
-
-```ts
-fmt.formatRelativeTime(-2, "day");
-```
-
-## formatNumber()
-
-将数值格式化为本地化字符串。
-
-```ts
-fmt.formatNumber(0.25, { style: "percent" });
-```
-
-## formatNumberToParts()
-
-返回数字片段数组，可分别处理整数、分隔符和小数。
-
-```ts
-fmt.formatNumberToParts(1234.5);
-```
-
-## formatPlural()
-
-返回当前语言的复数类别，如 `one` 或 `other`。
-
-```ts
-fmt.formatPlural(2);
-```
-
-## formatList()
-
-按当地习惯连接列表。字符串列表返回字符串，含节点时可返回节点或数组。
-
-```ts
-fmt.formatList(["A", "B"], { type: "conjunction" });
-```
-
-## formatListToParts()
-
-返回区分列表项和连接文本的片段数组。
-
-```ts
-fmt.formatListToParts(["A", "B"]);
-```
-
-## formatDisplayName()
-
-按指定类别查询代码的本地化名称，可能返回 `undefined`。
-
-```ts
-fmt.formatDisplayName("JP", { type: "region" });
-```
+<Example source={SwitchLanguageSource}>
+  <SwitchLanguage client:load />
+</Example>

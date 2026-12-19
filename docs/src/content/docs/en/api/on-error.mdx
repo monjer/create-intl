@@ -3,6 +3,10 @@ title: intl.onError()
 description: Replace the error handler for this instance.
 ---
 
+import Example from "../../../../components/Example.astro";
+import MissingTranslations from "../../../../components/demos/MissingTranslations";
+import MissingTranslationsSource from "../../../../components/demos/MissingTranslations.tsx?raw";
+
 ## Signature and behavior
 
 ```ts
@@ -21,3 +25,9 @@ intl.onError(({ code }) => console.warn(code));
 intl.setMessages({});
 intl.formatMessage("missing"); // MISSING_MESSAGE
 ```
+
+## Find missing translations
+
+<Example source={MissingTranslationsSource}>
+  <MissingTranslations client:load />
+</Example>

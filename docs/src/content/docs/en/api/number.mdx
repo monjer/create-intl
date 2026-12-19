@@ -3,16 +3,20 @@ title: intl.number()
 description: Display a number, currency amount, percentage or measurement in the current locale.
 ---
 
+import Example from "../../../../components/Example.astro";
+import Price from "../../../../components/demos/Price";
+import PriceSource from "../../../../components/demos/Price.tsx?raw";
+
 ## Signature and parameters
 
 ```ts
 intl.number(value: number, options?: NumberOptions): ReactElement
 ```
 
-| Parameter | Type            | Required | Description                               |
-| --------- | --------------- | -------- | ----------------------------------------- |
-| `value`   | `number`        | yes      | The number to format                      |
-| `options` | `NumberOptions` | no       | FormatJS number options and named formats |
+| Parameter | Type            | Required | Description                      |
+| --------- | --------------- | -------- | -------------------------------- |
+| `value`   | `number`        | yes      | The number to format             |
+| `options` | `NumberOptions` | no       | number options and named formats |
 
 ## Usage
 
@@ -23,7 +27,7 @@ intl.number(12000, { notation: "compact" });
 intl.number(42, { minimumFractionDigits: 2 });
 ```
 
-FormatJS number options and named formats are supported. Locale data and unit support depend on the runtime's `Intl` implementation; no polyfill is loaded automatically.
+number options and named formats are supported. Locale data and unit support depend on the runtime's `Intl` implementation; no polyfill is loaded automatically.
 
 Compact notation, units, currency-code display and rounding modes:
 
@@ -38,6 +42,34 @@ intl.number(1234.5, {
 intl.number(1.239, { maximumFractionDigits: 2, roundingMode: "floor" }); // 1.23
 ```
 
-The returned React element re-renders in the new locale after `intl.setLocale()`.
+Changing the instance does not trigger a render. Update React state to refresh the UI.
 
 Import the `NumberOptions` type from `create-intl`.
+
+## Style a refund on a statement
+
+Inline options override the named format. The callback receives the formatted string and returns an element or null. Unknown names report `FORMAT_ERROR` during rendering and fall back to `String(value)`.
+
+```tsx
+import createIntl, { type NumberOptions } from "create-intl";
+
+const intl = createIntl({
+  locale: "en-US",
+  formats: { number: { money: { style: "currency", currency: "USD" } } },
+});
+
+export function Refund({ cents }: { cents: number }) {
+  const options: NumberOptions = {
+    format: "money",
+    currency: "EUR",
+    children: (text) => <strong className="refund">{text}</strong>,
+  };
+  return intl.number(-cents / 100, options);
+}
+```
+
+## Compare currency and percentage formats
+
+<Example source={PriceSource}>
+  <Price client:load />
+</Example>

@@ -1,0 +1,126 @@
+---
+title: ICU 消息格式
+description: 对照 ICU 消息模板、传入值和 create-intl 的实际输出。
+---
+
+import Example from "../../../../components/Example.astro";
+import InvoiceSubject from "../../../../components/demos/InvoiceSubject";
+import InvoiceSubjectSource from "../../../../components/demos/InvoiceSubject.tsx?raw";
+import RevenueChange from "../../../../components/demos/RevenueChange";
+import RevenueChangeSource from "../../../../components/demos/RevenueChange.tsx?raw";
+import UploadStatus from "../../../../components/demos/UploadStatus";
+import UploadStatusSource from "../../../../components/demos/UploadStatus.tsx?raw";
+import WelcomeMessage from "../../../../components/demos/WelcomeMessage";
+import WelcomeMessageSource from "../../../../components/demos/WelcomeMessage.tsx?raw";
+import DistancePrecision from "../../../../components/demos/DistancePrecision";
+import DistancePrecisionSource from "../../../../components/demos/DistancePrecision.tsx?raw";
+import SessionTime from "../../../../components/demos/SessionTime";
+import SessionTimeSource from "../../../../components/demos/SessionTime.tsx?raw";
+import SaveStatus from "../../../../components/demos/SaveStatus";
+import SaveStatusSource from "../../../../components/demos/SaveStatus.tsx?raw";
+import Photos from "../../../../components/demos/Photos";
+import PhotosSource from "../../../../components/demos/Photos.tsx?raw";
+import GuestList from "../../../../components/demos/GuestList";
+import GuestListSource from "../../../../components/demos/GuestList.tsx?raw";
+import RacePosition from "../../../../components/demos/RacePosition";
+import RacePositionSource from "../../../../components/demos/RacePosition.tsx?raw";
+import Discount from "../../../../components/demos/Discount";
+import DiscountSource from "../../../../components/demos/Discount.tsx?raw";
+import LiteralPlaceholder from "../../../../components/demos/LiteralPlaceholder";
+import LiteralPlaceholderSource from "../../../../components/demos/LiteralPlaceholder.tsx?raw";
+
+## 变量插值
+
+选择客户姓名，观察 `{name}` 如何被替换。所有示例使用 `en-US`，可将每段源码单独保存为 `.tsx` 文件，在安装了 `create-intl` 的 React 项目中渲染默认导出的组件。
+
+<Example source={WelcomeMessageSource}>
+  <WelcomeMessage client:load />
+</Example>
+
+## 数字与精度
+
+`::` 引出格式骨架。选择 2.5，比较可选小数位 `#` 和固定小数位 `0`。选择 2.456 时，两种格式都舍入到 2.46。
+
+<Example source={DistancePrecisionSource}>
+  <DistancePrecision client:load />
+</Example>
+
+显示收入变化时，可以将正负号、紧凑记法和英镑货币格式写在同一个骨架里。
+
+<Example source={RevenueChangeSource}>
+  <RevenueChange client:load />
+</Example>
+
+## 日期与时间
+
+同一个 `Date` 可以同时传给 `date` 和 `time`。示例固定使用 UTC。将 `medium` 换成 `::yyyyMMdd` 可指定年月日字段，显示顺序由语言环境决定。
+
+<Example source={SessionTimeSource}>
+  <SessionTime client:load />
+</Example>
+
+## 条件选择
+
+`select` 按字符串匹配。选择 `unsaved` 时没有同名分支，因此显示必填的 `other` 分支。
+
+<Example source={SaveStatusSource}>
+  <SaveStatus client:load />
+</Example>
+
+## 基数与复数
+
+`plural` 先匹配精确值 `=0`，再按当前语言选择复数类别。英语中 1 命中 `one`，3 命中 `other`。`#` 显示格式化后的数量。
+
+<Example source={PhotosSource}>
+  <Photos client:load />
+</Example>
+
+## 序数
+
+`selectordinal` 按序数规则选择后缀。比较 1、11 和 21，分别得到 `1st`、`11th` 和 `21st`。
+
+<Example source={RacePositionSource}>
+  <RacePosition client:load />
+</Example>
+
+## 扣除当前用户
+
+参会人数包含你自己。`=0` 和 `=1` 匹配原始人数，其余情况按 `offset:1` 减去一人后选择分支。选择 2 时，`#` 显示 1，命中 `one`。
+
+<Example source={GuestListSource}>
+  <GuestList client:load />
+</Example>
+
+## 嵌套条件与复数
+
+先选择上传状态。只有状态为 `complete` 时，才按文件数量选择单数或复数形式。
+
+<Example source={UploadStatusSource}>
+  <UploadStatus client:load />
+</Example>
+
+## 富文本
+
+用 `intl()` 将 `<strong>` 映射到 React 元素。`percent` 将 0.2 显示为 20%。带属性的 HTML 模板见[富文本与组件](../rich-text/)。
+
+<Example source={DiscountSource}>
+  <Discount client:load />
+</Example>
+
+## 引号与转义
+
+用半角单引号包住要原样显示的花括号，中间的 `{field}` 仍会插值。要显示一个半角单引号，写成 `''`。
+
+<Example source={LiteralPlaceholderSource}>
+  <LiteralPlaceholder client:load />
+</Example>
+
+## 账单邮件主题
+
+用命名格式 `usd` 指定币种，让译者决定金额和到期日的顺序。
+
+<Example source={InvoiceSubjectSource}>
+  <InvoiceSubject client:load />
+</Example>
+
+[FormatJS · ICU Message Syntax](https://formatjs.github.io/docs/core-concepts/icu-syntax/)

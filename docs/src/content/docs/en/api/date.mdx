@@ -3,18 +3,22 @@ title: intl.date()
 description: Display a date, a time or both using the current locale and selected time zone.
 ---
 
+import Example from "../../../../components/Example.astro";
+import Order from "../../../../components/demos/Order";
+import OrderSource from "../../../../components/demos/Order.tsx?raw";
+
 ## Signature and parameters
 
 ```ts
 intl.date(value: Date | number, options?: DateOptions): ReactElement
 ```
 
-| Parameter | Type             | Required | Description                                            |
-| --------- | ---------------- | -------- | ------------------------------------------------------ |
-| `value`   | `Date \| number` | yes      | A `Date` or a millisecond timestamp                    |
-| `options` | `DateOptions`    | no       | FormatJS date options and `Intl.DateTimeFormatOptions` |
+| Parameter | Type             | Required | Description                                   |
+| --------- | ---------------- | -------- | --------------------------------------------- |
+| `value`   | `Date \| number` | yes      | A `Date` or a millisecond timestamp           |
+| `options` | `DateOptions`    | no       | date options and `Intl.DateTimeFormatOptions` |
 
-Accepts a `Date` or a millisecond timestamp. Options support FormatJS date formats and `Intl.DateTimeFormatOptions`.
+Accepts a `Date` or a millisecond timestamp. Options support date formats and `Intl.DateTimeFormatOptions`.
 
 ## Usage
 
@@ -41,6 +45,37 @@ intl.date(new Date("2026-06-18T23:00:00Z"), {
 });
 ```
 
-The returned React element re-renders in the new locale after `intl.setLocale()`.
+Changing the instance does not trigger a render. Update React state to refresh the UI.
 
 Import the `DateOptions` type from `create-intl`.
+
+## Render a delivery deadline
+
+A call can override the named zone. `date()` looks up `formats.date`. Use `formats.time` inside an ICU time expression.
+
+```tsx
+import createIntl from "create-intl";
+
+const intl = createIntl({
+  locale: "en-GB",
+  timeZone: "UTC",
+  formats: {
+    date: { deadline: { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/London" } },
+  },
+});
+
+export function Deadline() {
+  const cutoffTime = new Date("2026-06-18T23:00:00Z");
+  return intl.date(cutoffTime, {
+    format: "deadline",
+    timeZone: "Asia/Shanghai",
+    children: (text) => <time dateTime={cutoffTime.toISOString()}>{text}</time>,
+  });
+}
+```
+
+## Compare payment dates across time zones
+
+<Example source={OrderSource}>
+  <Order client:load />
+</Example>

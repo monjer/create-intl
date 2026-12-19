@@ -3,17 +3,18 @@ title: 服务端渲染
 description: 隔离不同请求，并让客户端首次渲染沿用服务端配置。
 ---
 
-## 服务端隔离
+import Example from "../../../../components/Example.astro";
+import ServerOrders from "../../../../components/demos/ServerOrders";
+import ServerOrdersSource from "../../../../components/demos/ServerOrders.tsx?raw";
 
-不要在服务器上修改模块级共享实例。每个请求创建独立实例，客户端使用相同的初始语言和消息，以保持服务端输出与 hydration 一致。
+## 让服务端和浏览器使用相同的初始语言
 
-```tsx
-import createIntl from "create-intl";
+每次渲染都从 `initialLocale` 对应的消息表创建独立实例，避免不同请求共享可变配置。动态站点可从请求中确定语言，再将它作为属性传给组件。
 
-export function renderTitle(locale: string, messages: Record<string, string>) {
-  const intl = createIntl({ locale, messages, timeZone: "UTC" });
-  return <h1>{intl("title")}</h1>;
-}
-```
+<Example source={ServerOrdersSource}>
+  <ServerOrders client:load initialLocale="en" />
+</Example>
 
-每个请求分别调用这个函数。通过框架把相同的语言、消息表和时区传给客户端，等首次水合完成后再应用浏览器偏好。
+## 验证水合
+
+本站由 Astro 在构建时预渲染。查看网页源代码可以找到 Orders。Astro 将相同的 `initialLocale="en"` 传给浏览器，使用 `client:load` 水合组件。点击按钮切换为中文，验证 React 已接管交互。

@@ -3,18 +3,22 @@ title: intl.date()
 description: 按当前语言和指定时区显示日期、时间或两者。
 ---
 
+import Example from "../../../../components/Example.astro";
+import Order from "../../../../components/demos/Order";
+import OrderSource from "../../../../components/demos/Order.tsx?raw";
+
 ## 签名与参数
 
 ```ts
 intl.date(value: Date | number, options?: DateOptions): ReactElement
 ```
 
-| 参数      | 类型             | 必填 | 说明                                             |
-| --------- | ---------------- | ---- | ------------------------------------------------ |
-| `value`   | `Date \| number` | 是   | `Date` 对象或毫秒时间戳                          |
-| `options` | `DateOptions`    | 否   | FormatJS 日期选项与 `Intl.DateTimeFormatOptions` |
+| 参数      | 类型             | 必填 | 说明                                    |
+| --------- | ---------------- | ---- | --------------------------------------- |
+| `value`   | `Date \| number` | 是   | `Date` 对象或毫秒时间戳                 |
+| `options` | `DateOptions`    | 否   | 日期选项与 `Intl.DateTimeFormatOptions` |
 
-接受 `Date` 或毫秒时间戳，选项支持 FormatJS 日期格式与 `Intl.DateTimeFormatOptions`。
+接受 `Date` 或毫秒时间戳，选项支持 日期格式与 `Intl.DateTimeFormatOptions`。
 
 ## 用法
 
@@ -41,6 +45,37 @@ intl.date(new Date("2026-06-18T23:00:00Z"), {
 });
 ```
 
-返回的 React 元素会在调用 `intl.setLocale()` 后按新语言重新渲染。
+修改实例不会触发渲染。请通过 React 状态刷新界面。
 
 可从 `create-intl` 导入 `DateOptions` 类型。
+
+## 显示配送截止时间
+
+单次调用可以覆盖命名格式中的时区。`date()` 查找 `formats.date`，ICU 时间表达式使用 `formats.time`。
+
+```tsx
+import createIntl from "create-intl";
+
+const intl = createIntl({
+  locale: "en-GB",
+  timeZone: "UTC",
+  formats: {
+    date: { deadline: { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/London" } },
+  },
+});
+
+export function Deadline() {
+  const cutoffTime = new Date("2026-06-18T23:00:00Z");
+  return intl.date(cutoffTime, {
+    format: "deadline",
+    timeZone: "Asia/Shanghai",
+    children: (text) => <time dateTime={cutoffTime.toISOString()}>{text}</time>,
+  });
+}
+```
+
+## 切换时区查看付款日期
+
+<Example source={OrderSource}>
+  <Order client:load />
+</Example>

@@ -1,0 +1,22 @@
+---
+title: intl.set()
+description: Update several instance settings together.
+---
+
+import Example from "../../../../components/Example.astro";
+import UpdateSettings from "../../../../components/demos/UpdateSettings";
+import UpdateSettingsSource from "../../../../components/demos/UpdateSettings.tsx?raw";
+
+## Signature and behavior
+
+```ts
+intl.set(options: IntlConfig): void
+```
+
+Pass a partial set of [`IntlConfig`](../types/#intlconfig). Omitted settings stay unchanged. Supplying `messages` replaces the entire catalog. If locale or message validation fails, none of the changes apply. Update React state to trigger a render after changing the instance.
+
+## Example
+
+<Example source={UpdateSettingsSource}>
+  <UpdateSettings client:load />
+</Example>

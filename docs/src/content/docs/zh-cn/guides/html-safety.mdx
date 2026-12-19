@@ -3,17 +3,17 @@ title: HTML 标签与安全限制
 description: 了解 intl.html() 如何处理标签、链接和用户输入。
 ---
 
+import Example from "../../../../components/Example.astro";
+import SafeGreeting from "../../../../components/demos/SafeGreeting";
+import SafeGreetingSource from "../../../../components/demos/SafeGreeting.tsx?raw";
+
 ## 输入边界
 
 字符串插值会作为文本处理。例如传入 `<img>`，页面显示这段文字，不会创建图片元素：
 
-```tsx
-import createIntl from "create-intl";
-
-const intl = createIntl({ messages: { welcome: "欢迎，{name}" } });
-intl.html("welcome", { name: "<img src=x onerror=alert(1)>" });
-// 页面显示文字 "欢迎，<img src=x onerror=alert(1)>"
-```
+<Example source={SafeGreetingSource}>
+  <SafeGreeting client:load />
+</Example>
 
 翻译中的 HTML 采用允许列表：保留常用语义标签以及 `class`、`title`、`lang`、`dir`、`aria-label`。链接允许相对地址与 HTTP、HTTPS、mailto、tel 协议；新窗口链接补充 `noopener noreferrer`。
 
