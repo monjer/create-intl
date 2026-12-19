@@ -12,8 +12,17 @@ const navigation = getNavigation(locale);
 
 <nav class="sidebar-nav" aria-label={t(locale, "docs.sidebarLabel")}>
   {navigation.map((group) => (
-    <details open>
+    <details open data-storage-key={`create-intl:sidebar:${group.items[0].slug}`}>
       <summary>
+        <!-- Restore before the browser parses the label and links. -->
+        <script is:inline>
+          try {
+            const group = document.currentScript.closest("details");
+            group.open = sessionStorage.getItem(group.dataset.storageKey) !== "collapsed";
+          } catch {
+            // Keep the default state when browser storage is disabled.
+          }
+        </script>
         {group.label}
         <ChevronDown size={15} aria-hidden="true" />
       </summary>
@@ -34,6 +43,26 @@ const navigation = getNavigation(locale);
 </nav>
 
 <script>
+  const groups = document.querySelectorAll<HTMLDetailsElement>(".sidebar-nav > details");
+  for (const group of groups) {
+    const key = group.dataset.storageKey;
+    if (!key) continue;
+
+    group.addEventListener("toggle", () => {
+      for (const other of groups) {
+        if (other.dataset.storageKey === key && other.open !== group.open) {
+          other.open = group.open;
+        }
+      }
+      try {
+        if (group.open) sessionStorage.removeItem(key);
+        else sessionStorage.setItem(key, "collapsed");
+      } catch {
+        // The menu still works without persistence.
+      }
+    });
+  }
+
   const sidebar = document.querySelector<HTMLElement>(".desktop-sidebar");
   const active = sidebar?.querySelector<HTMLElement>('[aria-current="page"]');
   if (

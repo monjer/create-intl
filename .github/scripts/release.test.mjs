@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -86,4 +87,52 @@ test("release PRs have a recognizable title and stable publishing triggers Pages
   assert.match(pages, /npm view create-intl dist-tags.latest/);
   assert.match(pages, /needs.build.outputs.ready == 'true'/);
   assert.match(readRepo(".github/workflows/ci.yml"), /name: docs-preview/);
+});
+
+test("docs deployment waits for npm latest and fails closed on missing tags or mismatched commits", () => {
+  const script = readRepo(".github/workflows/deploy-docs.yml")
+    .split("id: check")[1]
+    .split("run: |")[1]
+    .split("\n      - uses:")[0];
+  function check(latest, commit = "head", event = "workflow_run") {
+    return spawnSync(
+      "bash",
+      [
+        "-e",
+        "-c",
+        `
+      GITHUB_OUTPUT=$(mktemp)
+      trap 'cat "$GITHUB_OUTPUT"; rm -f "$GITHUB_OUTPUT"' EXIT
+      GITHUB_EVENT_NAME=${event}
+      node() { echo 1.0.0; }
+      values=(${latest})
+      npm() { echo "\${values[0]}"; }
+      sleep() { echo "wait $1"; if (( \${#values[@]} > 1 )); then values=("\${values[@]:1}"); fi; }
+      git() {
+        case "$*" in
+          *refs/tags/v1.0.0*) echo ${commit} ;;
+          "rev-parse HEAD") echo head ;;
+          *) return 1 ;;
+        esac
+      }
+      ${script}
+    `,
+      ],
+      { encoding: "utf8" },
+    );
+  }
+  const early = check("0.1.0 1.0.0");
+  assert.match(early.stdout, /ready=true/);
+  assert.equal(early.stdout.match(/wait 10/g)?.length, 1);
+  const timeout = check("0.1.0");
+  assert.equal(timeout.stdout.match(/wait 10/g)?.length, 30);
+  for (const result of [
+    timeout,
+    check("1.0.0", "other"),
+    check("0.1.0", "head", "workflow_dispatch"),
+  ]) {
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /::error::/);
+    assert.doesNotMatch(result.stdout, /ready=true/);
+  }
 });

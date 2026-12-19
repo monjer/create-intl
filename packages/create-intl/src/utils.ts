@@ -39,9 +39,15 @@ export function resolveConfig(overrides: IntlConfig, baseConfig?: IntlConfig) {
   };
 }
 
+class UnknownFormatError extends RangeError {
+  constructor(readonly key: string) {
+    super("Unknown format");
+  }
+}
+
 export function namedFormat<T>(styles: Record<string, T> | undefined, name?: string) {
   if (!name) return;
-  if (!styles || !Object.hasOwn(styles, name)) throw new RangeError("Unknown format");
+  if (!styles || !Object.hasOwn(styles, name)) throw new UnknownFormatError(name);
   return styles[name];
 }
 
@@ -58,6 +64,6 @@ export function formatValue(value: number | Date, format: () => string, onError:
       message: "Unable to format value",
       originalError: asError(error),
     });
-    return String(value);
+    return error instanceof UnknownFormatError ? error.key : String(value);
   }
 }
