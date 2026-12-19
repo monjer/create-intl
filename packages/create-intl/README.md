@@ -48,6 +48,8 @@ intl.formatMessage("hello", { name: "Alex" });
 
 ## Switch languages at checkout
 
+If a named format is missing, `intl.number()` and `intl.date()` report `FORMAT_ERROR` through `onError` and display the requested format name.
+
 Create the base instance at module scope. Keep the selected locale in React state and pass it with its catalog to `<root.Provider>`. In components and custom Hooks, call `useIntl()` at the top level to read the nearest provider.
 
 ```tsx
