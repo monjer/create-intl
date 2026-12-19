@@ -1,7 +1,7 @@
 {
   "name": "create-intl",
   "license": "MIT",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "Typed internationalization for JavaScript and React with native Intl and ICU messages.",
   "type": "module",
   "main": "./dist/index.cjs",
