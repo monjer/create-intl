@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "dependencies": {
+    "release-please": "17.13.1",
+    "typescript": "5.9.3"
+  }
+}
