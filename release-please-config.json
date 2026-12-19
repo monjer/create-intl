@@ -1,9 +1,18 @@
 {
   "pull-request-title-pattern": "chore(release): publish create-intl v${version}",
   "bootstrap-sha": "56c7845a2e8adb87c55cb7d8a37588a9b0eede6f",
+  "plugins": ["library-policy"],
   "packages": {
     "packages/create-intl": {
       "release-type": "node",
+      "changelog-sections": [
+        { "type": "feat", "section": "Features" },
+        { "type": "fix", "section": "Bug Fixes" },
+        { "type": "perf", "section": "Performance Improvements" },
+        { "type": "refactor", "section": "Code Refactoring" },
+        { "type": "revert", "section": "Reverts" },
+        { "type": "change", "section": "Changes" }
+      ],
       "include-component-in-tag": false,
       "bump-minor-pre-major": false,
       "bump-patch-for-minor-pre-major": false
