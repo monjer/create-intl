@@ -1,7 +1,11 @@
 ---
 title: intl.setLocale()
-description: 切换当前语言并通知已挂载的组件。
+description: 切换当前语言，供后续调用使用。
 ---
+
+import Example from "../../../../components/Example.astro";
+import LocaleSettings from "../../../../components/demos/LocaleSettings";
+import LocaleSettingsSource from "../../../../components/demos/LocaleSettings.tsx?raw";
 
 ## 签名与行为
 
@@ -20,3 +24,9 @@ const intl = createIntl();
 intl.setLocale("zh-CN");
 intl.setMessages({ save: "保存" });
 ```
+
+## 分别切换语言和消息表
+
+<Example source={LocaleSettingsSource}>
+  <LocaleSettings client:load />
+</Example>

@@ -3,6 +3,10 @@ title: intl()
 description: 在 JSX 中渲染 ICU 消息，支持变量、复数和条件分支。
 ---
 
+import Example from "../../../../components/Example.astro";
+import Discount from "../../../../components/demos/Discount";
+import DiscountSource from "../../../../components/demos/Discount.tsx?raw";
+
 ## 签名与参数
 
 ```ts
@@ -17,26 +21,21 @@ intl(key: string, values?: MessageValues): ReactElement
 ## 用法
 
 ```tsx
-intl("hello", { name: "Alex" });
+import createIntl from "create-intl";
+
+const intl = createIntl({ locale: "en", messages: { welcome: "Welcome, {name}!" } });
+
+export function Welcome({ name }: { name: string }) {
+  return <h1>{intl("welcome", { name })}</h1>;
+}
 ```
 
-返回 React 元素，使用当前实例配置。支持 FormatJS 的消息插值与富文本函数。
+返回 React 元素，使用当前实例配置。支持 ICU 消息插值与富文本函数。
 
-ICU 复数、条件与序数直接写在消息表里，调用方式不变：
+复数、条件、序数和标签函数见 [ICU 消息格式](../../guides/icu-syntax/)。带 HTML 属性的模板见 [html](../html/)。
 
-```tsx
-const intl = createIntl({
-  locale: "en",
-  messages: {
-    photos: "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
-    status: "{state, select, saved {Saved} saving {Saving…} other {Unsaved}}",
-    rank: "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
-  },
-});
+## 调整折扣并突出显示百分比
 
-intl("photos", { count: 3 }); // 3 photos
-intl("status", { state: "saved" }); // Saved
-intl("rank", { n: 2 }); // 2nd
-```
-
-可从 `create-intl` 导入 `MessageValues` 类型。
+<Example source={DiscountSource}>
+  <Discount client:load />
+</Example>

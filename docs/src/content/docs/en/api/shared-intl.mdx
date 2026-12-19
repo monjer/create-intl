@@ -34,11 +34,10 @@ Create a fresh instance for every request so locale and messages cannot leak acr
 import { renderToString } from "react-dom/server";
 import createIntl from "create-intl";
 
-export async function renderPage(request: Request) {
-  const locale = detectLocale(request);
-  const intl = createIntl({ locale, messages: await loadMessages(locale) });
-  return renderToString(<App intl={intl} />);
+export function renderPage(locale: string, messages: Record<string, string>) {
+  const local = createIntl({ locale, messages });
+  return renderToString(<h1>{local("title")}</h1>);
 }
 ```
 
-Interactive components should keep an instance stable with `useState(() => createIntl(...))`; see [Switching languages](../../guides/locale-switching/).
+Create the base instance at module scope. Keep the selected locale in React state and pass it with its catalog to `<root.Provider>`. In components and custom Hooks, call `useIntl()` at the top level to read the nearest provider. See [Switching languages](../../guides/locale-switching/).

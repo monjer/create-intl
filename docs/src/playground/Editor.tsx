@@ -40,7 +40,9 @@ export default function Editor({ zh = false }: { zh?: boolean }) {
   const [failed, setFailed] = useState(false);
   const [html, setHtml] = useState("");
   const source = drafts[id];
+
   const update = (value: string) => setDrafts((old) => ({ ...old, [id]: value }));
+
   const title = zh ? "实时预览" : "Live preview";
 
   useEffect(() => {

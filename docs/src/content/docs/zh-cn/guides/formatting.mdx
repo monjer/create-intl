@@ -4,6 +4,8 @@ description: 用 intl.date() 展示同一笔付款在不同时区的日期。
 ---
 
 import Example from "../../../../components/Example.astro";
+import UnixTimestamp from "../../../../components/demos/UnixTimestamp";
+import UnixTimestampSource from "../../../../components/demos/UnixTimestamp.tsx?raw";
 import Order from "../../../../components/demos/Order";
 import OrderSource from "../../../../components/demos/Order.tsx?raw";
 
@@ -21,12 +23,6 @@ import OrderSource from "../../../../components/demos/Order.tsx?raw";
 
 传入 Date 或毫秒数。接口返回秒数时，先乘以 1000。
 
-```tsx
-import createIntl from "create-intl";
-
-const intl = createIntl({ locale: "zh-CN", timeZone: "Asia/Shanghai" });
-const seconds = 1718751600;
-intl.date(seconds * 1000, { dateStyle: "medium", timeStyle: "short" });
-```
-
-订单金额的显示方式见[数字与货币](../numbers/)。
+<Example source={UnixTimestampSource}>
+  <UnixTimestamp client:load />
+</Example>

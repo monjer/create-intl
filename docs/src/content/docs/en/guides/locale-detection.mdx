@@ -3,35 +3,14 @@ title: Browser language
 description: Match browser preferences to supported locales.
 ---
 
-## Detecting the browser language
+import Example from "../../../../components/Example.astro";
+import BrowserLocale from "../../../../components/demos/BrowserLocale";
+import BrowserLocaleSource from "../../../../components/demos/BrowserLocale.tsx?raw";
 
-Normalize `navigator.languages` against your supported locales and fall back to `fallback` when nothing matches:
+## Match browser preferences
 
-```tsx
-import createIntl from "create-intl";
+Read `navigator.languages` after mounting. This app tries an exact match and then a language match for each preference. Choose ja to match ja-JP or fr-FR to fall back to en.
 
-const SUPPORTED = ["en", "zh-CN", "ja-JP"] as const;
-type Locale = (typeof SUPPORTED)[number];
-
-function detectLocale(fallback: Locale = "en"): Locale {
-  if (typeof navigator === "undefined") return fallback;
-  const candidates = navigator.languages ?? [navigator.language];
-  for (const tag of candidates) {
-    const normalized = tag.replace(/_/g, "-");
-    const exact = SUPPORTED.find((l) => l.toLowerCase() === normalized.toLowerCase());
-    if (exact) return exact;
-    const base = normalized.split("-")[0].toLowerCase();
-    const partial = SUPPORTED.find((l) => l.split("-")[0].toLowerCase() === base);
-    if (partial) return partial;
-  }
-  return fallback;
-}
-
-const intl = createIntl({
-  locale: detectLocale(),
-  defaultLocale: "en",
-  messages: {},
-});
-```
-
-`navigator` does not exist during SSR, so parse the `Accept-Language` header on the server and apply the same logic after hydration to avoid a locale mismatch between server and client.
+<Example source={BrowserLocaleSource}>
+  <BrowserLocale client:load />
+</Example>

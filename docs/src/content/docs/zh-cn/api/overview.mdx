@@ -1,0 +1,48 @@
+---
+title: API 概览
+description: 按用途查找实例方法、React 接口和公开类型。
+---
+
+## 实例与配置
+
+- [`createIntl`](../create-intl/) 创建独立的国际化实例，集中管理语言、消息与错误处理。
+- [`intl`](../shared-intl/) 包提供的共享 IntlInstance，适用于单个浏览器应用。
+- [`intl.set()`](../set/) 一次更新多项实例配置。
+- [`intl.setLocale()`](../set-locale/) 切换当前语言，供后续调用使用。
+- [`intl.getLocale()`](../get-locale/) 读取实例当前使用的语言标签。
+- [`intl.onError()`](../on-error/) 替换当前实例的错误处理函数。
+
+## 格式化
+
+- [`intl()`](../intl/) 在 JSX 中渲染 ICU 消息，支持变量、复数和条件分支。
+- [`intl.formatMessage()`](../format-message/) 获取纯文本字符串，用于占位符、无障碍标签或日志。
+- [`intl.date()`](../date/) 按当前语言和指定时区显示日期、时间或两者。
+- [`intl.number()`](../number/) 按当前语言显示数字、金额、百分比或带单位的数值。
+- [`intl.html()`](../html/) 渲染含允许的 HTML 标签和 React 元素占位符的消息。
+
+## 消息表
+
+- [`intl.setMessages()`](../set-messages/) 替换整张消息表。
+- [`intl.addMessages()`](../add-messages/) 将新译文合并到当前消息表。
+- [`intl.getMessages()`](../get-messages/) 读取当前消息表的只读快照。
+- [`intl.getMessage()`](../get-message/) 按消息 ID 读取未经格式化的 ICU 模板。
+
+## React
+
+- [`intl.Provider`](../provider/) 为 React 子树单独设置语言和消息表。
+- [`intl.withProvider()`](../with-provider/) 为组件添加当前实例的上下文。
+- [`useIntl()`](../use-intl/) 在 React 组件中读取最近的国际化上下文。
+
+## TypeScript
+
+[公开类型](../types/)
+
+- [`IntlInstance`](../types/#intlinstance)
+- [`IntlConfig`](../types/#intlconfig)
+- [`MessageValues`](../types/#messagevalues)
+- [`InterpolationValue`](../types/#interpolationvalue)
+- [`DateOptions`](../types/#dateoptions)
+- [`NumberOptions`](../types/#numberoptions)
+- [`IntlErrorHandler`](../types/#intlerrorhandler)
+- [`IntlError`](../types/#intlerror)
+- [`IntlErrorCode`](../types/#intlerrorcode)

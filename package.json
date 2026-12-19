@@ -10,6 +10,7 @@
     "dev": "pnpm --filter create-intl build && pnpm --filter @create-intl/docs dev",
     "build": "pnpm --filter create-intl build && pnpm --filter @create-intl/docs build",
     "build:unminified": "pnpm --filter create-intl build && pnpm --filter @create-intl/docs build:unminified",
+    "bench": "pnpm --filter create-intl bench",
     "test": "pnpm --filter create-intl test",
     "test:coverage": "pnpm --filter create-intl test:coverage",
     "typecheck": "pnpm --filter create-intl typecheck && pnpm --filter create-intl build && pnpm --filter @create-intl/docs check",

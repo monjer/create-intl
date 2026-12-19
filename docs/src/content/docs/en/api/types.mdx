@@ -6,7 +6,7 @@ description: Use import type to import these types from create-intl.
 ```ts
 import type {
   IntlInstance,
-  IntlOptions,
+  IntlConfig,
   MessageValues,
   InterpolationValue,
   DateOptions,
@@ -17,7 +17,7 @@ import type {
 } from "create-intl";
 ```
 
-The component references and `IntlConfig` below come from `react-intl`. React supplies `ComponentProps` and `ReactElement`.
+These examples abbreviate the option types. Import the full types from the package root.
 
 ## IntlInstance
 
@@ -27,17 +27,24 @@ Callable instance with [all instance methods](../create-intl/).
 type IntlInstance = ReturnType<typeof createIntl>;
 ```
 
-## IntlOptions
+## IntlConfig
 
 Optional creation settings. See [fields and defaults](../create-intl/).
 
 ```ts
-type IntlOptions = {
+type IntlConfig = {
   locale?: string;
   defaultLocale?: string;
+  fallbackOnEmptyString?: boolean;
   messages?: Record<string, string>;
-  formats?: IntlConfig["formats"];
+  formats?: {
+    number?: Record<string, Intl.NumberFormatOptions>;
+    date?: Record<string, Intl.DateTimeFormatOptions>;
+    time?: Record<string, Intl.DateTimeFormatOptions>;
+  };
   timeZone?: string;
+  textComponent?: ElementType;
+  defaultRichTextElements?: Record<string, FormatXMLElementFn<ReactNode>>;
   onError?: IntlErrorHandler;
 };
 ```
@@ -47,7 +54,8 @@ type IntlOptions = {
 ICU values for [intl()](../intl/), including functions for rich text tags.
 
 ```ts
-type MessageValues = ComponentProps<typeof FormattedMessage>["values"];
+type MessageValues =
+  Record<string, PrimitiveType | ReactNode | FormatXMLElementFn<ReactNode>> | undefined;
 ```
 
 ## InterpolationValue
@@ -63,7 +71,10 @@ type InterpolationValue = string | number | Date | ReactElement;
 Date, time and zone options for [intl.date()](../date/).
 
 ```ts
-type DateOptions = Omit<ComponentProps<typeof FormattedDate>, "value"> & Intl.DateTimeFormatOptions;
+type DateOptions = Intl.DateTimeFormatOptions & {
+  format?: string;
+  children?: (value: string) => ReactElement | null;
+};
 ```
 
 ## NumberOptions
@@ -71,7 +82,10 @@ type DateOptions = Omit<ComponentProps<typeof FormattedDate>, "value"> & Intl.Da
 Options for [intl.number()](../number/). Pass the value separately.
 
 ```ts
-type NumberOptions = Omit<ComponentProps<typeof FormattedNumber>, "value">;
+type NumberOptions = Intl.NumberFormatOptions & {
+  format?: string;
+  children?: (value: string) => ReactElement | null;
+};
 ```
 
 ## IntlErrorHandler

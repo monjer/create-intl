@@ -3,6 +3,10 @@ title: intl.formatMessage()
 description: 获取纯文本字符串，用于占位符、无障碍标签或日志。
 ---
 
+import Example from "../../../../components/Example.astro";
+import WelcomeMessage from "../../../../components/demos/WelcomeMessage";
+import WelcomeMessageSource from "../../../../components/demos/WelcomeMessage.tsx?raw";
+
 ## 签名与参数
 
 ```ts
@@ -36,3 +40,11 @@ function Search({ intl }: { intl: IntlInstance }) {
   return <input placeholder={intl.formatMessage("search")} />;
 }
 ```
+
+金额和日期的组合用法见 [ICU 消息格式](../../guides/icu-syntax/)。
+
+## 选择收件人并生成问候语
+
+<Example source={WelcomeMessageSource}>
+  <WelcomeMessage client:load />
+</Example>

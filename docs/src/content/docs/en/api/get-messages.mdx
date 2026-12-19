@@ -1,0 +1,34 @@
+---
+title: intl.getMessages()
+description: Read a frozen snapshot of the current catalog.
+---
+
+import Example from "../../../../components/Example.astro";
+import CatalogPreview from "../../../../components/demos/CatalogPreview";
+import CatalogPreviewSource from "../../../../components/demos/CatalogPreview.tsx?raw";
+
+## Signature and behavior
+
+```ts
+intl.getMessages(): Readonly<Record<string, string>>
+```
+
+Each call returns a frozen copy of the raw templates. Later updates leave the snapshot unchanged. To read one template, use [`intl.getMessage()`](../get-message/).
+
+## Example
+
+```ts
+import createIntl from "create-intl";
+
+const intl = createIntl({ messages: { save: "Save" } });
+const before = intl.getMessages();
+intl.addMessages({ save: "Save changes" });
+before.save; // "Save"
+intl.getMessages().save; // "Save changes"
+```
+
+## Restore a catalog snapshot
+
+<Example source={CatalogPreviewSource}>
+  <CatalogPreview client:load />
+</Example>

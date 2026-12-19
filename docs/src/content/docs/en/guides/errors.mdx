@@ -3,67 +3,34 @@ title: Error handling
 description: Report missing keys and diagnose formatting failures.
 ---
 
-## Error fallbacks
+import Example from "../../../../components/Example.astro";
+import MessageErrors from "../../../../components/demos/MessageErrors";
+import MessageErrorsSource from "../../../../components/demos/MessageErrors.tsx?raw";
+import HtmlFallback from "../../../../components/demos/HtmlFallback";
+import HtmlFallbackSource from "../../../../components/demos/HtmlFallback.tsx?raw";
+import MissingTranslations from "../../../../components/demos/MissingTranslations";
+import MissingTranslationsSource from "../../../../components/demos/MissingTranslations.tsx?raw";
 
-With `intl.html()`, a missing message shows the key and triggers `MISSING_MESSAGE`. An ICU parse failure triggers `INVALID_ICU_SYNTAX` and the raw message is shown as plain text without HTML parsing.
+## Check plain-text fallbacks
 
-### Triggers and rendered results
+Choose missing to see the key and `MISSING_MESSAGE`. Choose broken to see the original template and `FORMAT_ERROR`.
 
-```tsx
-import createIntl from "create-intl";
+<Example source={MessageErrorsSource}>
+  <MessageErrors client:load />
+</Example>
 
-const intl = createIntl({
-  messages: {
-    broken: '<img src="x">{name',
-    welcome: "Welcome, {name}",
-  },
-  onError(error) {
-    console.warn(error.code, error.key);
-  },
-});
+## Inspect rich-text fallbacks
 
-// MISSING_MESSAGE: key not found, renders the key itself
-intl.html("missing.key");
-// The page shows "missing.key" and logs MISSING_MESSAGE missing.key
+Select broken. When ICU parsing fails, `html()` renders the template as text and logs `INVALID_ICU_SYNTAX`. Choose missing to display the key.
 
-// INVALID_ICU_SYNTAX: ICU parsing failed, raw message rendered as plain text
-intl.html("broken", { name: "Alex" });
-// The page shows the text '<img src="x">{name', no img element is created
-// The console logs INVALID_ICU_SYNTAX broken
+<Example source={HtmlFallbackSource}>
+  <HtmlFallback client:load />
+</Example>
 
-// Normal path: string interpolation stays literal
-intl.html("welcome", { name: "<strong>Alex</strong>" });
-// The page shows "Welcome, <strong>Alex</strong>" with no bold text
-```
+## Collect missing keys temporarily
 
-`HTML_PARSE_ERROR` fires when ICU formatting succeeds but HTML parsing fails, and the formatted string is rendered as a fallback. None of these three errors throws, so the application keeps running.
+Check the two order keys. Restore the previous handler in `finally` after the synchronous calls. Use `formatMessage()` here because React elements are evaluated during rendering.
 
-### Track missing messages temporarily
-
-Save the current handler with `getErrorHandler()` and replace it with `onError()`. This check uses the synchronous `formatMessage()` call and restores the handler afterward. For `intl.html()`, keep the handler installed through rendering because React formats the message then.
-
-```tsx
-const intl = createIntl({ locale: "en", messages: {} });
-const previous = intl.getErrorHandler();
-const missing = new Set<string>();
-
-intl.onError((error) => {
-  if (error.code === "MISSING_MESSAGE" && error.key) {
-    missing.add(error.key);
-  } else {
-    previous(error);
-  }
-});
-
-try {
-  intl.formatMessage("order.title");
-} finally {
-  intl.onError(previous);
-}
-
-missing.has("order.title"); // true
-```
-
-## Identify the failing method
-
-If formatMessage() cannot format a template, it reports `FORMAT_ERROR` and returns the template. For `INVALID_VALUE_TYPE`, check values passed to html(). Use strings, numbers, dates or React elements.
+<Example source={MissingTranslationsSource}>
+  <MissingTranslations client:load />
+</Example>

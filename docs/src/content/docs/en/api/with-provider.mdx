@@ -1,0 +1,65 @@
+---
+title: intl.withProvider()
+description: Wrap a component with the instance provider.
+---
+
+import Example from "../../../../components/Example.astro";
+import DownloadBadge from "../../../../components/demos/DownloadBadge";
+import DownloadBadgeSource from "../../../../components/demos/DownloadBadge.tsx?raw";
+
+## Signature and usage
+
+```ts
+intl.withProvider(config?: IntlConfig): <P extends object>(App: ComponentType<P>) => ComponentType<P>
+```
+
+Wrap App once at the entry point. The wrapper forwards props and uses the current instance settings. Passing an `IntlConfig` immediately updates the entire instance. Skip wrapping if you only use `intl()`, `intl.date()`, `intl.number()` or `intl.html()`.
+
+All [options](../types/#intlconfig) are optional. Omit `locale` to keep the current locale. Descendants read the settings with [useIntl()](../use-intl/).
+
+```tsx
+import createIntl, { useIntl } from "create-intl";
+
+const intl = createIntl();
+function App({ name }: { name: string }) {
+  const local = useIntl();
+  return <h1>{local("hello", { name })}</h1>;
+}
+
+export default intl.withProvider({
+  locale: "en",
+  messages: { hello: "Hello, {name}!" },
+})(App);
+```
+
+
+For local overrides, use [`intl.Provider`](../provider/).
+
+## Reuse link rendering across messages
+
+You can also set `textComponent` and `defaultRichTextElements` in `createIntl()` or `intl.set()`. A tag callback passed to `intl()` overrides the default for that call.
+
+```tsx
+import createIntl, { useIntl } from "create-intl";
+
+const app = createIntl();
+function Consent() {
+  const intl = useIntl();
+  return <p>{intl("terms")}</p>;
+}
+
+export default app.withProvider({
+  locale: "en",
+  messages: { terms: "Read the <policy>privacy policy</policy>." },
+  textComponent: "span",
+  defaultRichTextElements: {
+    policy: (chunks) => <a href="/privacy">{chunks}</a>,
+  },
+})(Consent);
+```
+
+## Format a download count in a standalone widget
+
+<Example source={DownloadBadgeSource}>
+  <DownloadBadge client:load />
+</Example>

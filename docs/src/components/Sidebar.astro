@@ -1,4 +1,5 @@
 ---
+import { ChevronDown } from "lucide-astro";
 import { getNavigation, href, resolveLocale, t } from "../config/i18n";
 
 interface Props {
@@ -11,8 +12,11 @@ const navigation = getNavigation(locale);
 
 <nav class="sidebar-nav" aria-label={t(locale, "docs.sidebarLabel")}>
   {navigation.map((group) => (
-    <section>
-      <h2>{group.label}</h2>
+    <details open>
+      <summary>
+        {group.label}
+        <ChevronDown size={15} aria-hidden="true" />
+      </summary>
       <ul>
         {group.items.map((item) => (
           <li>
@@ -25,6 +29,19 @@ const navigation = getNavigation(locale);
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   ))}
 </nav>
+
+<script>
+  const sidebar = document.querySelector<HTMLElement>(".desktop-sidebar");
+  const active = sidebar?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (
+    sidebar &&
+    active &&
+    active.getBoundingClientRect().bottom >
+      Math.min(window.innerHeight, sidebar.getBoundingClientRect().bottom)
+  ) {
+    sidebar.scrollTop = active.offsetTop - (sidebar.clientHeight - active.offsetHeight) / 2;
+  }
+</script>

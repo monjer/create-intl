@@ -1,7 +1,11 @@
 ---
 title: intl.setLocale()
-description: Change the locale and notify mounted components.
+description: Change the locale for subsequent calls.
 ---
+
+import Example from "../../../../components/Example.astro";
+import LocaleSettings from "../../../../components/demos/LocaleSettings";
+import LocaleSettingsSource from "../../../../components/demos/LocaleSettings.tsx?raw";
 
 ## Signature and behavior
 
@@ -20,3 +24,9 @@ const intl = createIntl();
 intl.setLocale("zh-CN");
 intl.setMessages({ save: "保存" });
 ```
+
+## Change the locale and messages separately
+
+<Example source={LocaleSettingsSource}>
+  <LocaleSettings client:load />
+</Example>

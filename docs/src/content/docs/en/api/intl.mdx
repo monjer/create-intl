@@ -3,6 +3,10 @@ title: intl()
 description: Render an ICU message in JSX with variables, plurals and select branches.
 ---
 
+import Example from "../../../../components/Example.astro";
+import Discount from "../../../../components/demos/Discount";
+import DiscountSource from "../../../../components/demos/Discount.tsx?raw";
+
 ## Signature and parameters
 
 ```ts
@@ -17,26 +21,21 @@ intl(key: string, values?: MessageValues): ReactElement
 ## Usage
 
 ```tsx
-intl("hello", { name: "Alex" });
+import createIntl from "create-intl";
+
+const intl = createIntl({ locale: "en", messages: { welcome: "Welcome, {name}!" } });
+
+export function Welcome({ name }: { name: string }) {
+  return <h1>{intl("welcome", { name })}</h1>;
+}
 ```
 
-Returns a React element using the current instance configuration. FormatJS message interpolation and rich-text functions are supported.
+Returns a React element using the current instance configuration. ICU message interpolation and rich-text functions are supported.
 
-ICU plurals, selects and ordinals are written directly in the message catalog; the call style does not change:
+See [ICU message syntax](../../guides/icu-syntax/) for plurals, selects, ordinals and tag functions. For HTML attributes see [html](../html/).
 
-```tsx
-const intl = createIntl({
-  locale: "en",
-  messages: {
-    photos: "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
-    status: "{state, select, saved {Saved} saving {Saving…} other {Unsaved}}",
-    rank: "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
-  },
-});
+## Adjust the highlighted discount
 
-intl("photos", { count: 3 }); // 3 photos
-intl("status", { state: "saved" }); // Saved
-intl("rank", { n: 2 }); // 2nd
-```
-
-Import the `MessageValues` type from `create-intl`.
+<Example source={DiscountSource}>
+  <Discount client:load />
+</Example>

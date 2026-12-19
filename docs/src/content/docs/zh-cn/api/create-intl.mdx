@@ -3,17 +3,21 @@ title: createIntl
 description: 创建独立的国际化实例，集中管理语言、消息与错误处理。
 ---
 
+import Example from "../../../../components/Example.astro";
+import MessageErrors from "../../../../components/demos/MessageErrors";
+import MessageErrorsSource from "../../../../components/demos/MessageErrors.tsx?raw";
+
 ## 导入
 
 ```tsx
-import createIntl, { type IntlOptions, type IntlInstance } from "create-intl";
+import createIntl, { type IntlConfig, type IntlInstance } from "create-intl";
 // 也支持：import { createIntl } from 'create-intl'
 ```
 
 ## 配置
 
 ```ts
-createIntl(options?: IntlOptions): IntlInstance
+createIntl(options?: IntlConfig): IntlInstance
 ```
 
 ```tsx
@@ -28,16 +32,19 @@ const intl = createIntl({
 });
 ```
 
-`IntlOptions` 字段（均为可选）：
+`IntlConfig` 字段（均为可选）：
 
-| 参数            | 类型                     | 默认值       | 说明                                      |
-| --------------- | ------------------------ | ------------ | ----------------------------------------- |
-| `locale`        | `string`                 | `en`         | 有效的 BCP 47 语言标签                    |
-| `defaultLocale` | `string`                 | `en`         | FormatJS 默认语言，不会自动提供回退消息表 |
-| `messages`      | `Record<string, string>` | `{}`         | 空字符串是有效翻译                        |
-| `formats`       | `IntlConfig["formats"]`  | 无           | FormatJS 命名日期、时间与数字格式         |
-| `timeZone`      | `string`                 | 运行环境时区 | FormatJS 日期格式化时区                   |
-| `onError`       | `IntlErrorHandler`       | 输出错误代码 | 格式化错误处理函数                        |
+| 参数                    | 类型                     | 默认值       | 说明                                                                                 |
+| ----------------------- | ------------------------ | ------------ | ------------------------------------------------------------------------------------ |
+| `locale`                | `string`                 | `en`         | 有效的 BCP 47 语言标签                                                               |
+| `defaultLocale`         | `string`                 | `en`         | 默认语言，不会自动提供回退消息表                                                     |
+| `messages`              | `Record<string, string>` | `{}`         | 空字符串是有效翻译                                                                   |
+| `fallbackOnEmptyString` | `boolean`                | `false`      | 开启后，intl()、formatMessage() 和 html() 遇到空译文时返回键名并报告 MISSING_MESSAGE |
+| `formats`               | `IntlConfig["formats"]` | 无           | 命名日期、时间与数字格式                                                             |
+| `timeZone`              | `string`                 | 运行环境时区 | 日期格式化时区                                                                       |
+| `textComponent` | `ElementType` | `Fragment` | 消息的外层组件 |
+| `defaultRichTextElements` | `IntlConfig["defaultRichTextElements"]` | 无 | 富文本标签的默认渲染函数 |
+| `onError`               | `IntlErrorHandler`       | 输出错误代码 | 格式化错误处理函数                                                                   |
 
 `IntlErrorHandler` 即 `(error: IntlError) => void`。`IntlError` 必含 `code: IntlErrorCode` 与 `message: string`，可选 `key?: string` 和 `originalError?: Error`（见「错误代码」一节）。
 
@@ -52,7 +59,6 @@ const intl = createIntl({
   locale: "zh-CN",
   formats: {
     date: { short: { year: "numeric", month: "2-digit", day: "2-digit" } },
-    time: { hm: { hour: "2-digit", minute: "2-digit", hour12: false } },
     number: { money: { style: "currency", currency: "CNY" } },
   },
 });
@@ -72,47 +78,31 @@ intl.date(new Date("2026-06-18T23:00:00Z"), { dateStyle: "long" });
 
 返回的 [IntlInstance](../types/#intlinstance) 可以直接调用，也提供以下方法。
 
-- [消息、日期、数字、纯文本与富文本](../formatting/)
-- [`intl.setLocale()` 切换当前语言并通知已挂载的组件。](../set-locale/)
+- [消息、日期、数字、纯文本与富文本](../overview/#格式化)
+- [`intl.setLocale()` 切换当前语言，供后续调用使用。](../set-locale/)
 - [`intl.getLocale()` 读取实例当前使用的语言标签。](../get-locale/)
-- [`intl.setMessages()` 替换整张消息表并通知已挂载的组件。](../set-messages/)
+- [`intl.set()`](../set/) · [`intl.addMessages()`](../add-messages/) · [`intl.getMessages()`](../get-messages/)
+- [用 `intl.Provider` 局部覆盖语言与消息表](../provider/)
+- [`intl.setMessages()` 替换整张消息表，供后续调用使用。](../set-messages/)
 - [`intl.getMessage()` 按消息 ID 读取未经格式化的 ICU 模板。](../get-message/)
 - [`intl.onError()` 替换当前实例的错误处理函数。](../on-error/)
-- [`intl.getErrorHandler()` 读取当前生效的错误处理函数。](../get-error-handler/)
-- [`intl.withProvider()` 为组件提供上下文。](../provider/)
+- [`intl.withProvider()` 为组件提供上下文。](../with-provider/)
 
-### 运行时切换
+## 在 React 外更新收据文案
 
-`setLocale()` 与 `setMessages()` 会通知所有已挂载的实例组件。配合 `useState` 保持实例引用稳定，避免每次渲染重建：
+用 `set` 一次更新多项配置，省略的字段沿用旧值。React 结算页示例见 [useIntl](../use-intl/)。
 
-```tsx
-import { useState } from "react";
+```ts
 import createIntl from "create-intl";
 
-const catalog = {
-  en: { hello: "Hello, {name}" },
-  "zh-CN": { hello: "你好，{name}" },
-} as const;
-
-type Locale = keyof typeof catalog;
-
-export function Greeting() {
-  const [intl] = useState(() => createIntl({ locale: "en", messages: catalog.en }));
-  const [locale, setLocale] = useState<Locale>("en");
-
-  function switchTo(next: Locale) {
-    intl.setMessages(catalog[next]);
-    intl.setLocale(next);
-    setLocale(next);
-  }
-
-  return (
-    <>
-      <button onClick={() => switchTo(locale === "en" ? "zh-CN" : "en")}>切换语言</button>
-      {intl("hello", { name: "Alex" })}
-    </>
-  );
-}
+const receipt = createIntl({
+  locale: "en",
+  messages: { paid: "Payment received" },
+});
+const original = receipt.formatMessage("paid");
+receipt.set({ locale: "zh-CN", messages: { paid: "已收到付款" } });
+const translated = receipt.formatMessage("paid");
+console.log(original, translated);
 ```
 
 ## 错误代码
@@ -121,36 +111,10 @@ export function Greeting() {
 
 错误对象包含 `code`、`message`，以及可选的 `key` 和 `originalError`。默认日志仅输出代码，不记录插值或消息内容。
 
-### 错误处理示例
+参见[错误处理](../../guides/errors/)，了解回退结果与上报方式。
 
-仅上报错误代码与 key，避免把翻译内容或用户插值发到日志系统：
+## 选择消息 ID 查看错误码
 
-```tsx
-import * as Sentry from "@sentry/react";
-
-const intl = createIntl({
-  onError(error) {
-    Sentry.captureMessage(`create-intl:${error.code}`, {
-      level: "warning",
-      extra: { key: error.key },
-    });
-  },
-});
-```
-
-开发环境输出完整错误对象，便于定位 ICU 语法问题：
-
-```tsx
-const intl = createIntl({
-  onError(error) {
-    if (process.env.NODE_ENV !== "production") console.error(error);
-  },
-});
-```
-
-也可以在运行时替换处理函数，例如接入不同的上报通道：
-
-```tsx
-intl.onError((error) => reportToLogger(error.code, error.key));
-const current = intl.getErrorHandler();
-```
+<Example source={MessageErrorsSource}>
+  <MessageErrors client:load />
+</Example>

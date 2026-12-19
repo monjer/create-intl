@@ -1,31 +1,35 @@
 import { act, render, screen, fireEvent } from "@testing-library/react";
-import { useIntl } from "react-intl";
+import { useIntl } from "../src";
 import { renderToString } from "react-dom/server";
 import createIntl, { intl as shared } from "../src/create-intl";
-import { asError } from "../src/errors";
+import { asError } from "../src/utils";
 
-function NativeMessage() {
+function Message() {
   const intl = useIntl();
-  return <p>{intl.formatMessage({ id: "hello" })}</p>;
+  return <p>{intl.formatMessage("hello")}</p>;
 }
 
-test("withProvider synchronizes native React Intl consumers", () => {
+test("withProvider reads current settings on render", () => {
   const intl = createIntl({ locale: "en", messages: { hello: "Hello" } });
-  const App = intl.withProvider()(NativeMessage);
-  render(<App />);
+  const App = intl.withProvider()(Message);
+  const { rerender } = render(<App />);
   expect(screen.getByText("Hello")).toBeInTheDocument();
   act(() => {
     intl.setMessages({ hello: "你好" });
     intl.setLocale("zh-CN");
   });
+  expect(screen.getByText("Hello")).toBeInTheDocument();
+  rerender(<App />);
   expect(screen.getByText("你好")).toBeInTheDocument();
 });
 
 test("withProvider forwards typed props and shares configuration", () => {
   const intl = createIntl();
+
   function Greeting({ name }: { name: string }) {
     return <>{intl("hello", { name })}</>;
   }
+
   const Wrapped = intl.withProvider({
     locale: "en",
     messages: { hello: "Hello {name}" },
@@ -37,7 +41,9 @@ test("withProvider forwards typed props and shares configuration", () => {
 
 test("withProvider uses explicit displayName", () => {
   const intl = createIntl();
+
   const Child = () => <span>child</span>;
+
   Child.displayName = "Custom";
   expect(intl.withProvider({ locale: "en" })(Child).displayName).toBe("withIntlProvider(Custom)");
 });
@@ -94,7 +100,7 @@ test("copies message input and rejects invalid configuration", () => {
   // @ts-expect-error Runtime boundary validation.
   expect(() => intl.setMessages(null)).toThrow(TypeError);
   expect(() => intl.setMessages([] as unknown as Record<string, string>)).toThrow(TypeError);
-  expect(intl.getMessage("toString")).toBe("");
+  expect(intl.getMessage("toString")).toBe("toString");
 });
 
 test("reports formatter errors and preserves the original text", () => {
@@ -102,7 +108,6 @@ test("reports formatter errors and preserves the original text", () => {
   const intl = createIntl({ messages: { bad: "{broken" }, onError });
   expect(intl.formatMessage("bad")).toBe("{broken");
   expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "FORMAT_ERROR" }));
-  expect(intl.getErrorHandler()).toBe(onError);
   expect(asError("failed").message).toBe("failed");
 });
 
@@ -125,7 +130,20 @@ test("empty and parameterless rich text work", () => {
   expect(screen.getByText("Plain")).toBeInTheDocument();
 });
 
-test("instances expose withProvider as the only public context wrapper", () => {
-  expect(createIntl()).not.toHaveProperty("Provider");
-  expect(shared).not.toHaveProperty("Provider");
+test("instances expose a declarative provider", () => {
+  expect(createIntl()).toHaveProperty("Provider");
+  expect(shared).toHaveProperty("Provider");
+});
+
+test("missing translations display the key and update when messages arrive", () => {
+  const intl = createIntl({ messages: { empty: "" }, onError: jest.fn() });
+  const key = "settings.title";
+  expect(intl.getMessage("empty")).toBe("");
+  expect(intl.getMessage(key)).toBe(key);
+  const { rerender } = render(intl(key));
+  expect(screen.getByText(key)).toBeInTheDocument();
+  act(() => intl.setMessages({ [key]: "Settings" }));
+  rerender(intl(key));
+  expect(screen.getByText("Settings")).toBeInTheDocument();
+  expect(intl.getMessage(key)).toBe("Settings");
 });

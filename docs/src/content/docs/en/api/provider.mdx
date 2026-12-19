@@ -1,31 +1,27 @@
 ---
-title: intl.withProvider()
-description: Share instance configuration with React components.
+title: intl.Provider
+description: Scope the locale and messages to a React subtree.
 ---
 
-## intl.withProvider(config?)
+import Example from "../../../../components/Example.astro";
+import NestedProviders from "../../../../components/demos/NestedProviders";
+import NestedProvidersSource from "../../../../components/demos/NestedProviders.tsx?raw";
 
-```ts
-intl.withProvider(config?: IntlConfig): <P extends object>(App: ComponentType<P>) => ComponentType<P>
-```
+## Props
 
-Wrap App once at the entry point. The wrapper forwards props and uses the current instance settings. Passing an `IntlConfig` immediately updates the entire instance. Skip wrapping if you only use `intl()`, `intl.date()`, `intl.number()` or `intl.html()`.
+Both `locale` (string) and `messages` (a map of IDs to strings) are optional. To wrap an entire component, see [`intl.withProvider()`](../with-provider/).
 
-The optional `IntlConfig` comes from `react-intl`. Include `locale` when supplying a config and use string messages. Descendants read the configuration with [useIntl()](../use-intl/).
+Use `useIntl()` to read local overrides. Direct calls on the original instance keep its settings.
 
-```tsx
-import createIntl from "create-intl";
+## Nesting providers
 
-const intl = createIntl();
-function App({ name }: { name: string }) {
-  return <h1>{intl("hello", { name })}</h1>;
-}
+Both copies of `OrderTitle` call `useIntl()` to read the nearest provider. Clear `messages=enUS` to change the second title from Orders to 订单 while its locale stays `en-US`. The first title keeps the outer Chinese settings.
 
-export default intl.withProvider({
-  locale: "en",
-  messages: { hello: "Hello, {name}!" },
-})(App);
-```
+<Example source={NestedProvidersSource}>
+  <NestedProviders client:load />
+</Example>
+
+When both providers belong to the same instance, omitted props inherit their outer values. Passing `messages` replaces the entire catalog. Missing IDs do not fall back to the outer catalog.
 
 ## Next.js App Router
 
@@ -40,7 +36,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <IntlGate>{children}</IntlGate>
+        <IntlGate locale="en" messages={{ hello: "Hello" }}>
+          {children}
+        </IntlGate>
       </body>
     </html>
   );
@@ -51,16 +49,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 ```tsx
 "use client";
-import { useState } from "react";
 import createIntl from "create-intl";
+import type { ReactNode } from "react";
 
-export function IntlGate({ children }: { children: React.ReactNode }) {
-  const [Gate] = useState(() => {
-    const intl = createIntl({ locale: "en", messages: { hello: "Hello" } });
-    return intl.withProvider()(({ children }: React.PropsWithChildren) => <>{children}</>);
-  });
-  return <Gate>{children}</Gate>;
+const root = createIntl();
+
+type Props = { locale: string; messages: Record<string, string>; children: ReactNode };
+
+export function IntlGate({ children, locale, messages }: Props) {
+  return (
+    <root.Provider locale={locale} messages={messages}>
+      {children}
+    </root.Provider>
+  );
 }
 ```
 
-For request-specific translations, pass the locale and catalog as props to the client component and create the instance there.
+Pass serializable settings from the layout. Keep the module instance unchanged across requests.

@@ -1,7 +1,11 @@
 ---
 title: intl.setMessages()
-description: 替换整张消息表并通知已挂载的组件。
+description: 替换整张消息表。
 ---
+
+import Example from "../../../../components/Example.astro";
+import LocaleSettings from "../../../../components/demos/LocaleSettings";
+import LocaleSettingsSource from "../../../../components/demos/LocaleSettings.tsx?raw";
 
 ## 签名与行为
 
@@ -9,7 +13,9 @@ description: 替换整张消息表并通知已挂载的组件。
 intl.setMessages(messages: Record<string, string>): void
 ```
 
-传入以消息 ID 为键、字符串为值的对象。实例保存副本，旧表中未提供的键会被移除。空字符串有效。数组或非字符串消息会触发 `TypeError`，原表保持不变。
+传入以消息 ID 为键、字符串为值的对象。实例保存副本，旧表中未提供的键会被移除。空字符串有效。数组或非字符串消息会触发 `TypeError`，原表保持不变。 修改实例后，请更新 React 状态来触发重新渲染。
+
+如需保留未传入的键，请使用 [`intl.addMessages()`](../add-messages/)。
 
 ## 示例
 
@@ -19,5 +25,11 @@ import createIntl from "create-intl";
 const intl = createIntl();
 intl.setMessages({ save: "Save", cancel: "Cancel" });
 intl.setMessages({ save: "Save changes" });
-intl.getMessage("cancel"); // ""
+intl.getMessage("cancel"); // "cancel"
 ```
+
+## 切换语言后再加载译文
+
+<Example source={LocaleSettingsSource}>
+  <LocaleSettings client:load />
+</Example>

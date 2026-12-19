@@ -2,10 +2,8 @@ import createIntl from "create-intl";
 import { useState } from "react";
 
 const intl = createIntl({
-  locale: "en",
-  messages: {
-    photos: "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
-  },
+  locale: "en-US",
+  messages: { photoCount: "{count, plural, =0 {No photos} one {# photo} other {# photos}}" },
 });
 
 export default function Photos() {
@@ -14,13 +12,13 @@ export default function Photos() {
     <div>
       <label>
         Photo count{" "}
-        <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
-          {[0, 1, 3].map((n) => (
-            <option key={n}>{n}</option>
-          ))}
+        <select value={count} onChange={(event) => setCount(Number(event.target.value))}>
+          <option value={3}>3</option>
+          <option value={0}>0</option>
+          <option value={1}>1</option>
         </select>
       </label>
-      <output>{intl("photos", { count })}</output>
+      <output>{intl.formatMessage("photoCount", { count })}</output>
     </div>
   );
 }

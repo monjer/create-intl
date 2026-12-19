@@ -7,13 +7,6 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   target: "es2022",
-  external: [
-    "react",
-    "react-dom",
-    "react-intl",
-    "@formatjs/intl",
-    "intl-messageformat",
-    "html-react-parser",
-  ],
+  external: ["react", "react-dom", "intl-messageformat", "html-react-parser"],
   banner: { js: '"use client";' },
 });

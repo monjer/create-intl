@@ -1,0 +1,34 @@
+---
+title: intl.addMessages()
+description: Merge new translations into the current catalog.
+---
+
+import Example from "../../../../components/Example.astro";
+import CatalogPreview from "../../../../components/demos/CatalogPreview";
+import CatalogPreviewSource from "../../../../components/demos/CatalogPreview.tsx?raw";
+
+## Signature and behavior
+
+```ts
+intl.addMessages(messages: Record<string, string>): void
+```
+
+New values overwrite matching IDs. Other entries stay unchanged. An array or a non-string value throws `TypeError` before any entries change. To remove old keys, use [`intl.setMessages()`](../set-messages/). Update React state to trigger a render after changing the instance.
+
+## Example
+
+```ts
+import createIntl from "create-intl";
+
+const intl = createIntl({ messages: { save: "Save", cancel: "Cancel" } });
+intl.addMessages({ save: "Save changes", close: "Close" });
+intl.getMessage("save"); // "Save changes"
+intl.getMessage("cancel"); // "Cancel"
+intl.getMessage("close"); // "Close"
+```
+
+## Preview a single translation change
+
+<Example source={CatalogPreviewSource}>
+  <CatalogPreview client:load />
+</Example>

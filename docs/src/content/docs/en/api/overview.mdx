@@ -1,0 +1,48 @@
+---
+title: API overview
+description: Find an instance method, React integration or exported type.
+---
+
+## Instances and configuration
+
+- [`createIntl`](../create-intl/) Create a standalone internationalization instance that centralizes locale, messages and error handling.
+- [`intl`](../shared-intl/) The shared IntlInstance for a single browser application.
+- [`intl.set()`](../set/) Update several instance settings together.
+- [`intl.setLocale()`](../set-locale/) Change the locale for subsequent calls.
+- [`intl.getLocale()`](../get-locale/) Read the active locale tag.
+- [`intl.onError()`](../on-error/) Replace the error handler for this instance.
+
+## Formatting
+
+- [`intl()`](../intl/) Render an ICU message in JSX with variables, plurals and select branches.
+- [`intl.formatMessage()`](../format-message/) Get a plain string for placeholders, accessible labels or logs.
+- [`intl.date()`](../date/) Display a date, a time or both using the current locale and selected time zone.
+- [`intl.number()`](../number/) Display a number, currency amount, percentage or measurement in the current locale.
+- [`intl.html()`](../html/) Render a message with allowed HTML tags and React element placeholders.
+
+## Message catalogs
+
+- [`intl.setMessages()`](../set-messages/) Replace the entire message catalog.
+- [`intl.addMessages()`](../add-messages/) Merge new translations into the current catalog.
+- [`intl.getMessages()`](../get-messages/) Read a frozen snapshot of the current catalog.
+- [`intl.getMessage()`](../get-message/) Read the raw ICU template by message ID.
+
+## React
+
+- [`intl.Provider`](../provider/) Scope the locale and messages to a React subtree.
+- [`intl.withProvider()`](../with-provider/) Wrap a component with the instance provider.
+- [`useIntl()`](../use-intl/) Read the nearest internationalization context in a React component.
+
+## TypeScript
+
+[Public types](../types/)
+
+- [`IntlInstance`](../types/#intlinstance)
+- [`IntlConfig`](../types/#intlconfig)
+- [`MessageValues`](../types/#messagevalues)
+- [`InterpolationValue`](../types/#interpolationvalue)
+- [`DateOptions`](../types/#dateoptions)
+- [`NumberOptions`](../types/#numberoptions)
+- [`IntlErrorHandler`](../types/#intlerrorhandler)
+- [`IntlError`](../types/#intlerror)
+- [`IntlErrorCode`](../types/#intlerrorcode)

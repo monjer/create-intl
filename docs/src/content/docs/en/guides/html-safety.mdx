@@ -3,17 +3,17 @@ title: Allowed HTML
 description: Check how intl.html() handles markup, links and user input.
 ---
 
+import Example from "../../../../components/Example.astro";
+import SafeGreeting from "../../../../components/demos/SafeGreeting";
+import SafeGreetingSource from "../../../../components/demos/SafeGreeting.tsx?raw";
+
 ## Input boundaries
 
 String interpolation is treated as text. For example, passing `<img>` displays that text and creates no image element:
 
-```tsx
-import createIntl from "create-intl";
-
-const intl = createIntl({ messages: { welcome: "Welcome, {name}" } });
-intl.html("welcome", { name: "<img src=x onerror=alert(1)>" });
-// The page shows the text "Welcome, <img src=x onerror=alert(1)>"
-```
+<Example source={SafeGreetingSource}>
+  <SafeGreeting client:load />
+</Example>
 
 HTML in translations uses an allowlist: common semantic tags plus `class`, `title`, `lang`, `dir` and `aria-label` are kept. Links allow relative URLs and the http, https, mailto and tel protocols; links opened in a new window receive `noopener noreferrer`.
 

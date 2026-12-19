@@ -3,6 +3,10 @@ title: intl.html()
 description: Render a message with allowed HTML tags and React element placeholders.
 ---
 
+import Example from "../../../../components/Example.astro";
+import WelcomeBack from "../../../../components/demos/WelcomeBack";
+import WelcomeBackSource from "../../../../components/demos/WelcomeBack.tsx?raw";
+
 ## Signature and parameters
 
 ```ts
@@ -41,17 +45,24 @@ Every tag keeps `class`, `title`, `lang`, `dir` and `aria-label`; `<a>` also sup
 Insert an interactive component as an ICU variable inside a complete sentence and keep placeholder names semantic:
 
 ```tsx
+import createIntl from "create-intl";
+
 const intl = createIntl({
   messages: {
+    welcome: "Welcome, {name}",
     confirm: "Delete {itemName}? {cancelButton} {confirmButton}",
   },
 });
 
-intl.html("confirm", {
-  itemName: "the draft",
-  cancelButton: <button onClick={onCancel}>Cancel</button>,
-  confirmButton: <button onClick={onConfirm}>Delete</button>,
-});
+type Actions = { onCancel: () => void; onConfirm: () => void };
+
+export function DeleteDraft({ onCancel, onConfirm }: Actions) {
+  return intl.html("confirm", {
+    itemName: "the draft",
+    cancelButton: <button onClick={onCancel}>Cancel</button>,
+    confirmButton: <button onClick={onConfirm}>Delete</button>,
+  });
+}
 ```
 
 React elements keep their own events and props and translators can move the component inside the sentence. Never put a React element inside an HTML attribute.
@@ -68,3 +79,9 @@ intl.html("welcome", { name: "<img src=x onerror=alert(1)>" });
 Write formatting tags in the translation template and pass a React element when you need interaction.
 
 Import the `InterpolationValue` type from `create-intl`.
+
+## Enter a name to see it in bold
+
+<Example source={WelcomeBackSource}>
+  <WelcomeBack client:load />
+</Example>

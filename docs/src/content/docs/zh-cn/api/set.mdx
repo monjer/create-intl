@@ -1,0 +1,22 @@
+---
+title: intl.set()
+description: 一次更新多项实例配置。
+---
+
+import Example from "../../../../components/Example.astro";
+import UpdateSettings from "../../../../components/demos/UpdateSettings";
+import UpdateSettingsSource from "../../../../components/demos/UpdateSettings.tsx?raw";
+
+## 签名与行为
+
+```ts
+intl.set(options: IntlConfig): void
+```
+
+传入需要更新的 [`IntlConfig`](../types/#intlconfig) 字段，省略的配置保持不变。传入 `messages` 会替换整张消息表。语言标签或消息表校验失败时，所有配置均保持原值。 修改实例后，请更新 React 状态来触发重新渲染。
+
+## 示例
+
+<Example source={UpdateSettingsSource}>
+  <UpdateSettings client:load />
+</Example>

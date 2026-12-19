@@ -1,0 +1,34 @@
+---
+title: intl.getMessages()
+description: 读取当前消息表的只读快照。
+---
+
+import Example from "../../../../components/Example.astro";
+import CatalogPreview from "../../../../components/demos/CatalogPreview";
+import CatalogPreviewSource from "../../../../components/demos/CatalogPreview.tsx?raw";
+
+## 签名与行为
+
+```ts
+intl.getMessages(): Readonly<Record<string, string>>
+```
+
+每次调用都返回一份冻结的原始模板副本。后续更新不会改变已获取的快照。只读一条模板时可用 [`intl.getMessage()`](../get-message/)。
+
+## 示例
+
+```ts
+import createIntl from "create-intl";
+
+const intl = createIntl({ messages: { save: "Save" } });
+const before = intl.getMessages();
+intl.addMessages({ save: "Save changes" });
+before.save; // "Save"
+intl.getMessages().save; // "Save changes"
+```
+
+## 保存快照并恢复原译文
+
+<Example source={CatalogPreviewSource}>
+  <CatalogPreview client:load />
+</Example>

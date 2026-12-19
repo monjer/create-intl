@@ -1,0 +1,34 @@
+---
+title: intl.addMessages()
+description: 将新译文合并到当前消息表。
+---
+
+import Example from "../../../../components/Example.astro";
+import CatalogPreview from "../../../../components/demos/CatalogPreview";
+import CatalogPreviewSource from "../../../../components/demos/CatalogPreview.tsx?raw";
+
+## 签名与行为
+
+```ts
+intl.addMessages(messages: Record<string, string>): void
+```
+
+同名键使用新值，其余条目保留。传入数组或非字符串消息会抛出 `TypeError`，原表保持不变。要移除旧键，请用 [`intl.setMessages()`](../set-messages/)。 修改实例后，请更新 React 状态来触发重新渲染。
+
+## 示例
+
+```ts
+import createIntl from "create-intl";
+
+const intl = createIntl({ messages: { save: "Save", cancel: "Cancel" } });
+intl.addMessages({ save: "Save changes", close: "Close" });
+intl.getMessage("save"); // "Save changes"
+intl.getMessage("cancel"); // "Cancel"
+intl.getMessage("close"); // "Close"
+```
+
+## 预览单条译文的修改
+
+<Example source={CatalogPreviewSource}>
+  <CatalogPreview client:load />
+</Example>

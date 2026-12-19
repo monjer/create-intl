@@ -21,6 +21,7 @@ The docs site runs at `http://localhost:4321/create-intl/` and consumes the libr
 
 ```bash
 pnpm typecheck      # library + docs type check
+pnpm bench          # built package, median ops/s across 7 samples (compare on the same machine and Node version)
 pnpm test:coverage  # unit, React integration tests and the 80% coverage gate
 pnpm build          # build the library, then the static docs site
 pnpm build:unminified  # build the library and unminified HTML, JS and CSS in docs/dist-unminified/

@@ -3,6 +3,10 @@ title: intl.getLocale()
 description: 读取实例当前使用的语言标签。
 ---
 
+import Example from "../../../../components/Example.astro";
+import SwitchLanguage from "../../../../components/demos/SwitchLanguage";
+import SwitchLanguageSource from "../../../../components/demos/SwitchLanguage.tsx?raw";
+
 ## 签名与行为
 
 ```ts
@@ -20,3 +24,9 @@ const intl = createIntl();
 intl.setLocale("fr-CA");
 const locale = intl.getLocale(); // "fr-CA"
 ```
+
+## 读取当前组件的语言
+
+<Example source={SwitchLanguageSource}>
+  <SwitchLanguage client:load />
+</Example>

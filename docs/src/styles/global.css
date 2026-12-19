@@ -228,14 +228,32 @@ html[data-theme="dark"] .astro-code span {
   top: 30px;
   align-self: start;
 }
-.sidebar-nav section {
-  margin-bottom: 29px;
+.desktop-sidebar {
+  max-height: calc(100dvh - 60px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
 }
-.sidebar-nav h2 {
+.sidebar-nav details + details {
+  margin-top: 18px;
+}
+.sidebar-nav summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  cursor: pointer;
+  padding: 6px 8px 6px 0;
   font-size: 13px;
   color: var(--text);
   font-weight: 600;
-  margin: 0 0 9px;
+}
+.sidebar-nav summary::-webkit-details-marker {
+  display: none;
+}
+.sidebar-nav details:not([open]) svg {
+  transform: rotate(-90deg);
 }
 .sidebar-nav ul {
   list-style: none;
@@ -493,7 +511,7 @@ html[data-theme="dark"] .demo-code .tok-fn {
     margin-bottom: 32px;
     padding: 0 0 16px;
   }
-  .mobile-navigation summary {
+  .mobile-navigation > summary {
     list-style: none;
     cursor: pointer;
     display: flex;

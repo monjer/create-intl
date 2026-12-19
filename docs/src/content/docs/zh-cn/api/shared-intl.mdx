@@ -34,11 +34,10 @@ SSR 场景为每个请求创建独立实例，避免语言与消息跨请求泄�
 import { renderToString } from "react-dom/server";
 import createIntl from "create-intl";
 
-export async function renderPage(request: Request) {
-  const locale = detectLocale(request);
-  const intl = createIntl({ locale, messages: await loadMessages(locale) });
-  return renderToString(<App intl={intl} />);
+export function renderPage(locale: string, messages: Record<string, string>) {
+  const local = createIntl({ locale, messages });
+  return renderToString(<h1>{local("title")}</h1>);
 }
 ```
 
-交互组件内部用 `useState(() => createIntl(...))` 保持实例稳定，详见[切换语言](../../guides/locale-switching/)。
+在模块顶层创建基础实例，用 React 状态保存所选语言，把语言和对应消息表一起传给 `<root.Provider>`。在组件或自定义 Hook 顶层调用 `useIntl()` 读取最近的上下文。 参见[切换语言](../../guides/locale-switching/)。

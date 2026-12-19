@@ -1,0 +1,126 @@
+---
+title: ICU message syntax
+description: Compare ICU templates, values and results using create-intl.
+---
+
+import Example from "../../../../components/Example.astro";
+import InvoiceSubject from "../../../../components/demos/InvoiceSubject";
+import InvoiceSubjectSource from "../../../../components/demos/InvoiceSubject.tsx?raw";
+import RevenueChange from "../../../../components/demos/RevenueChange";
+import RevenueChangeSource from "../../../../components/demos/RevenueChange.tsx?raw";
+import UploadStatus from "../../../../components/demos/UploadStatus";
+import UploadStatusSource from "../../../../components/demos/UploadStatus.tsx?raw";
+import WelcomeMessage from "../../../../components/demos/WelcomeMessage";
+import WelcomeMessageSource from "../../../../components/demos/WelcomeMessage.tsx?raw";
+import DistancePrecision from "../../../../components/demos/DistancePrecision";
+import DistancePrecisionSource from "../../../../components/demos/DistancePrecision.tsx?raw";
+import SessionTime from "../../../../components/demos/SessionTime";
+import SessionTimeSource from "../../../../components/demos/SessionTime.tsx?raw";
+import SaveStatus from "../../../../components/demos/SaveStatus";
+import SaveStatusSource from "../../../../components/demos/SaveStatus.tsx?raw";
+import Photos from "../../../../components/demos/Photos";
+import PhotosSource from "../../../../components/demos/Photos.tsx?raw";
+import GuestList from "../../../../components/demos/GuestList";
+import GuestListSource from "../../../../components/demos/GuestList.tsx?raw";
+import RacePosition from "../../../../components/demos/RacePosition";
+import RacePositionSource from "../../../../components/demos/RacePosition.tsx?raw";
+import Discount from "../../../../components/demos/Discount";
+import DiscountSource from "../../../../components/demos/Discount.tsx?raw";
+import LiteralPlaceholder from "../../../../components/demos/LiteralPlaceholder";
+import LiteralPlaceholderSource from "../../../../components/demos/LiteralPlaceholder.tsx?raw";
+
+## Arguments
+
+Select a customer to replace `{name}`. Each example uses `en-US`. Save any snippet as a `.tsx` file and render its default export in a React project with `create-intl` installed.
+
+<Example source={WelcomeMessageSource}>
+  <WelcomeMessage client:load />
+</Example>
+
+## Numbers and precision
+
+`::` starts a skeleton. Select 2.5 to compare optional digits (`#`) with required digits (`0`). Both formats round 2.456 to 2.46.
+
+<Example source={DistancePrecisionSource}>
+  <DistancePrecision client:load />
+</Example>
+
+Combine a sign, compact notation and a currency in one skeleton to display a revenue change.
+
+<Example source={RevenueChangeSource}>
+  <RevenueChange client:load />
+</Example>
+
+## Dates and times
+
+Pass the same `Date` to `date` and `time`. This example uses UTC. Replace `medium` with `::yyyyMMdd` to request year, month and day in locale order.
+
+<Example source={SessionTimeSource}>
+  <SessionTime client:load />
+</Example>
+
+## Select by value
+
+`select` matches a string. Choosing `unsaved` falls through to the required `other` branch.
+
+<Example source={SaveStatusSource}>
+  <SaveStatus client:load />
+</Example>
+
+## Cardinal plurals
+
+`plural` checks `=0` before applying locale rules. In English, 1 matches `one` and 3 matches `other`. `#` displays the formatted count.
+
+<Example source={PhotosSource}>
+  <Photos client:load />
+</Example>
+
+## Ordinal numbers
+
+`selectordinal` chooses a suffix using ordinal rules. Compare 1, 11 and 21 to see `1st`, `11th` and `21st`.
+
+<Example source={RacePositionSource}>
+  <RacePosition client:load />
+</Example>
+
+## Excluding the current user
+
+The attendee count includes you. `=0` and `=1` match the original count. For other counts, `offset:1` subtracts one before selecting a category and displaying `#`. Select 2 to see the singular form.
+
+<Example source={GuestListSource}>
+  <GuestList client:load />
+</Example>
+
+## Nesting plurals inside a select
+
+Choose an upload status. Only the `complete` branch uses the file count to choose a plural form.
+
+<Example source={UploadStatusSource}>
+  <UploadStatus client:load />
+</Example>
+
+## Rich text
+
+Use `intl()` to map `<strong>` to a React element. `percent` displays 0.2 as 20%. For HTML attributes see [Rich text and components](../rich-text/).
+
+<Example source={DiscountSource}>
+  <Discount client:load />
+</Example>
+
+## Quoting and escaping
+
+Single quotes preserve the outer braces while `{field}` is still interpolated. Write `''` for a literal apostrophe.
+
+<Example source={LiteralPlaceholderSource}>
+  <LiteralPlaceholder client:load />
+</Example>
+
+## Invoice email subject
+
+Define a named currency format and let translators position the total and due date.
+
+<Example source={InvoiceSubjectSource}>
+  <InvoiceSubject client:load />
+</Example>
+
+[FormatJS · ICU Message Syntax](https://formatjs.github.io/docs/core-concepts/icu-syntax/)

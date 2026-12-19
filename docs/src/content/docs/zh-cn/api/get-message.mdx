@@ -3,13 +3,17 @@ title: intl.getMessage()
 description: 按消息 ID 读取未经格式化的 ICU 模板。
 ---
 
+import Example from "../../../../components/Example.astro";
+import Search from "../../../../components/demos/Search";
+import SearchSource from "../../../../components/demos/Search.tsx?raw";
+
 ## 签名与行为
 
 ```ts
 intl.getMessage(key: string): string
 ```
 
-变量和标签保持原样。缺失的键和空译文都返回空字符串，不触发错误处理函数。需要插值时使用 [formatMessage](../format-message/)。
+变量和标签保持原样。找不到译文时返回键本身，不触发错误处理函数。空译文仍返回空字符串。需要插值时使用 [formatMessage](../format-message/)。
 
 ## 示例
 
@@ -19,5 +23,30 @@ import createIntl from "create-intl";
 const intl = createIntl();
 intl.setMessages({ hello: "Hello, {name}!" });
 intl.getMessage("hello"); // "Hello, {name}!"
-intl.getMessage("missing"); // ""
+intl.getMessage("missing"); // "missing"
 ```
+
+## 区分空译文与缺失键
+
+译文可能与键名相同，用快照判断键是否存在。原文查询不受 `fallbackOnEmptyString` 影响。
+
+```ts
+import createIntl from "create-intl";
+
+const intl = createIntl({
+  messages: { SKU: "SKU", caption: "" },
+  fallbackOnEmptyString: true,
+  onError: ({ code, key }) => console.warn(code, key),
+});
+const catalog = intl.getMessages();
+Object.hasOwn(catalog, "SKU"); // true
+Object.hasOwn(catalog, "summary"); // false
+intl.getMessage("caption"); // ""
+intl.formatMessage("caption"); // "caption" (MISSING_MESSAGE)
+```
+
+## 对比原始模板和搜索框提示
+
+<Example source={SearchSource}>
+  <Search client:load />
+</Example>

@@ -4,20 +4,16 @@ description: 用 intl.html() 在译文中加入强调和交互组件。
 ---
 
 import Example from "../../../../components/Example.astro";
+import WelcomeBack from "../../../../components/demos/WelcomeBack";
+import WelcomeBackSource from "../../../../components/demos/WelcomeBack.tsx?raw";
 import RichText from "../../../../components/demos/RichText";
 import RichTextSource from "../../../../components/demos/RichText.tsx?raw";
 
 ## HTML 标签
 
-```tsx
-import createIntl from "create-intl";
-
-const intl = createIntl({
-  locale: "zh-CN",
-  messages: { welcome: "欢迎回来，<strong>{name}</strong>。" },
-});
-intl.html("welcome", { name: "Alex" });
-```
+<Example source={WelcomeBackSource}>
+  <WelcomeBack client:load />
+</Example>
 
 `html()` 支持常用文本、列表和表格标签，也支持包含 HTML 的 ICU 复数与条件分支。
 

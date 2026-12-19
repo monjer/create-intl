@@ -1,25 +1,28 @@
 ---
-title: withProvider 与 useIntl
+title: Provider 与 useIntl
 description: 在子组件中读取当前语言和翻译函数。
 ---
 
-## 翻译按钮的无障碍名称
+import NestedProviders from "../../../../components/demos/NestedProviders";
+import NestedProvidersSource from "../../../../components/demos/NestedProviders.tsx?raw";
+import Example from "../../../../components/Example.astro";
+import DismissNotice from "../../../../components/demos/DismissNotice";
+import DismissNoticeSource from "../../../../components/demos/DismissNotice.tsx?raw";
 
-```tsx
-import createIntl, { useIntl } from "create-intl";
+## 从子组件读取译文
 
-const intl = createIntl({ locale: "en", messages: { close: "Close" } });
+用 `intl.Provider` 包住通知。在子组件中调用 `useIntl()` 读取最近的实例。关闭按钮用纯文本作为无障碍名称。点击 × 关闭通知，再点 Reopen 恢复。
 
-function CloseButton({ onClose }: { onClose: () => void }) {
-  const { locale, formatMessage } = useIntl();
-  return (
-    <button lang={locale} aria-label={formatMessage({ id: "close" })} onClick={onClose}>
-      ×
-    </button>
-  );
-}
+<Example source={DismissNoticeSource}>
+  <DismissNotice client:load />
+</Example>
 
-export const Dialog = intl.withProvider()(CloseButton);
-```
+## 嵌套 Provider
 
-在包装后的组件或其子组件里调用 Hook。它读取最近的实例，并在配置变化时重新渲染。Hook 的 formatMessage 接收消息描述对象，实例方法则接收字符串 ID。
+两个 `OrderTitle` 都用 `useIntl()` 读取最近一层 Provider。取消勾选 `messages=enUS`，观察第二个标题如何从 Orders 变为「订单」，而语言标签仍是 `en-US`。第一个标题始终使用外层的中文配置。
+
+<Example source={NestedProvidersSource}>
+  <NestedProviders client:load />
+</Example>
+
+同一实例的 Provider 嵌套时，内层省略的属性沿用外层的值。传入 `messages` 会替换整张消息表，缺少的 ID 不会回退到外层查找。

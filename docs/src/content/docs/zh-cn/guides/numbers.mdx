@@ -4,6 +4,8 @@ description: 用 intl.number() 显示价格、百分比和计量单位。
 ---
 
 import Example from "../../../../components/Example.astro";
+import DistanceUnits from "../../../../components/demos/DistanceUnits";
+import DistanceUnitsSource from "../../../../components/demos/DistanceUnits.tsx?raw";
 import Price from "../../../../components/demos/Price";
 import PriceSource from "../../../../components/demos/Price.tsx?raw";
 
@@ -17,12 +19,8 @@ import PriceSource from "../../../../components/demos/Price.tsx?raw";
 
 ## 控制测量值的精度
 
-```tsx
-import createIntl from "create-intl";
+<Example source={DistanceUnitsSource}>
+  <DistanceUnits client:load />
+</Example>
 
-const intl = createIntl({ locale: "en-US" });
-intl.number(1234.567, { maximumFractionDigits: 2 });
-intl.number(2.5, { style: "unit", unit: "kilometer", unitDisplay: "long" });
-```
-
-第一项显示 1,234.57，第二项显示 2.5 kilometers。原始数据以米为单位时，需要先换算成千米。
+选择 1234.567，米数显示为 1,234.57。先除以 1000 换算成千米，再格式化为 1.23 kilometers。

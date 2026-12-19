@@ -3,16 +3,20 @@ title: intl.number()
 description: 按当前语言显示数字、金额、百分比或带单位的数值。
 ---
 
+import Example from "../../../../components/Example.astro";
+import Price from "../../../../components/demos/Price";
+import PriceSource from "../../../../components/demos/Price.tsx?raw";
+
 ## 签名与参数
 
 ```ts
 intl.number(value: number, options?: NumberOptions): ReactElement
 ```
 
-| 参数      | 类型            | 必填 | 说明                        |
-| --------- | --------------- | ---- | --------------------------- |
-| `value`   | `number`        | 是   | 要格式化的数字              |
-| `options` | `NumberOptions` | 否   | FormatJS 数字选项与命名格式 |
+| 参数      | 类型            | 必填 | 说明               |
+| --------- | --------------- | ---- | ------------------ |
+| `value`   | `number`        | 是   | 要格式化的数字     |
+| `options` | `NumberOptions` | 否   | 数字选项与命名格式 |
 
 ## 用法
 
@@ -23,7 +27,7 @@ intl.number(12000, { notation: "compact" });
 intl.number(42, { minimumFractionDigits: 2 });
 ```
 
-支持 FormatJS 的数字选项与命名格式。具体语言数据和单位支持取决于运行环境的 Intl 实现；不自动加载 polyfill。
+支持 原生 Intl 的数字选项与命名格式。具体语言数据和单位支持取决于运行环境的 Intl 实现；不自动加载 polyfill。
 
 紧凑记数、单位、货币代码显示与舍入模式：
 
@@ -38,6 +42,34 @@ intl.number(1234.5, {
 intl.number(1.239, { maximumFractionDigits: 2, roundingMode: "floor" }); // 1.23
 ```
 
-返回的 React 元素会在调用 `intl.setLocale()` 后按新语言重新渲染。
+修改实例不会触发渲染。请通过 React 状态刷新界面。
 
 可从 `create-intl` 导入 `NumberOptions` 类型。
+
+## 在账单中突出退款金额
+
+调用参数优先于命名格式。回调接收格式化后的字符串，返回元素或 null。渲染时找不到指定格式会报告 `FORMAT_ERROR`，回退为 `String(value)`。
+
+```tsx
+import createIntl, { type NumberOptions } from "create-intl";
+
+const intl = createIntl({
+  locale: "en-US",
+  formats: { number: { money: { style: "currency", currency: "USD" } } },
+});
+
+export function Refund({ cents }: { cents: number }) {
+  const options: NumberOptions = {
+    format: "money",
+    currency: "EUR",
+    children: (text) => <strong className="refund">{text}</strong>,
+  };
+  return intl.number(-cents / 100, options);
+}
+```
+
+## 切换地区查看金额和百分比
+
+<Example source={PriceSource}>
+  <Price client:load />
+</Example>

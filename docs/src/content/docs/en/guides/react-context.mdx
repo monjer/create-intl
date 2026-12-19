@@ -1,25 +1,28 @@
 ---
-title: withProvider & useIntl
+title: Provider & useIntl
 description: Read translations from context in a nested component.
 ---
 
-## Translate an accessible label
+import NestedProviders from "../../../../components/demos/NestedProviders";
+import NestedProvidersSource from "../../../../components/demos/NestedProviders.tsx?raw";
+import Example from "../../../../components/Example.astro";
+import DismissNotice from "../../../../components/demos/DismissNotice";
+import DismissNoticeSource from "../../../../components/demos/DismissNotice.tsx?raw";
 
-```tsx
-import createIntl, { useIntl } from "create-intl";
+## Read translations in a child
 
-const intl = createIntl({ locale: "en", messages: { close: "Close" } });
+Wrap the notice in `intl.Provider`. The child calls `useIntl()` to read the nearest instance. The close button uses a plain-text accessible name. Click × and then Reopen.
 
-function CloseButton({ onClose }: { onClose: () => void }) {
-  const { locale, formatMessage } = useIntl();
-  return (
-    <button lang={locale} aria-label={formatMessage({ id: "close" })} onClick={onClose}>
-      ×
-    </button>
-  );
-}
+<Example source={DismissNoticeSource}>
+  <DismissNotice client:load />
+</Example>
 
-export const Dialog = intl.withProvider()(CloseButton);
-```
+## Nesting providers
 
-Call the hook in the wrapped component or its descendants. It reads the nearest instance and rerenders on updates. Its formatMessage takes a descriptor. The instance method takes a string ID.
+Both copies of `OrderTitle` call `useIntl()` to read the nearest provider. Clear `messages=enUS` to change the second title from Orders to 订单 while its locale stays `en-US`. The first title keeps the outer Chinese settings.
+
+<Example source={NestedProvidersSource}>
+  <NestedProviders client:load />
+</Example>
+
+When both providers belong to the same instance, omitted props inherit their outer values. Passing `messages` replaces the entire catalog. Missing IDs do not fall back to the outer catalog.

@@ -4,20 +4,16 @@ description: Use intl.html() for emphasis and interactive elements.
 ---
 
 import Example from "../../../../components/Example.astro";
+import WelcomeBack from "../../../../components/demos/WelcomeBack";
+import WelcomeBackSource from "../../../../components/demos/WelcomeBack.tsx?raw";
 import RichText from "../../../../components/demos/RichText";
 import RichTextSource from "../../../../components/demos/RichText.tsx?raw";
 
 ## HTML tags
 
-```tsx
-import createIntl from "create-intl";
-
-const intl = createIntl({
-  locale: "en",
-  messages: { welcome: "Welcome back, <strong>{name}</strong>." },
-});
-intl.html("welcome", { name: "Alex" });
-```
+<Example source={WelcomeBackSource}>
+  <WelcomeBack client:load />
+</Example>
 
 `html()` supports common text, list and table tags as well as ICU plurals and selects that contain HTML.
 

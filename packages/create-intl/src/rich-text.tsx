@@ -6,11 +6,10 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { IntlMessageFormat } from "intl-messageformat";
 import parse, { Element, type DOMNode, type HTMLReactParserOptions } from "html-react-parser";
-import { asError } from "./errors";
-import { getMessage } from "./format-message";
-import type { InterpolationValue, IntlErrorHandler, IntlOptions } from "./types";
+import { asError, type resolveConfig } from "./utils";
+import { lookup, formatICU } from "./format-message";
+import type { InterpolationValue, IntlErrorHandler } from "./types";
 
 // Allowlist of rendered tags. Anything else becomes an empty Fragment.
 const tags = new Set(
@@ -18,6 +17,7 @@ const tags = new Set(
     " ",
   ),
 );
+
 /** Escape string interpolations; React writes them as text/attribute values, never innerHTML. */
 const escapeHTML = (value: string) =>
   value.replace(
@@ -116,10 +116,12 @@ function parseHTML(message: string, components: Map<string, ReactElement>) {
       return createElement(node.name, safeAttributes(node), ...children);
     },
   };
+
   function renderNode(node: DOMNode): ReactNode {
     if (node.type === "text") return textWithComponents(node.data, components);
     return options.replace!(node, 0) as ReactNode;
   }
+
   return parse(message, options);
 }
 
@@ -129,38 +131,20 @@ function parseHTML(message: string, components: Map<string, ReactElement>) {
  * fed back into the HTML parser.
  */
 export function renderRichText(
-  config: IntlOptions,
+  config: ReturnType<typeof resolveConfig>,
   key: string,
   values: Record<string, InterpolationValue>,
-  onError: IntlErrorHandler,
 ): ReactNode {
-  const message = getMessage(config.messages ?? {}, key);
-  if (message === undefined) {
-    onError({ code: "MISSING_MESSAGE", message: "Message not found", key });
-    return key;
-  }
-  const { plain, components } = prepareValues(message, values, onError, key);
-  let formatted: string;
-  try {
-    formatted = String(
-      new IntlMessageFormat(message, config.locale, config.formats, {
-        ignoreTag: true,
-      }).format(plain),
-    );
-  } catch (error) {
-    onError({
-      code: "INVALID_ICU_SYNTAX",
-      message: "Unable to format rich text",
-      key,
-      originalError: asError(error),
-    });
-    // Return literal text on errors. Never parse the malformed fallback as HTML.
-    return message;
-  }
+  const message = lookup(config, key);
+  if (message === undefined) return key;
+  const { plain, components } = prepareValues(message, values, config.onError, key);
+  const result = formatICU<never>(config, key, message, plain, true);
+  if (result === undefined) return message;
+  const formatted = Array.isArray(result) ? result.join("") : result;
   try {
     return parseHTML(formatted, components);
   } catch (error) {
-    onError({
+    config.onError({
       code: "HTML_PARSE_ERROR",
       message: "Unable to render rich text",
       key,

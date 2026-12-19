@@ -4,6 +4,8 @@ description: Show the same payment instant in different time zones with intl.dat
 ---
 
 import Example from "../../../../components/Example.astro";
+import UnixTimestamp from "../../../../components/demos/UnixTimestamp";
+import UnixTimestampSource from "../../../../components/demos/UnixTimestamp.tsx?raw";
 import Order from "../../../../components/demos/Order";
 import OrderSource from "../../../../components/demos/Order.tsx?raw";
 
@@ -21,12 +23,6 @@ Set `timeZone` explicitly during server rendering so the server and browser agre
 
 Pass a Date or milliseconds. Multiply timestamps in seconds by 1000.
 
-```tsx
-import createIntl from "create-intl";
-
-const intl = createIntl({ locale: "zh-CN", timeZone: "Asia/Shanghai" });
-const seconds = 1718751600;
-intl.date(seconds * 1000, { dateStyle: "medium", timeStyle: "short" });
-```
-
-For the order total, see [numbers and currency](../numbers/).
+<Example source={UnixTimestampSource}>
+  <UnixTimestamp client:load />
+</Example>

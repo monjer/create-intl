@@ -3,67 +3,34 @@ title: 错误处理与回退
 description: 用 onError 记录缺失的消息并排查格式化失败。
 ---
 
-## 错误回退
+import Example from "../../../../components/Example.astro";
+import MessageErrors from "../../../../components/demos/MessageErrors";
+import MessageErrorsSource from "../../../../components/demos/MessageErrors.tsx?raw";
+import HtmlFallback from "../../../../components/demos/HtmlFallback";
+import HtmlFallbackSource from "../../../../components/demos/HtmlFallback.tsx?raw";
+import MissingTranslations from "../../../../components/demos/MissingTranslations";
+import MissingTranslationsSource from "../../../../components/demos/MissingTranslations.tsx?raw";
 
-调用 `intl.html()` 时，找不到消息就显示 key，并触发 `MISSING_MESSAGE`。ICU 解析失败时触发 `INVALID_ICU_SYNTAX`，原始消息作为纯文本显示，不执行 HTML 解析。
+## 检查纯文本回退
 
-### 触发场景与渲染结果
+选择 missing，观察键名和 `MISSING_MESSAGE`。选择 broken，观察原始模板和 `FORMAT_ERROR`。
 
-```tsx
-import createIntl from "create-intl";
+<Example source={MessageErrorsSource}>
+  <MessageErrors client:load />
+</Example>
 
-const intl = createIntl({
-  messages: {
-    broken: '<img src="x">{name',
-    welcome: "欢迎，{name}",
-  },
-  onError(error) {
-    console.warn(error.code, error.key);
-  },
-});
+## 检查富文本回退
 
-// MISSING_MESSAGE：找不到 key，渲染 key 本身
-intl.html("missing.key");
-// 页面显示 "missing.key"，控制台输出 MISSING_MESSAGE missing.key
+选择 broken。ICU 解析失败时，`html()` 将原始消息作为文本显示，控制台输出 `INVALID_ICU_SYNTAX`。选择 missing 会返回键名。
 
-// INVALID_ICU_SYNTAX：ICU 解析失败，原始消息作为纯文本渲染
-intl.html("broken", { name: "Alex" });
-// 页面显示文字 '<img src="x">{name'，不会创建 img 元素
-// 控制台输出 INVALID_ICU_SYNTAX broken
+<Example source={HtmlFallbackSource}>
+  <HtmlFallback client:load />
+</Example>
 
-// 正常路径：字符串插值保持字面
-intl.html("welcome", { name: "<strong>Alex</strong>" });
-// 页面显示 "欢迎，<strong>Alex</strong>"，不会加粗
-```
+## 临时收集缺失的键
 
-`HTML_PARSE_ERROR` 在 ICU 格式化成功但 HTML 解析异常时触发，渲染已格式化的字符串作为回退。三种错误都不会抛出异常，应用继续运行。
+点击检查按钮，对比两个订单键。同步检查结束后，在 `finally` 中恢复原处理器。React 元素要等渲染时才求值，因此这里使用 `formatMessage()`。
 
-### 临时记录缺失的消息
-
-用 `getErrorHandler()` 保存当前处理器，再用 `onError()` 替换它。下面用同步的 `formatMessage()` 检查消息，结束后恢复原处理器。`intl.html()` 在 React 渲染时才执行格式化，处理器需要保留到渲染完成。
-
-```tsx
-const intl = createIntl({ locale: "en", messages: {} });
-const previous = intl.getErrorHandler();
-const missing = new Set<string>();
-
-intl.onError((error) => {
-  if (error.code === "MISSING_MESSAGE" && error.key) {
-    missing.add(error.key);
-  } else {
-    previous(error);
-  }
-});
-
-try {
-  intl.formatMessage("order.title");
-} finally {
-  intl.onError(previous);
-}
-
-missing.has("order.title"); // true
-```
-
-## 区分出错的接口
-
-formatMessage() 格式化失败时报告 `FORMAT_ERROR` 并返回原始模板。遇到 `INVALID_VALUE_TYPE` 时，检查 html() 的插值是否为字符串、数字、日期或 React 元素。
+<Example source={MissingTranslationsSource}>
+  <MissingTranslations client:load />
+</Example>
