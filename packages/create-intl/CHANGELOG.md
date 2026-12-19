@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.0](https://github.com/monjer/create-intl/compare/v0.1.1...v1.0.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* update create-intl API, provider, tests and documentation ([#3](https://github.com/monjer/create-intl/issues/3))
+
+### Code Refactoring
+
+* update create-intl API, provider, tests and documentation ([#3](https://github.com/monjer/create-intl/issues/3)) ([10e5e87](https://github.com/monjer/create-intl/commit/10e5e8704e3a3b2e1fe98e501b0ec53f633858cb))
+
 ## 0.1.0 — Unreleased
 
 - Extract the React Intl wrapper into a standalone npm package with ESM, CommonJS and TypeScript declarations.
